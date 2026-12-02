@@ -1,0 +1,56 @@
+# nf/ — team runbook
+
+Everything our team adds to Halo lives in this folder, so the diff against `base_commit` stays easy to read.
+The infrastructure plan and its reasoning are in [INFRA_PLAN.md](INFRA_PLAN.md).
+
+## One-time setup (each person)
+
+1. Accept the GitHub invitation to `michele1993/halo-private`, then clone it:
+   `git clone https://github.com/michele1993/halo-private.git && cd halo-private && git checkout work`
+2. Install the team hook (blocks pushes to the public fork, files > 10 MB, and secrets):
+   `bash nf/hooks/install.sh` and `brew install gitleaks`
+3. Install our tooling (Python 3.12, managed by uv): `uv sync --project nf`
+4. Modal: accept the workspace invite, then `uv run --project nf modal setup` and
+   `uv run --project nf modal profile activate <team-workspace>`.
+5. W&B: accept the `halo-nf` team invite, then `uv run --project nf wandb login`.
+6. HF: join the team org; create a **write** token in Settings → Access Tokens.
+7. Claim every partner credit with your Luma email (guide: Credits page). Modal credits go to the team workspace.
+
+## Daily use
+
+```bash
+# launch (detached: it survives your laptop sleeping). Commit first: runs map to commits.
+uv run --project nf nf train nf/configs/<cfg>.yaml --exp EXP-004 --desc lr-sweep-1e5 \
+    --method sft --gpu H100 -n 1 -o learning_rate=1e-5 --note "lower LR fixes the loss spikes?"
+
+uv run --project nf nf ls /checkpoints/EXP-004          # what is on the shared Volume
+uv run --project nf nf pull /checkpoints/EXP-004/<run>   # download a run
+uv run --project nf nf budget                            # estimated spend + apps still running
+modal app list / modal app stop <app>                    # find and stop anything left running
+```
+
+What the launcher does: it runs Halo's pinned image (`hopper-1.3.0` / `blackwell-1.3.0`) and copies our checkout
+over the image's `/workspace`, so the job runs *our commit*. It writes the resolved `config.yaml` and `run.json`
+next to the checkpoint, logs to W&B, and records GPU-hours and estimated $ in the run summary.
+
+## Conventions
+
+- **Branches:** `work` is the trunk. Do changes on `<name>/<topic>` and open a PR into `work`. Shared code
+  (`nf/nf_tools`, `nf/eval`) gets one reviewer. Push often: the competition bot snapshots branches every 30 min.
+- **Never push to `public`** until submission day (`HALO_SUBMIT=1 git push public work`).
+- **Experiments:** one `nf/experiments/EXP-NNN.md` per idea (copy `TEMPLATE.md`), plus its config in
+  `nf/configs/`. Pick the next free number in your PR.
+- **W&B:** entity `halo-nf`, project `halo-nextflow`. Run name `<EXP>-<who>-<desc>`, group = EXP, tags = who,
+  method, git sha, GPU. No checkpoints in W&B.
+- **Storage:** checkpoints on the Modal Volume `halo-runs` (`/checkpoints/<EXP>/<who>-<ts>-<desc>`); promoted
+  checkpoints and all datasets on the HF org (private until submission), pinned by revision in configs.
+- **Never commit** data, checkpoints, `.env` or keys. Keys live in the 1Password vault (`nf/secrets.op.env`).
+- **GPUs:** debug on 1×H100 with `-o max_steps=20`. Ask in the team channel before an 8-GPU run.
+- **Agents:** keep Claude Code sessions (don't set `cleanupPeriodDays: 0`); we submit them as trajectories.
+
+## Admin (lead only)
+
+```bash
+# Modal secrets from the 1Password vault (no key ever on a command line):
+op run --env-file=nf/secrets.op.env -- uv run --project nf python -m nf_tools.modal_secrets
+```

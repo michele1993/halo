@@ -1,0 +1,58 @@
+# Infrastructure smoke test: Halo's examples/sft/qwen3/qwen3-4b-ultrachat-lora.yaml cut down to 20 steps on a
+# 2,000-row slice. It checks the launcher, image, Volume, secrets and W&B end to end on 1 GPU in a few minutes.
+#   uv run --project nf nf train nf/configs/smoke-qwen3-4b-lora.yaml --exp EXP-000 --desc smoke --gpu H100
+# output_dir, report_to, project_name and run_name are set by the launcher.
+
+# --- Model ---
+model_name_or_path: Qwen/Qwen3-4B-Instruct-2507
+
+# --- Dataset ---
+dataset:
+- HuggingFaceH4/ultrachat_200k@train_sft[:2000]
+conversation_field: messages
+assistant_message_template: "<|im_start|>assistant\n"
+test_size: 0.05
+
+# --- LoRA ---
+use_peft: true
+lora_r: 64
+lora_alpha: 128
+lora_target_modules:
+- q_proj
+- k_proj
+- v_proj
+- o_proj
+- gate_proj
+- up_proj
+- down_proj
+
+# --- Training ---
+per_device_train_batch_size: 4
+per_device_eval_batch_size: 4
+max_steps: 20
+gradient_accumulation_steps: 4
+gradient_checkpointing_kwargs:
+  use_reentrant: false
+learning_rate: 1.0e-04
+lr_scheduler_type: cosine
+warmup_steps: 2
+seed: 42
+
+# --- Sequence Length & Packing ---
+max_length: 4096
+packing: true
+
+# --- Output ---
+eval_strategy: steps
+eval_steps: 20
+save_strategy: steps
+save_steps: 20
+save_only_model: true
+
+# --- Logging ---
+logging_steps: 1
+logging_first_step: true
+enable_efficiency_metrics: true
+
+# --- Data ---
+dataloader_num_workers: 4
