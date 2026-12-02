@@ -7,9 +7,10 @@ import os
 # Halo release whose prebuilt image every job runs (matches whitehalo==1.3.0, the competition's pinned release).
 HALO_VERSION = os.environ.get("NF_HALO_VERSION", "1.3.0")
 
-# Weights & Biases: the team entity and the one project every run logs to.
-WANDB_ENTITY = os.environ.get("NF_WANDB_ENTITY", "halo-nf")
-WANDB_PROJECT = os.environ.get("NF_WANDB_PROJECT", "halo-nextflow")
+# Weights & Biases: the team entity and the one project every run logs to. The Free plan gives an account a single
+# team, so the team is the lead's default one, with the teammates invited into it.
+WANDB_ENTITY = os.environ.get("NF_WANDB_ENTITY", "michele-garibbo-93-seqera-labs")
+WANDB_PROJECT = os.environ.get("NF_WANDB_PROJECT", "halo-nf")
 # W&B's web app (W&B is now served from CoreWeave Forge; wandb.ai redirects there). Used only to print run links.
 WANDB_APP_URL = os.environ.get("NF_WANDB_APP_URL", "https://forge.coreweave.com/wandb")
 
