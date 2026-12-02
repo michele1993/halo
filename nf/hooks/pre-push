@@ -1,0 +1,41 @@
+#!/usr/bin/env bash
+# Team pre-push guard (install: bash nf/hooks/install.sh).
+#  1. Refuses pushes to the PUBLIC fork (or to Halo upstream) unless HALO_SUBMIT=1: our work stays private until
+#     submission day.
+#  2. Refuses commits that add a file over 10 MB (the competition's per-file limit; data and checkpoints go to HF).
+#  3. Scans the pushed commits for secrets with gitleaks when it is installed (brew install gitleaks).
+set -euo pipefail
+remote_name="$1"
+remote_url="$2"
+
+case "$remote_url" in
+  */halo.git | */halo | *whitecircle/halo*)
+    if [ "${HALO_SUBMIT:-0}" != 1 ]; then
+      echo "pre-push: refusing to push to $remote_name ($remote_url), which is public." >&2
+      echo "          Push to origin (the private repo). On submission day: HALO_SUBMIT=1 git push public work" >&2
+      exit 1
+    fi ;;
+esac
+
+zero=0000000000000000000000000000000000000000
+max_bytes=$((10 * 1024 * 1024))
+while read -r _local_ref local_sha _remote_ref remote_sha; do
+  [ "$local_sha" = "$zero" ] && continue                     # branch deletion
+  if [ "$remote_sha" = "$zero" ]; then range="$local_sha --not --remotes=$remote_name"; else range="$remote_sha..$local_sha"; fi
+  # shellcheck disable=SC2086
+  big=$(git rev-list --objects $range | git cat-file --batch-check='%(objecttype) %(objectsize) %(rest)' \
+        | awk -v m="$max_bytes" '$1 == "blob" && $2 > m {print $3 " (" int($2/1048576) " MB)"}')
+  if [ -n "$big" ]; then
+    echo "pre-push: these files are over the competition's 10 MB limit; put them on HF Hub instead:" >&2
+    echo "$big" >&2
+    exit 1
+  fi
+  if command -v gitleaks >/dev/null 2>&1; then
+    # shellcheck disable=SC2086
+    if ! gitleaks git --no-banner --redact --log-opts="$range" . >&2; then
+      echo "pre-push: gitleaks found a possible secret in the pushed commits (above). Remove it from history." >&2
+      exit 1
+    fi
+  fi
+done
+exit 0

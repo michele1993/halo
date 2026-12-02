@@ -1,0 +1,26 @@
+[project]
+name = "halo-nf"
+version = "0.1.0"
+description = "Team tooling for the Halo post-training track (Nextflow): launch on Modal, track in W&B, budget."
+# 3.12 exactly: jobs are sent to Modal pickled, and the Halo image runs Python 3.12.
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "modal>=1.2",
+    "wandb>=0.22",
+    "huggingface_hub>=0.36",
+    "pyyaml>=6",
+    "typer>=0.16",
+]
+
+[project.scripts]
+nf = "nf_tools.cli:app"
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools]
+packages = ["nf_tools"]
+
+[tool.ruff]
+line-length = 120
