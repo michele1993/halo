@@ -120,8 +120,8 @@ serves both the eval harness (`nextflow lint`, `-stub-run`, small test runs) and
 ## 4. Experiment tracking
 
 **W&B (Free plan)**, through Halo's native integration (`report_to: wandb`, `project_name`, `run_name`).
-- **Entity and project:** team `halo-nf` (try creating it on Free; if team creation is blocked, revisit), project
-  `halo-nextflow`.
+- **Entity and project:** the Free plan blocked creating a second team, so we use the lead's default team
+  `michele-garibbo-93-seqera-labs` with the teammates invited, and project `halo-nf`.
 - **Conventions,** injected by the launcher:
   - `run_name = <EXP>-<who>-<desc>`
   - `WANDB_RUN_GROUP = EXP`

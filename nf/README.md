@@ -12,8 +12,10 @@ The infrastructure plan and its reasoning are in [INFRA_PLAN.md](INFRA_PLAN.md).
 3. Install our tooling (Python 3.12, managed by uv): `uv sync --project nf`
 4. Modal: accept the workspace invite, then `uv run --project nf modal setup` and
    `uv run --project nf modal profile activate <team-workspace>`.
-5. W&B: accept the `halo-nf` team invite, then `uv run --project nf wandb login`.
-6. HF: join the team org; create a **write** token in Settings → Access Tokens.
+5. W&B: accept the lead's invite to the team `michele-garibbo-93-seqera-labs` (the Free plan allows one team per
+   account, so the team is the lead's). Only to log from your laptop: `uv run --project nf wandb login` with your own key.
+6. HF: join the org `halo-nf-org`. For your laptop, create a **fine-grained** token in Settings → Access Tokens
+   with write access to `halo-nf-org` only (plus read access to gated public repos).
 7. Claim every partner credit with your Luma email (guide: Credits page). Modal credits go to the team workspace.
 
 ## Daily use
@@ -40,7 +42,7 @@ next to the checkpoint, logs to W&B, and records GPU-hours and estimated $ in th
 - **Never push to `public`** until submission day (`HALO_SUBMIT=1 git push public work`).
 - **Experiments:** one `nf/experiments/EXP-NNN.md` per idea (copy `TEMPLATE.md`), plus its config in
   `nf/configs/`. Pick the next free number in your PR.
-- **W&B:** entity `halo-nf`, project `halo-nextflow`. Run name `<EXP>-<who>-<desc>`, group = EXP, tags = who,
+- **W&B:** entity `michele-garibbo-93-seqera-labs`, project `halo-nf`. Run name `<EXP>-<who>-<desc>`, group = EXP, tags = who,
   method, git sha, GPU. No checkpoints in W&B.
 - **Storage:** checkpoints on the Modal Volume `halo-runs` (`/checkpoints/<EXP>/<who>-<ts>-<desc>`); promoted
   checkpoints and all datasets on the HF org (private until submission), pinned by revision in configs.
