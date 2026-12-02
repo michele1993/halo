@@ -24,7 +24,7 @@ def _wandb_costs() -> tuple[float, float, dict[str, float]]:
     for run in runs:
         usd = float(run.summary.get("cost/usd_est", 0) or 0)
         total += usd
-        created = datetime.fromisoformat(run.created_at.replace("Z", "+00:00"))
+        created = datetime.fromisoformat(run.created_at)
         if created.tzinfo is None:
             created = created.replace(tzinfo=UTC)
         if created >= since:

@@ -141,7 +141,7 @@ def train(
         "launched_utc": ts,
         "call_id": call_id,
         "run_name": run_name,
-        "wandb": None if no_wandb else f"https://wandb.ai/{S.WANDB_ENTITY}/{S.WANDB_PROJECT}/runs/{run_id}",
+        "wandb": None if no_wandb else f"{S.WANDB_APP_URL}/{S.WANDB_ENTITY}/{S.WANDB_PROJECT}/runs/{run_id}",
         "volume_path": vol_path,
         "git_sha": sha,
     }

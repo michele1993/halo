@@ -10,6 +10,8 @@ HALO_VERSION = os.environ.get("NF_HALO_VERSION", "1.3.0")
 # Weights & Biases: the team entity and the one project every run logs to.
 WANDB_ENTITY = os.environ.get("NF_WANDB_ENTITY", "halo-nf")
 WANDB_PROJECT = os.environ.get("NF_WANDB_PROJECT", "halo-nextflow")
+# W&B's web app (W&B is now served from CoreWeave Forge; wandb.ai redirects there). Used only to print run links.
+WANDB_APP_URL = os.environ.get("NF_WANDB_APP_URL", "https://forge.coreweave.com/wandb")
 
 # Modal: the shared Volume (v2) and the named Secrets created once in the team workspace.
 VOLUME_NAME = os.environ.get("NF_MODAL_VOLUME", "halo-runs")
