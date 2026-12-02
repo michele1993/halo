@@ -10,13 +10,16 @@ The infrastructure plan and its reasoning are in [INFRA_PLAN.md](INFRA_PLAN.md).
 2. Install the team hook (blocks pushes to the public fork, files > 10 MB, and secrets):
    `bash nf/hooks/install.sh` and `brew install gitleaks`
 3. Install our tooling (Python 3.12, managed by uv): `uv sync --project nf`
-4. Modal: accept the workspace invite, then `uv run --project nf modal setup` and
-   `uv run --project nf modal profile activate <team-workspace>`.
+4. Modal: accept the invite to the workspace `michele-garibbo-78352`, then `uv run --project nf modal setup` and
+   `uv run --project nf modal profile activate michele-garibbo-78352`. The workspace has 3 seats for 4 of us:
+   whoever has no seat asks a seat holder to launch. Jobs read the HF and W&B keys from the workspace's Modal
+   secrets, so launching needs no key of your own.
 5. W&B: accept the lead's invite to the team `michele-garibbo-93-seqera-labs` (the Free plan allows one team per
    account, so the team is the lead's). Only to log from your laptop: `uv run --project nf wandb login` with your own key.
 6. HF: join the org `halo-nf-org`. For your laptop, create a **fine-grained** token in Settings → Access Tokens
    with write access to `halo-nf-org` only (plus read access to gated public repos).
-7. Claim every partner credit with your Luma email (guide: Credits page). Modal credits go to the team workspace.
+7. Claim every partner credit with your Luma email (guide: Credits page). Modal credits go to the workspace
+   `michele-garibbo-78352`: wait for the lead's go-ahead before redeeming yours there.
 
 ## Daily use
 
