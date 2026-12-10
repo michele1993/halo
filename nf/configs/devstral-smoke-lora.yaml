@@ -1,13 +1,16 @@
-# Smoke run (final_SFT_plan.md section 0 step 17, section 15): 1x H100, max_steps 20. Same recipe as
-# devstral-step1-mock-lora.yaml (section 14 values), on one GPU with gradient accumulation 8 so a step still sees
+# Smoke run (final_SFT_plan.md section 0 step 17, section 15): 4x H100, max_steps 20. Same recipe as
+# devstral-step1-mock-lora.yaml (section 14 values), on four GPUs with gradient accumulation 2 so a step still sees
 # 8 rows, and on a small subset of a masked bake that holds rows with a masked turn.
+# 4x H100 with FSDP2 FULL_SHARD (ZeRO-3): on 1x H100 the run OOMed at the 32,636-token row
+# (halo_setup/results/smoke-20261210-114037). Training stays LoRA; full sharding only splits the frozen BF16 base
+# (and the adapters, their grads and optimizer state) over the 4 GPUs.
 # What it checks, none of which the CPU trial could (Appendix B.5): the real 24B BF16 checkpoint loads and trains with
 # LoRA on GPU, the masked labels reach the loss on GPU (the last logged num_unmasked_output_tokens_seen must equal the
 # expectation subset_bake.py printed: 20 steps x 8 rows = 160 rows = 4 passes over the 40-row subset), memory at the
 # subset's longest row, the eval path, and the adapter save to the Volume.
 # Launch (the user's OK is needed for any GPU job):
 #   uv run --project nf nf train nf/configs/devstral-smoke-lora.yaml --exp EXP-0NN --desc devstral-smoke \
-#       --method sft --gpu H100 -n 1
+#       --method sft --gpu H100 -n 4
 # output_dir, report_to, project_name and run_name are set by the launcher.
 
 # --- Model ---
@@ -37,10 +40,13 @@ max_grad_norm: 1.0
 max_steps: 20
 seed: 42
 
-# --- Batch: one row on one GPU, 8 accumulated = 8 rows per optimizer step ---
+# --- Batch: one row per GPU x 4 GPUs x 2 accumulated = 8 rows per optimizer step (as on 1 GPU x 8) ---
 per_device_train_batch_size: 1
 per_device_eval_batch_size: 1
-gradient_accumulation_steps: 8
+gradient_accumulation_steps: 2
+
+# --- Parallelism: FSDP2 FULL_SHARD (ZeRO-3) under torchrun (halo launch -n 4); one decoder layer per shard group ---
+fsdp_reshard_after_forward: true
 
 # --- Sequence length, packing, memory (as step 1) ---
 max_length: 32768
