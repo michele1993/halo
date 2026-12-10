@@ -1,0 +1,63 @@
+# Smoke run (final_SFT_plan.md section 0 step 17, section 15): 1x H100, max_steps 20. Same recipe as
+# devstral-step1-mock-lora.yaml (section 14 values), on one GPU with gradient accumulation 8 so a step still sees
+# 8 rows, and on a small subset of a masked bake that holds rows with a masked turn.
+# What it checks, none of which the CPU trial could (Appendix B.5): the real 24B BF16 checkpoint loads and trains with
+# LoRA on GPU, the masked labels reach the loss on GPU (the last logged num_unmasked_output_tokens_seen must equal the
+# expectation subset_bake.py printed: 20 steps x 8 rows = 160 rows = 4 passes over the 40-row subset), memory at the
+# subset's longest row, the eval path, and the adapter save to the Volume.
+# Launch (the user's OK is needed for any GPU job):
+#   uv run --project nf nf train nf/configs/devstral-smoke-lora.yaml --exp EXP-0NN --desc devstral-smoke \
+#       --method sft --gpu H100 -n 1
+# output_dir, report_to, project_name and run_name are set by the launcher.
+
+# --- Model ---
+model_name_or_path: /mnt/halo/models/devstral-small-2-24b-instruct-2512-bf16
+use_liger_kernel: false
+
+# --- Dataset: 40 train + 4 test rows of a masked bake (halo_setup/README.md, "Smoke dataset") ---
+dataset: /mnt/halo/datasets/nf-sft-smoke/rev-local-a8db89/subset
+conversation_field: messages
+tools_field: tools
+assistant_message_template: "[/INST]"
+
+# --- LoRA (as step 1) ---
+use_peft: true
+lora_r: 64
+lora_alpha: 128
+lora_dropout: 0.05
+lora_target_modules: '.*language_model\.layers\.\d+\.(self_attn\.(q_proj|k_proj|v_proj|o_proj)|mlp\.(gate_proj|up_proj|down_proj))'
+
+# --- Optimisation (as step 1) ---
+learning_rate: 1.0e-04
+lr_scheduler_type: cosine
+warmup_steps: 0.03
+optim: adamw_torch_fused
+weight_decay: 0.0
+max_grad_norm: 1.0
+max_steps: 20
+seed: 42
+
+# --- Batch: one row on one GPU, 8 accumulated = 8 rows per optimizer step ---
+per_device_train_batch_size: 1
+per_device_eval_batch_size: 1
+gradient_accumulation_steps: 8
+
+# --- Sequence length, packing, memory (as step 1) ---
+max_length: 32768
+packing: false
+gradient_checkpointing: true
+gradient_checkpointing_kwargs:
+  use_reentrant: false
+bf16: true
+
+# --- Eval and saving ---
+eval_strategy: steps
+eval_steps: 0.1
+save_strategy: steps
+save_steps: 20
+save_only_model: true
+
+# --- Logging ---
+logging_steps: 1
+logging_first_step: true
+enable_efficiency_metrics: true
