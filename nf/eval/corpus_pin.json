@@ -1,1 +1,8 @@
-{"repo": "seqeralabs/nextflow-pipeline-creation-examples", "commit": "b852de393"}
+{
+ "repo": "seqeralabs/nextflow-pipeline-creation-examples",
+ "commit": "b852de393",
+ "hf_dataset": "halo-nf-org/nf-eval-corpus",
+ "hf_revision": "",
+ "file": "nf-eval-corpus-b852de393.tar.gz",
+ "sha256": "3b6f598849a6f153c1de171ad59f381404a74a9c1a968de7e1b8789d3082a7b4"
+}

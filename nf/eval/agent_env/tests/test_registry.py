@@ -269,7 +269,8 @@ class TestSearch(unittest.TestCase):
         self.assertEqual(R.tokenize("bwa-mem2 the BAM"), ["bwa", "mem2", "bam"])
 
 
-@unittest.skipUnless(HAVE_CORPUS, "pinned corpus not found")
+# Rebuilding the index needs the corpus's upstream meta.yml files, which the eval's corpus subset leaves out.
+@unittest.skipUnless(HAVE_CORPUS and (CORPUS / R.UPSTREAM_REL).is_dir(), "corpus upstream/ not found")
 class TestRealIndex(unittest.TestCase):
     @classmethod
     def setUpClass(cls):

@@ -28,7 +28,7 @@ for p in (str(HERE), str(AGENT_ENV)):
 import nextflow_tools  # noqa: E402  (agent_env, flat import like tools.py does)
 
 PIN_FILE = HERE / "corpus_pin.json"
-DEFAULT_CORPUS = HERE / "corpus"  # where the corpus subset is unpacked (not in git)
+DEFAULT_CORPUS = HERE / "corpus"  # where fetch_corpus.py unpacks the corpus subset (not in git)
 
 
 def _corpus() -> tuple[Path, str]:

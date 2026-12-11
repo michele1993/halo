@@ -82,7 +82,10 @@ class TestWorkspace(unittest.TestCase):
     def setUpClass(cls):
         cls.tmp = Path(tempfile.mkdtemp(prefix="ws_test_"))
         cls.index = cls.tmp / "index.jsonl"
-        R.write_index(R.build_index(CORPUS), cls.index)
+        if (CORPUS / R.UPSTREAM_REL).is_dir():
+            R.write_index(R.build_index(CORPUS), cls.index)
+        else:  # the eval's corpus subset has no upstream/: use the shipped index
+            shutil.copyfile(AGENT_ENV.parent / "data" / "registry_index.jsonl", cls.index)
         cls.entries = {e["path"]: e for e in R.load_index(cls.index)}
 
     @classmethod
