@@ -68,7 +68,7 @@ in one commit, and records the commit in `pins.json` (`hf_revisions`).
 ## Merge for serving
 
 ```bash
-uv run --project nf python nf/halo_setup/modal/modal_merge.py --adapter /mnt/halo/checkpoints/<EXP>/<run>/checkpoint-N
+uv run --project nf modal run nf/halo_setup/modal/modal_merge.py --adapter /mnt/halo/checkpoints/<EXP>/<run>/checkpoint-N
 ```
 Runs Halo's `scripts/after_training/merge_peft_adapters.py --streaming` unchanged and checks the result against the
 BF16 base (same tensor names and shapes, all BF16).

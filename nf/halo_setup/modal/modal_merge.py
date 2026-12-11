@@ -1,7 +1,7 @@
 """Merge a LoRA adapter into the BF16 conversion (final_SFT_plan.md Appendix C: the tuned model is served as BF16
 through the Mistral-format route with eval/serve_modal.py's NF_EVAL_PARAMS_FROM). CPU-only Modal container, Halo image.
 
-    uv run --project nf python nf/halo_setup/modal/modal_merge.py \
+    uv run --project nf modal run nf/halo_setup/modal/modal_merge.py \
         --adapter /mnt/halo/checkpoints/<EXP>/<run>/checkpoint-N [--out <dir>]
 
 1. runs Halo's scripts/after_training/merge_peft_adapters.py unchanged, with --streaming (shard by shard, no model
