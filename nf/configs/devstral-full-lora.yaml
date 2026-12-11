@@ -1,0 +1,72 @@
+# Phase 1 of the full run (final_SFT_plan.md "Current state", sections 8, 12.3 and 14): Devstral Small 2 24B, LoRA,
+# trained from base for one epoch on the clean full-run trajectories (prompt v10). Every value is the step-E mock
+# config's (devstral-stepE-mock-lora.yaml, plan section 14) except the dataset, num_train_epochs and the effective batch.
+#
+# Data: halo-nf-org/nf-sft-full on the HF Hub (revision 30aab272ca9764004a4bd9496aac240328bf71b0, private until
+# submission). train.jsonl: 1,351 rows, both rewordings of 689 tasks; test.jsonl: the 109 r1 val rows (eval loss).
+# No row has a masked turn, so Halo tokenizes the Hub rows itself; no offline bake is needed. Halo reads the Hub
+# repo's main branch (a dataset id takes no revision), so main must stay at the revision above.
+# Launch (team launcher only; anything over 1 GPU needs the user's OK):
+#   uv run --project nf nf train nf/configs/devstral-full-lora.yaml --exp EXP-0NN --desc full \
+#       --method sft --gpu H100 -n 8 -o overwrite_output_dir=true --timeout-h <H>
+# Effective batch = per_device_train_batch_size (1) x gradient_accumulation_steps (2) x 8 GPUs = 16 rows per
+# optimizer step; on 4 GPUs pass -o gradient_accumulation_steps=4. 1,351 rows -> about 84 steps.
+# -o overwrite_output_dir=true works around the launcher writing into the output folder before Halo starts.
+# output_dir, report_to, project_name and run_name are set by the launcher.
+
+# --- Model ---
+# The BF16 conversion of mistralai/Devstral-Small-2-24B-Instruct-2512@d9ff3a2e073c5593f4d4fef4513eb067e862839f
+# (scripts/before_training/convert_mistral4_bf16.py, upstream tokenizer and template files copied unchanged).
+model_name_or_path: /mnt/halo/models/devstral-small-2-24b-instruct-2512-bf16
+use_liger_kernel: false               # Liger has no applier for mistral3 (agent-docs/models/ministral3.md)
+
+# --- Dataset (Hub rows, tokenized by Halo at load) ---
+dataset: halo-nf-org/nf-sft-full
+# The render settings are the mock bakes' (plan Appendix B.4); train_on_completions_only stays at its default (true)
+# and train_on_last_assistant_only is not set.
+conversation_field: messages
+tools_field: tools
+assistant_message_template: "[/INST]"
+
+# --- LoRA: language model only, by regex (a name list would also adapt the Pixtral vision tower) ---
+use_peft: true
+lora_r: 64
+lora_alpha: 128
+lora_dropout: 0.05
+lora_target_modules: '.*language_model\.layers\.\d+\.(self_attn\.(q_proj|k_proj|v_proj|o_proj)|mlp\.(gate_proj|up_proj|down_proj))'
+
+# --- Optimisation ---
+learning_rate: 1.0e-04
+lr_scheduler_type: cosine             # to 0 at the last step
+warmup_steps: 0.03                    # a float below 1 is a ratio of the total steps (transformers 5.24.1: 3% warmup)
+optim: adamw_torch_fused              # AdamW (transformers' default AdamW on torch >= 2.8)
+weight_decay: 0.0
+max_grad_norm: 1.0
+num_train_epochs: 1                   # one epoch over both rewordings of each task (plan section 8, agreed 12-10)
+seed: 42
+
+# --- Batch: one 32k row per GPU, gradient accumulation for the rest ---
+per_device_train_batch_size: 1
+per_device_eval_batch_size: 1
+gradient_accumulation_steps: 2        # 1 x 2 x 8 GPUs = 16 rows per optimizer step (on 4 GPUs: 4)
+# FSDP2 FULL_SHARD (ZeRO-3): a 32k row needs it on H100 (smoke 12-10: 76.2 of 79.2 GiB peak on 4 GPUs; 1 GPU OOMs).
+fsdp_reshard_after_forward: true
+
+# --- Sequence length, packing, memory ---
+max_length: 32768                     # rows over it were dropped when the data was built (plan section 12.3)
+packing: false
+gradient_checkpointing: true
+gradient_checkpointing_kwargs:
+  use_reentrant: false
+bf16: true
+
+# --- Eval and saving ---
+eval_strategy: steps
+eval_steps: 0.1                       # a float below 1 is a ratio of the total steps: every ~10%
+save_strategy: epoch
+save_only_model: true
+
+# --- Logging ---
+logging_steps: 1
+logging_first_step: true
+enable_efficiency_metrics: true       # step time, tokens/s, peak memory; no effect on what is trained
