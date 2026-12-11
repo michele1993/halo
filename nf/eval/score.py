@@ -28,8 +28,8 @@ Only then do the other checks add credit (100 in all):
 - correct outputs                                   50
 - lint: no errors 10, and no warnings 5            15   (every .nf/.config the model wrote, outside tests/)
 - convention gate                                   15   x share of written files that pass: a process module
-  passes the repo's `convention_check.check` and has `nextflow.enable.types = true` (verify_port.py's `conv` and
-  typed check); a workflow file or launcher passes verify_workflow.py's `layout` rule order,
+  passes the corpus's `convention_check.check` (checkers/) and has `nextflow.enable.types = true`; a workflow file or
+  launcher passes the corpus's `layout` rule order (checkers/layout_rules.py),
   with the licence rule waived (the nf-core copyright header is stripped from every target, plan section 11);
   and any written .nf file fails if it breaks one of the system prompt's rules checked here (`task.ext`, `topic:`, `when:`,
   `conda` and `container` in one process; `prompt_rule_fails`)
@@ -70,11 +70,10 @@ import workspace as agent_ws  # noqa: E402  (agent_env)
 from gold import gold_files, write_gold  # noqa: E402
 from registry import INCLUDE_RE, WORKSPACE_REGISTRY, _record_fields, _ws  # noqa: E402
 
-for _d in (C.CONVENTION_DIR, C.WORKFLOW_GATE_DIR):
-    if str(_d) not in sys.path:
-        sys.path.insert(0, str(_d))
-import convention_check  # noqa: E402  (repo, read only)
-import verify_workflow  # noqa: E402  (repo, read only: only its layout() is used)
+if str(C.CHECKERS_DIR) not in sys.path:
+    sys.path.insert(0, str(C.CHECKERS_DIR))
+import convention_check  # noqa: E402  (checkers/, the corpus's checker)
+import layout_rules  # noqa: E402  (checkers/, the corpus's verify_workflow.layout)
 
 LOCAL = agent_ws.LOCAL
 POINTS = {"correct": 50, "lint_errors": 10, "lint_warnings": 5, "convention": 15, "reuse": 10, "interface": 10}
@@ -662,7 +661,7 @@ def _layout_waived(text: str, scratch: Path) -> str:
     d = Path(tempfile.mkdtemp(prefix="layout-", dir=scratch))
     try:
         (d / "main.nf").write_text(WAIVED_LICENCE + text)
-        return verify_workflow.layout(d)
+        return layout_rules.layout(d)
     finally:
         shutil.rmtree(d, ignore_errors=True)
 

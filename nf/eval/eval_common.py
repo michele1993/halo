@@ -45,8 +45,7 @@ INDEX = Path(os.environ.get("NF_SFT_INDEX", DATA / "registry_index.jsonl"))
 SYSTEM_PROMPT_FILE = DATA / os.environ.get("NF_EVAL_SYSTEM_PROMPT", "system_prompt_v10.txt")
 SPLIT_FILE = DATA / os.environ.get("NF_EVAL_SPLIT", "full_split.json")
 DEFAULT_REQUESTS = DATA / "requests" / "full_val_v10_r1.jsonl"  # the S1 eval set (109 tasks)
-CONVENTION_DIR = CORPUS / "data" / "nf-core-modules"  # convention_check.py, verify_port.py
-WORKFLOW_GATE_DIR = CORPUS / "data" / "nf-core-subworkflows"  # verify_workflow.py (layout)
+CHECKERS_DIR = HERE / "checkers"  # convention_check.py, layout_rules.py: copied from the corpus at the pinned snapshot
 STANDINS = nextflow_tools.STANDINS
 
 TURN_BUDGET = 24  # plan section 9: 24 assistant turns for sampling and the eval

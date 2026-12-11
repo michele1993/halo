@@ -55,7 +55,7 @@ The score is 0 unless step B passes. Then:
 |---|---|---|
 | **50** | **outputs match the reference** | step B above |
 | 15 | lint | `nextflow lint` on every `.nf`/`.config` file the model wrote: no errors 10, no warnings 5 more |
-| 15 | conventions | share of written files that pass. Process modules: the corpus's convention checker (`data/nf-core-modules/convention_check.py`) and `nextflow.enable.types = true`. Workflows and launchers: `verify_workflow.py`'s layout rules. Any written `.nf` file also fails on `task.ext`, `topic:`, `when:`, or `conda` and `container` in the same process |
+| 15 | conventions | share of written files that pass. Process modules: the corpus's convention checker (`checkers/convention_check.py`) and `nextflow.enable.types = true`. Workflows and launchers: the corpus's layout rules (`checkers/layout_rules.py`). Any written `.nf` file also fails on `task.ext`, `topic:`, `when:`, or `conda` and `container` in the same process |
 | 10 | reuse | 4 if no `process` is defined in a workflow or launcher file; 3 × the share of the reference's registry modules the model included; 3 if every process it wrote had to be written (a hidden module) |
 | 10 | interface | share of the modules the model had to write whose input and output record fields match the reference: names, types, optionality |
 
@@ -128,6 +128,7 @@ eval against it in one command; see its docstring. Tests: `python3 -I -m unittes
 | `score.py`, `report.py` | the scorer and the five-score report |
 | `tasks.py`, `eval_common.py` | the task list, paths and the fixed Nextflow environment |
 | `serve_modal.py`, `replay_build.py` | vLLM on Modal; gold replay trajectories for tests |
+| `checkers/` | the corpus's convention checker and layout rules: their code copied unchanged from the pinned snapshot |
 | `agent_env/` | the 8 tools, registry search, workspace builder, gold files (`CONTRACT.md`) |
 | `data/` | system prompt, split, requests, registry index, nf-core first-added dates, tool stand-ins for stub runs |
 | `corpus_pin.json`, `fetch_corpus.py` | the corpus commit and its HF tarball; the fetch script (the corpus is not in git) |

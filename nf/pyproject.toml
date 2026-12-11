@@ -26,4 +26,4 @@ packages = ["nf_tools"]
 [tool.ruff]
 line-length = 120
 # bash stand-ins for tools whose names end in .py (CPC2.py, cnvkit.py); not Python
-extend-exclude = ["eval/data/standins"]
+extend-exclude = ["eval/data/standins", "eval/checkers"]  # checkers: verbatim copies of the corpus's code

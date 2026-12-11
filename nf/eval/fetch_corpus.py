@@ -2,8 +2,8 @@
 """Fetch the corpus subset the eval reads into nf/eval/corpus/ (standard library only).
 
 The subset is the files of the typed nf-core corpus, at the snapshot in corpus_pin.json, that the scorer
-reads: the typed nf-core modules and pipelines, the stub-run harnesses, and the convention and layout
-checkers, with their licence files. It is one tarball in the HF dataset named in corpus_pin.json, fetched at a pinned
+reads: the typed nf-core modules and pipelines and the stub-run harnesses, with their licence files. No code
+of the eval: the checkers it runs are in checkers/. It is one tarball in the HF dataset named in corpus_pin.json, fetched at a pinned
 revision and checked against its sha256. While the dataset is private, set HF_TOKEN (via `op run`); once it is
 public, no token is needed.
 
