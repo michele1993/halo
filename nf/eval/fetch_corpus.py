@@ -21,6 +21,7 @@ import shutil
 import sys
 import tarfile
 import tempfile
+import urllib.parse
 import urllib.request
 from pathlib import Path
 
@@ -34,13 +35,25 @@ def url() -> str:
     return "https://huggingface.co/datasets/%s/resolve/%s/%s" % (PIN["hf_dataset"], PIN["hf_revision"], PIN["file"])
 
 
+class _DropAuthOnRedirect(urllib.request.HTTPRedirectHandler):
+    """HF redirects to a CDN with a signed URL: the token goes to huggingface.co only (as curl and huggingface_hub do)."""
+
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        new = super().redirect_request(req, fp, code, msg, headers, newurl)
+        if new is not None and urllib.parse.urlsplit(newurl).hostname != urllib.parse.urlsplit(req.full_url).hostname:
+            new.headers.pop("Authorization", None)
+            new.unredirected_hdrs.pop("Authorization", None)
+        return new
+
+
 def download(dest: Path) -> None:
     req = urllib.request.Request(url())
     if os.environ.get("HF_TOKEN"):
         req.add_header("Authorization", "Bearer " + os.environ["HF_TOKEN"])
     h = hashlib.sha256()
-    with urllib.request.urlopen(req, timeout=300) as r, open(dest, "wb") as f:
-        while chunk := r.read(1 << 20):
+    opener = urllib.request.build_opener(_DropAuthOnRedirect)
+    with opener.open(req, timeout=300) as r, open(dest, "wb") as f:
+        while chunk := r.read(1 << 16):
             h.update(chunk)
             f.write(chunk)
     if h.hexdigest() != PIN["sha256"]:
