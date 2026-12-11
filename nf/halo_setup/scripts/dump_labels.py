@@ -1,7 +1,7 @@
 """Token-level dump of a baked dataset (or of captured training batches): runs of trained vs masked tokens.
 
-    python dump_labels.py --tokenizer <dir> --dataset <save_to_disk dir>      # every split, every row
-    python dump_labels.py --tokenizer <dir> --batches <jsonl from run_sft_dump.py>
+python dump_labels.py --tokenizer <dir> --dataset <save_to_disk dir>      # every split, every row
+python dump_labels.py --tokenizer <dir> --batches <jsonl from run_sft_dump.py>
 """
 
 import argparse
@@ -36,8 +36,8 @@ def main():
     if a.dataset:
         for split, ds in load_from_disk(a.dataset).items():
             for n, row in enumerate(ds):
-                assert all(l == IGNORE or l == t for t, l in zip(row["input_ids"], row["labels"], strict=True))
-                trained = sum(l != IGNORE for l in row["labels"])
+                assert all(lbl == IGNORE or lbl == t for t, lbl in zip(row["input_ids"], row["labels"], strict=True))
+                trained = sum(lbl != IGNORE for lbl in row["labels"])
                 print(f"{split}[{n}] tokens={len(row['input_ids'])} trained={trained}")
                 print("\n".join(runs(row["input_ids"], row["labels"], tok, a.clip)))
     else:
@@ -45,8 +45,10 @@ def main():
             b = json.loads(line)
             keep = [i for i, m in enumerate(b["attention_mask"] or [1] * len(b["input_ids"])) if m]
             ids, labels = [b["input_ids"][i] for i in keep], [b["labels"][i] for i in keep]
-            print(f"batch-row {n} ({'train' if b['training'] else 'eval'}) tokens={len(ids)} "
-                  f"trained={sum(l != IGNORE for l in labels)}")
+            print(
+                f"batch-row {n} ({'train' if b['training'] else 'eval'}) tokens={len(ids)} "
+                f"trained={sum(lbl != IGNORE for lbl in labels)}"
+            )
             print("\n".join(runs(ids, labels, tok, a.clip)))
 
 

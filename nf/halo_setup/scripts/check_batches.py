@@ -1,6 +1,6 @@
 """Compare what reached the loss in sft.py with the edited dataset, and the prefix-split fallback with bake-and-mask.
 
-    python check_batches.py --dataset <masked bake dir> --batches <bake run jsonl> [--prefix-batches <prefix run jsonl>]
+python check_batches.py --dataset <masked bake dir> --batches <bake run jsonl> [--prefix-batches <prefix run jsonl>]
 """
 
 import argparse
@@ -20,8 +20,8 @@ def strip(b):
 def trained_runs(ids, labels):
     """Contiguous runs of trained tokens: one per trained assistant turn."""
     runs, cur = [], []
-    for t, l in zip(ids, labels, strict=True):
-        if l != IGNORE:
+    for t, lbl in zip(ids, labels, strict=True):
+        if lbl != IGNORE:
             cur.append(t)
         elif cur:
             runs.append(tuple(cur))
@@ -46,8 +46,11 @@ def main():
         seen = [strip(b) for b in rows if b["training"] == training]
         same = sum(stored[split].get(ids) == labels for ids, labels in seen)
         missing = set(stored[split]) - {ids for ids, _ in seen}
-        result[split] = {"captured_rows": len(seen), "labels_identical_to_dataset": same,
-                         "dataset_rows_never_seen": len(missing)}
+        result[split] = {
+            "captured_rows": len(seen),
+            "labels_identical_to_dataset": same,
+            "dataset_rows_never_seen": len(missing),
+        }
     print("bake-and-mask run vs edited dataset:", json.dumps(result))
 
     if a.prefix_batches:
@@ -55,14 +58,21 @@ def main():
         bake = [strip(b) for b in rows if b["training"]]
         bake_runs = Counter(r for ids, labels in bake for r in trained_runs(ids, labels))
         pre_runs = Counter(r for ids, labels in pre for r in trained_runs(ids, labels))
-        print("prefix-split vs bake-and-mask (train):", json.dumps({
-            "rows": [len(bake), len(pre)],
-            "tokens_forwarded": [sum(len(i) for i, _ in bake), sum(len(i) for i, _ in pre)],
-            "tokens_trained": [sum(sum(l != IGNORE for l in lab) for _, lab in bake),
-                               sum(sum(l != IGNORE for l in lab) for _, lab in pre)],
-            "trained_turns": [sum(bake_runs.values()), sum(pre_runs.values())],
-            "identical_trained_turn_token_ids": bake_runs == pre_runs,
-        }))
+        print(
+            "prefix-split vs bake-and-mask (train):",
+            json.dumps(
+                {
+                    "rows": [len(bake), len(pre)],
+                    "tokens_forwarded": [sum(len(i) for i, _ in bake), sum(len(i) for i, _ in pre)],
+                    "tokens_trained": [
+                        sum(sum(lbl != IGNORE for lbl in lab) for _, lab in bake),
+                        sum(sum(lbl != IGNORE for lbl in lab) for _, lab in pre),
+                    ],
+                    "trained_turns": [sum(bake_runs.values()), sum(pre_runs.values())],
+                    "identical_trained_turn_token_ids": bake_runs == pre_runs,
+                }
+            ),
+        )
 
 
 if __name__ == "__main__":

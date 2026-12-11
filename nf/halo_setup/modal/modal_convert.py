@@ -37,8 +37,16 @@ HALO = SETUP.parent.parent  # the repo root: its halo/ and scripts/ go over the 
 PINS = json.loads((SETUP / "pins.json" if modal.is_local() else Path("/setup/pins.json")).read_text())
 IGNORE = ["**/__pycache__", "**/*.pyc", "**/.venv", "**/*.safetensors"]
 MNT = PINS["volume_mount"]
-UPSTREAM_FILES = ["config.json", "generation_config.json", "tokenizer.json", "tokenizer_config.json",
-                  "chat_template.jinja", "processor_config.json", "params.json", "tekken.json"]
+UPSTREAM_FILES = [
+    "config.json",
+    "generation_config.json",
+    "tokenizer.json",
+    "tokenizer_config.json",
+    "chat_template.jinja",
+    "processor_config.json",
+    "params.json",
+    "tekken.json",
+]
 
 image = (
     modal.Image.from_registry(PINS["halo_image"])
@@ -67,16 +75,22 @@ def _overlay() -> None:
 def _sh(cmd: list[str], env: dict | None = None) -> tuple[int, str]:
     import subprocess
 
-    p = subprocess.run(cmd, env={**os.environ, **(env or {})}, capture_output=True, text=True, check=False,
-                       cwd="/workspace")
+    p = subprocess.run(
+        cmd, env={**os.environ, **(env or {})}, capture_output=True, text=True, check=False, cwd="/workspace"
+    )
     return p.returncode, p.stdout + "\n--- STDERR ---\n" + p.stderr
 
 
 def _tar(path: str) -> bytes:
     buf = io.BytesIO()
     with tarfile.open(fileobj=buf, mode="w:gz") as tar:
-        tar.add(path, arcname="out", filter=lambda t: None if t.name.endswith((".arrow", ".safetensors")) or (
-            t.name.endswith(".jsonl") and "reports" not in t.name) else t)
+        tar.add(
+            path,
+            arcname="out",
+            filter=lambda t: None
+            if t.name.endswith((".arrow", ".safetensors")) or (t.name.endswith(".jsonl") and "reports" not in t.name)
+            else t,
+        )
     return buf.getvalue()
 
 
@@ -85,11 +99,22 @@ def dryrun() -> tuple[int, str, bytes]:
     from huggingface_hub import snapshot_download
 
     _overlay()
-    up = snapshot_download(PINS["upstream_model"], revision=PINS["upstream_revision"], local_dir="/tmp/upstream",
-                           allow_patterns=UPSTREAM_FILES)
-    code, log = _sh(["bash", "/setup/scripts/convert_dryrun.sh"],
-                    {"UPSTREAM": up, "S": "/setup/scripts", "HALO_TESTS": "/opt/halo_tests", "OUT": "/tmp/out",
-                     "HF_HUB_OFFLINE": "1"})
+    up = snapshot_download(
+        PINS["upstream_model"],
+        revision=PINS["upstream_revision"],
+        local_dir="/tmp/upstream",
+        allow_patterns=UPSTREAM_FILES,
+    )
+    code, log = _sh(
+        ["bash", "/setup/scripts/convert_dryrun.sh"],
+        {
+            "UPSTREAM": up,
+            "S": "/setup/scripts",
+            "HALO_TESTS": "/opt/halo_tests",
+            "OUT": "/tmp/out",
+            "HF_HUB_OFFLINE": "1",
+        },
+    )
     return code, log, _tar("/tmp/out")
 
 
@@ -102,8 +127,12 @@ def real() -> tuple[int, str, bytes]:
     if os.path.exists(dst):
         raise SystemExit(f"{dst} already exists; remove it by hand if a new conversion is really wanted")
     os.environ["HF_HOME"] = f"{MNT}/hf"
-    snapshot_download(PINS["upstream_model"], revision=PINS["upstream_revision"], local_dir=src,
-                      ignore_patterns=["consolidated*", "*.pth"])
+    snapshot_download(
+        PINS["upstream_model"],
+        revision=PINS["upstream_revision"],
+        local_dir=src,
+        ignore_patterns=["consolidated*", "*.pth"],
+    )
     volume.commit()
     out = "/tmp/out/reports"
     os.makedirs(out, exist_ok=True)
@@ -111,8 +140,16 @@ def real() -> tuple[int, str, bytes]:
     steps = [
         ["python", "-I", "/setup/scripts/tokenizer_guard.py", "--model", src, "--check-upstream"],
         ["python", "scripts/before_training/convert_mistral4_bf16.py", "--model_id", src, "--output_dir", dst],
-        ["python", "/setup/scripts/check_bf16_checkpoint.py", "--source", src, "--output", dst,
-         "--report", f"{out}/check_bf16.json"],
+        [
+            "python",
+            "/setup/scripts/check_bf16_checkpoint.py",
+            "--source",
+            src,
+            "--output",
+            dst,
+            "--report",
+            f"{out}/check_bf16.json",
+        ],
         ["python", "-I", "/setup/scripts/tokenizer_guard.py", "--model", dst, "--check-upstream", "--same-as", src],
     ]
     code = 0

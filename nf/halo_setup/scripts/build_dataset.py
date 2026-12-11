@@ -85,16 +85,23 @@ def main() -> None:
         random.Random(a.seed).shuffle(order)
         n_test = max(1, round(len(rows) * a.test_fraction))
         test_idx = set(order[:n_test])
-        splits = {"train": [r for i, r in enumerate(rows) if i not in test_idx],
-                  "test": [r for i, r in enumerate(rows) if i in test_idx]}
+        splits = {
+            "train": [r for i, r in enumerate(rows) if i not in test_idx],
+            "test": [r for i, r in enumerate(rows) if i in test_idx],
+        }
 
     ids = [row["id"] for rows in splits.values() for _, row in rows]
     dupes = sorted({i for i in ids if ids.count(i) > 1})
     if dupes:
         raise SystemExit(f"duplicate ids across the inputs: {dupes[:10]}")
 
-    report: dict = {"inputs": {"train": a.train, "test": a.test, "test_fraction": a.test_fraction, "seed": a.seed},
-                    "dropped_all_masked": {}, "rows": {}, "rows_with_masked_turns": {}, "staged_sha256": {}}
+    report: dict = {
+        "inputs": {"train": a.train, "test": a.test, "test_fraction": a.test_fraction, "seed": a.seed},
+        "dropped_all_masked": {},
+        "rows": {},
+        "rows_with_masked_turns": {},
+        "staged_sha256": {},
+    }
     stage = a.out.rstrip("/") + ".jsonl"
     shutil.rmtree(stage, ignore_errors=True)
     os.makedirs(stage)

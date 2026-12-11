@@ -25,12 +25,17 @@ original = DistributedSFTTrainer.compute_loss
 def compute_loss(self, model, inputs, *args, **kwargs):
     am = inputs.get("attention_mask")
     for i in range(inputs["input_ids"].shape[0]):
-        dump.write(json.dumps({
-            "training": bool(model.training),
-            "input_ids": inputs["input_ids"][i].tolist(),
-            "labels": inputs["labels"][i].tolist(),
-            "attention_mask": am[i].tolist() if am is not None else None,
-        }) + "\n")
+        dump.write(
+            json.dumps(
+                {
+                    "training": bool(model.training),
+                    "input_ids": inputs["input_ids"][i].tolist(),
+                    "labels": inputs["labels"][i].tolist(),
+                    "attention_mask": am[i].tolist() if am is not None else None,
+                }
+            )
+            + "\n"
+        )
     dump.flush()
     return original(self, model, inputs, *args, **kwargs)
 

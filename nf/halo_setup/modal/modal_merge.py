@@ -70,8 +70,20 @@ def merge(adapter: str, out: str) -> dict:
     if os.path.exists(out):
         res["error"] = "output folder exists: %s" % out
         return res
-    p = subprocess.run([sys.executable, "scripts/after_training/merge_peft_adapters.py", "--adapter_dir", adapter,
-                        "--output_dir", out, "--streaming"], cwd="/workspace", capture_output=True, text=True)
+    p = subprocess.run(
+        [
+            sys.executable,
+            "scripts/after_training/merge_peft_adapters.py",
+            "--adapter_dir",
+            adapter,
+            "--output_dir",
+            out,
+            "--streaming",
+        ],
+        cwd="/workspace",
+        capture_output=True,
+        text=True,
+    )
     res["merge_rc"] = p.returncode
     res["merge_log"] = (p.stdout + "\n--- STDERR ---\n" + p.stderr)[-4000:]
     if p.returncode != 0:
@@ -90,8 +102,9 @@ def merge(adapter: str, out: str) -> dict:
 
 @app.local_entrypoint()
 def main(adapter: str, out: str = ""):
-    out = out or os.path.join(os.path.dirname(adapter.rstrip("/")),
-                              "merged-%s-bf16" % os.path.basename(adapter.rstrip("/")))
+    out = out or os.path.join(
+        os.path.dirname(adapter.rstrip("/")), "merged-%s-bf16" % os.path.basename(adapter.rstrip("/"))
+    )
     res = merge.remote(adapter, out)
     log = res.pop("merge_log", "")
     print(json.dumps(res, indent=1))

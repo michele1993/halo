@@ -21,8 +21,15 @@ import os
 from safetensors import safe_open
 
 SIDE = ("_scale_inv", "activation_scale")
-FILES = ("tokenizer.json", "tokenizer_config.json", "chat_template.jinja", "generation_config.json",
-         "processor_config.json", "params.json", "tekken.json")
+FILES = (
+    "tokenizer.json",
+    "tokenizer_config.json",
+    "chat_template.jinja",
+    "generation_config.json",
+    "processor_config.json",
+    "params.json",
+    "tekken.json",
+)
 
 
 def headers(d):
@@ -55,8 +62,9 @@ def main() -> None:
     a = ap.parse_args()
     src, out = headers(a.source), headers(a.output)
     want = {k: v for k, v in src.items() if not k.endswith(SIDE)}
-    assert set(out) == set(want), f"tensor sets differ: missing {sorted(set(want) - set(out))[:5]}, " \
-                                  f"extra {sorted(set(out) - set(want))[:5]}"
+    assert set(out) == set(want), (
+        f"tensor sets differ: missing {sorted(set(want) - set(out))[:5]}, extra {sorted(set(out) - set(want))[:5]}"
+    )
     for k, (dtype, shape, _) in out.items():
         assert shape == want[k][1], f"{k}: shape {shape} != source {want[k][1]}"
         assert dtype == "BF16" or dtype.startswith(("I", "U", "BOOL")), f"{k}: dtype {dtype}"
@@ -74,9 +82,14 @@ def main() -> None:
         if os.path.isfile(ps):
             assert os.path.isfile(po) and sha(ps) == sha(po), f"{f} not copied unchanged"
             files[f] = "identical"
-    report = {"tensors": len(out), "dropped_sidecars": len(src) - len(want),
-              "fp8_source_tensors": sum(v[0] == "F8_E4M3" for v in src.values()),
-              "all_bf16": True, "config": "quantization_config removed, dtype bfloat16", "files": files}
+    report = {
+        "tensors": len(out),
+        "dropped_sidecars": len(src) - len(want),
+        "fp8_source_tensors": sum(v[0] == "F8_E4M3" for v in src.values()),
+        "all_bf16": True,
+        "config": "quantization_config removed, dtype bfloat16",
+        "files": files,
+    }
     if a.oracle:
         import torch
 

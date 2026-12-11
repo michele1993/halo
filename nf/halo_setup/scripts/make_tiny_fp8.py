@@ -24,21 +24,36 @@ from safetensors import safe_open
 from safetensors.torch import save_file
 
 PROJ = re.compile(r"^language_model\.model\.layers\.\d+\.(self_attn\.(q|k|v|o)_proj|mlp\.(gate|up|down)_proj)\.weight$")
-RELEASE_QUANT = {"activation_scheme": "static", "dequantize": False,
-                 "modules_to_not_convert": ["model.vision_tower", "model.multi_modal_projector", "lm_head"],
-                 "quant_method": "fp8", "weight_block_size": None}
-NON_WEIGHT = ("tokenizer.json", "tokenizer_config.json", "chat_template.jinja", "generation_config.json",
-              "processor_config.json", "params.json", "tekken.json")
+RELEASE_QUANT = {
+    "activation_scheme": "static",
+    "dequantize": False,
+    "modules_to_not_convert": ["model.vision_tower", "model.multi_modal_projector", "lm_head"],
+    "quant_method": "fp8",
+    "weight_block_size": None,
+}
+NON_WEIGHT = (
+    "tokenizer.json",
+    "tokenizer_config.json",
+    "chat_template.jinja",
+    "generation_config.json",
+    "processor_config.json",
+    "params.json",
+    "tekken.json",
+)
 
 
 def release_name(name: str) -> str:
     """The release's spelling of a tensor name; names already in that spelling pass unchanged."""
     if name.startswith(("language_model.", "vision_tower.", "multi_modal_projector.")):
         return name
-    for new, old in (("model.language_model.", "language_model.model."), ("lm_head.", "language_model.lm_head."),
-                     ("model.vision_tower.", "vision_tower."), ("model.multi_modal_projector.", "multi_modal_projector.")):
+    for new, old in (
+        ("model.language_model.", "language_model.model."),
+        ("lm_head.", "language_model.lm_head."),
+        ("model.vision_tower.", "vision_tower."),
+        ("model.multi_modal_projector.", "multi_modal_projector."),
+    ):
         if name.startswith(new):
-            return old + name[len(new):]
+            return old + name[len(new) :]
     raise ValueError(f"unexpected tensor {name}")
 
 
@@ -84,8 +99,10 @@ def main() -> None:
     for f in NON_WEIGHT:
         if os.path.isfile(os.path.join(upstream, f)):
             shutil.copy2(os.path.join(upstream, f), os.path.join(out, f))
-    save_file({k: v.contiguous() for k, v in oracle.items()}, os.path.join(os.path.dirname(out.rstrip("/")),
-                                                                         "tiny_fp8_oracle.safetensors"))
+    save_file(
+        {k: v.contiguous() for k, v in oracle.items()},
+        os.path.join(os.path.dirname(out.rstrip("/")), "tiny_fp8_oracle.safetensors"),
+    )
     n_fp8 = sum(1 for k in stored if stored[k].dtype == torch.float8_e4m3fn)
     print(json.dumps({"out": out, "tensors": len(stored), "fp8_weights": n_fp8, "sidecars": len(stored) - len(oracle)}))
 

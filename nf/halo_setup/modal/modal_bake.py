@@ -32,14 +32,29 @@ HALO = SETUP.parent.parent  # the repo root: its halo/ and scripts/ go over the 
 PINS = json.loads((SETUP / "pins.json" if modal.is_local() else Path("/setup/pins.json")).read_text())
 IGNORE = ["**/__pycache__", "**/*.pyc", "**/.venv", "**/*.safetensors"]
 MNT = PINS["volume_mount"]
-UPSTREAM_FILES = ["config.json", "generation_config.json", "tokenizer.json", "tokenizer_config.json",
-                  "chat_template.jinja", "processor_config.json", "params.json", "tekken.json"]
+UPSTREAM_FILES = [
+    "config.json",
+    "generation_config.json",
+    "tokenizer.json",
+    "tokenizer_config.json",
+    "chat_template.jinja",
+    "processor_config.json",
+    "params.json",
+    "tekken.json",
+]
 
 image = (
     modal.Image.from_registry(PINS["halo_image"])
     .entrypoint([])
-    .env({"PYTHONPATH": "/workspace", "HALO_IN_CONTAINER": "1", "HF_HOME": "/tmp/hf",
-          "HF_DATASETS_CACHE": "/tmp/hf/datasets", "TMPDIR": "/tmp"})
+    .env(
+        {
+            "PYTHONPATH": "/workspace",
+            "HALO_IN_CONTAINER": "1",
+            "HF_HOME": "/tmp/hf",
+            "HF_DATASETS_CACHE": "/tmp/hf/datasets",
+            "TMPDIR": "/tmp",
+        }
+    )
     .add_local_dir(HALO / "halo", "/mnt/repo/halo", ignore=IGNORE)
     .add_local_dir(HALO / "scripts", "/mnt/repo/scripts", ignore=IGNORE)
     .add_local_file(HALO / "tests" / "__init__.py", "/opt/halo_tests/tests/__init__.py")
@@ -63,23 +78,32 @@ def _overlay() -> None:
 def _upstream_files(dest: str) -> str:
     from huggingface_hub import snapshot_download
 
-    return snapshot_download(PINS["upstream_model"], revision=PINS["upstream_revision"], local_dir=dest,
-                             allow_patterns=UPSTREAM_FILES)
+    return snapshot_download(
+        PINS["upstream_model"], revision=PINS["upstream_revision"], local_dir=dest, allow_patterns=UPSTREAM_FILES
+    )
 
 
 def _run(env: dict) -> tuple[int, str]:
     import subprocess
 
-    p = subprocess.run(["bash", "/setup/scripts/bake_pipeline.sh"], env={**os.environ, **env}, capture_output=True,
-                       text=True, check=False)
+    p = subprocess.run(
+        ["bash", "/setup/scripts/bake_pipeline.sh"],
+        env={**os.environ, **env},
+        capture_output=True,
+        text=True,
+        check=False,
+    )
     return p.returncode, p.stdout + "\n--- STDERR ---\n" + p.stderr
 
 
 def _tar(path: str) -> bytes:
     buf = io.BytesIO()
     with tarfile.open(fileobj=buf, mode="w:gz") as tar:
-        tar.add(path, arcname="out", filter=lambda t: None if t.name.endswith((".arrow", ".jsonl")) and
-                "reports" not in t.name else t)
+        tar.add(
+            path,
+            arcname="out",
+            filter=lambda t: None if t.name.endswith((".arrow", ".jsonl")) and "reports" not in t.name else t,
+        )
     return buf.getvalue()
 
 
@@ -88,17 +112,31 @@ def e2e() -> tuple[int, str, bytes]:
     """The fixture rows, the upstream tokenizer/template files, the loss check on a tiny model. Ephemeral."""
     _overlay()
     model_files = _upstream_files("/tmp/devstral-files")
-    code, log = _run({
-        "ROWS_TRAIN": "/setup/fixtures/rows_train.jsonl", "ROWS_TEST": "/setup/fixtures/rows_test.jsonl",
-        "MODEL_FILES": model_files, "OUT": "/tmp/out", "S": "/setup/scripts", "MAX_LENGTH": "32768",
-        "LOSS_CHECK": "1", "TRAIN_CONFIG": "/setup/configs/devstral-step1-mock-lora.yaml",
-        "HALO_TESTS": "/opt/halo_tests", "HF_HUB_OFFLINE": "1",
-    })
+    code, log = _run(
+        {
+            "ROWS_TRAIN": "/setup/fixtures/rows_train.jsonl",
+            "ROWS_TEST": "/setup/fixtures/rows_test.jsonl",
+            "MODEL_FILES": model_files,
+            "OUT": "/tmp/out",
+            "S": "/setup/scripts",
+            "MAX_LENGTH": "32768",
+            "LOSS_CHECK": "1",
+            "TRAIN_CONFIG": "/setup/configs/devstral-step1-mock-lora.yaml",
+            "HALO_TESTS": "/opt/halo_tests",
+            "HF_HUB_OFFLINE": "1",
+        }
+    )
     return code, log, _tar("/tmp/out")
 
 
-@app.function(image=image, cpu=8, memory=32768, timeout=4 * 3600, volumes={MNT: volume},
-              secrets=[modal.Secret.from_name("huggingface-secret")])
+@app.function(
+    image=image,
+    cpu=8,
+    memory=32768,
+    timeout=4 * 3600,
+    volumes={MNT: volume},
+    secrets=[modal.Secret.from_name("huggingface-secret")],
+)
 def bake_to_volume(spec: dict) -> tuple[int, str, bytes]:
     """A real bake: rows from the HF org (pinned revision) or uploaded, model files from the BF16 checkpoint."""
     import shutil
@@ -108,8 +146,13 @@ def bake_to_volume(spec: dict) -> tuple[int, str, bytes]:
     _overlay()
     rows = "/tmp/rows"
     if spec.get("hf_repo"):
-        snapshot_download(spec["hf_repo"], repo_type="dataset", revision=spec["hf_revision"], local_dir=rows,
-                          allow_patterns=["train.jsonl", "test.jsonl", "manifest.json"])
+        snapshot_download(
+            spec["hf_repo"],
+            repo_type="dataset",
+            revision=spec["hf_revision"],
+            local_dir=rows,
+            allow_patterns=["train.jsonl", "test.jsonl", "manifest.json"],
+        )
     else:
         os.makedirs(rows, exist_ok=True)
         for split in ("train", "test"):
@@ -119,20 +162,47 @@ def bake_to_volume(spec: dict) -> tuple[int, str, bytes]:
     if os.path.exists(out) and not spec.get("overwrite"):
         raise SystemExit(f"{out} exists; pass --overwrite to replace it")
     work = "/tmp/out"
-    code, log = _run({
-        "ROWS_TRAIN": f"{rows}/train.jsonl", "ROWS_TEST": f"{rows}/test.jsonl", "MODEL_FILES": ckpt,
-        "CHECKPOINT": ckpt, "OUT": work, "S": "/setup/scripts", "MAX_LENGTH": str(PINS["bake"]["max_length"]),
-        "LOSS_CHECK": "0",
-    })
+    code, log = _run(
+        {
+            "ROWS_TRAIN": f"{rows}/train.jsonl",
+            "ROWS_TEST": f"{rows}/test.jsonl",
+            "MODEL_FILES": ckpt,
+            "CHECKPOINT": ckpt,
+            "OUT": work,
+            "S": "/setup/scripts",
+            "MAX_LENGTH": str(PINS["bake"]["max_length"]),
+            "LOSS_CHECK": "0",
+        }
+    )
     if code == 0 and spec.get("smoke_train_rows"):
         import subprocess
 
         p = subprocess.run(
-            ["python", "/setup/scripts/subset_bake.py", "--masked", f"{work}/masked", "--mask-report",
-             f"{work}/reports/mask_report.json", "--out", f"{work}/subset", "--train-rows",
-             str(spec["smoke_train_rows"]), "--test-rows", str(spec["smoke_test_rows"]), "--steps", "20",
-             "--effective-batch", "8", "--report", f"{work}/reports/smoke_subset.json"],
-            capture_output=True, text=True, check=False, cwd="/workspace")
+            [
+                "python",
+                "/setup/scripts/subset_bake.py",
+                "--masked",
+                f"{work}/masked",
+                "--mask-report",
+                f"{work}/reports/mask_report.json",
+                "--out",
+                f"{work}/subset",
+                "--train-rows",
+                str(spec["smoke_train_rows"]),
+                "--test-rows",
+                str(spec["smoke_test_rows"]),
+                "--steps",
+                "20",
+                "--effective-batch",
+                "8",
+                "--report",
+                f"{work}/reports/smoke_subset.json",
+            ],
+            capture_output=True,
+            text=True,
+            check=False,
+            cwd="/workspace",
+        )
         code, log = p.returncode, log + p.stdout + p.stderr
     if code == 0:
         shutil.rmtree(out, ignore_errors=True)
@@ -169,8 +239,12 @@ def main() -> None:
         else:
             if not a.name or bool(a.hf_repo) == bool(a.train):
                 sys.exit("volume mode needs --name and either --hf-repo/--hf-revision or --train/--test")
-            spec = {"name": a.name, "smoke_train_rows": a.smoke_train_rows, "smoke_test_rows": a.smoke_test_rows,
-                    "overwrite": a.overwrite}
+            spec = {
+                "name": a.name,
+                "smoke_train_rows": a.smoke_train_rows,
+                "smoke_test_rows": a.smoke_test_rows,
+                "overwrite": a.overwrite,
+            }
             if a.hf_repo:
                 if not a.hf_revision or len(a.hf_revision) != 40:
                     sys.exit("--hf-revision must be the full 40-character commit sha the push printed")
@@ -179,8 +253,9 @@ def main() -> None:
                 import hashlib
 
                 train, test = Path(a.train).read_text(), Path(a.test).read_text()
-                spec.update(train_text=train, test_text=test,
-                            rev="local-" + hashlib.sha256((train + test).encode()).hexdigest())
+                spec.update(
+                    train_text=train, test_text=test, rev="local-" + hashlib.sha256((train + test).encode()).hexdigest()
+                )
             code, log, blob = bake_to_volume.remote(spec)
             _save(code, log, blob, SETUP / "results" / f"bake-{a.name}-{stamp}")
     sys.exit(code)

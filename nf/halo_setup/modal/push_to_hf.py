@@ -45,8 +45,13 @@ def stage_dataset(name: str, train: list[str], test: list[str], dest: Path) -> d
 
     shutil.rmtree(dest, ignore_errors=True)
     dest.mkdir(parents=True)
-    manifest: dict = {"name": name, "staged_utc": datetime.now(UTC).isoformat(), "format": "final_SFT_plan.md section 9",
-                      "splits": {}, "sources": {"train": train, "test": test}}
+    manifest: dict = {
+        "name": name,
+        "staged_utc": datetime.now(UTC).isoformat(),
+        "format": "final_SFT_plan.md section 9",
+        "splits": {},
+        "sources": {"train": train, "test": test},
+    }
     seen: set[str] = set()
     for split, files in (("train", train), ("test", test)):
         ids, masked = [], 0
@@ -63,14 +68,19 @@ def stage_dataset(name: str, train: list[str], test: list[str], dest: Path) -> d
                     ids.append(row["id"])
                     masked += bool(row["masked_assistant_turns"])
                     out.write(line.rstrip("\n") + "\n")
-        manifest["splits"][split] = {"rows": len(ids), "rows_with_masked_turns": masked, "ids": ids,
-                                     "sha256": _sha256(dest / f"{split}.jsonl")}
+        manifest["splits"][split] = {
+            "rows": len(ids),
+            "rows_with_masked_turns": masked,
+            "ids": ids,
+            "sha256": _sha256(dest / f"{split}.jsonl"),
+        }
     (dest / "manifest.json").write_text(json.dumps(manifest, indent=2) + "\n")
     (dest / "README.md").write_text(
         f"---\nlicense: mit\nprivate: true\n---\n# {name}\n\nMulti-turn Nextflow agent trajectories for SFT of "
         "Devstral Small 2 with Halo (one JSON row per trajectory: id, messages, tools, masked_assistant_turns, "
         "meta). `train.jsonl` and `test.jsonl` are the exact input of the bake; `manifest.json` lists the ids per "
-        "split. Rows train on assistant turns except those in `masked_assistant_turns`.\n")
+        "split. Rows train on assistant turns except those in `masked_assistant_turns`.\n"
+    )
     return manifest
 
 
@@ -79,8 +89,11 @@ def push_dataset(a: argparse.Namespace) -> None:
     repo = pins["hf_dataset_repos"][a.name]
     dest = SETUP / "results" / f"push-staging-{a.name}"
     manifest = stage_dataset(repo.split("/")[1], a.train, a.test, dest)
-    print(json.dumps({"repo": repo, "staged": str(dest),
-                      "rows": {k: v["rows"] for k, v in manifest["splits"].items()}}, indent=2))
+    print(
+        json.dumps(
+            {"repo": repo, "staged": str(dest), "rows": {k: v["rows"] for k, v in manifest["splits"].items()}}, indent=2
+        )
+    )
     if not a.push:
         print("dry run: nothing pushed (pass --push once the user has approved)")
         return
@@ -90,9 +103,13 @@ def push_dataset(a: argparse.Namespace) -> None:
 
     api = HfApi()
     api.create_repo(repo, repo_type="dataset", private=True, exist_ok=True)
-    info = api.upload_folder(repo_id=repo, repo_type="dataset", folder_path=str(dest),
-                             commit_message=f"{a.name}: {manifest['splits']['train']['rows']} train / "
-                                            f"{manifest['splits']['test']['rows']} test rows")
+    info = api.upload_folder(
+        repo_id=repo,
+        repo_type="dataset",
+        folder_path=str(dest),
+        commit_message=f"{a.name}: {manifest['splits']['train']['rows']} train / "
+        f"{manifest['splits']['test']['rows']} test rows",
+    )
     sha = info.oid
     pins["hf_revisions"][a.name] = sha
     (SETUP / "pins.json").write_text(json.dumps(pins, indent=2) + "\n")
@@ -112,15 +129,26 @@ def push_model(a: argparse.Namespace) -> None:
     app = modal.App("nf-push-bf16", tags={"who": "michele", "exp": "halo-setup-push"})
     volume = modal.Volume.from_name(pins["volume"])
 
-    @app.function(image=image, cpu=4, memory=8192, timeout=4 * 3600, volumes={pins["volume_mount"]: volume},
-                  secrets=[modal.Secret.from_name("huggingface-secret")], serialized=True)
+    @app.function(
+        image=image,
+        cpu=4,
+        memory=8192,
+        timeout=4 * 3600,
+        volumes={pins["volume_mount"]: volume},
+        secrets=[modal.Secret.from_name("huggingface-secret")],
+        serialized=True,
+    )
     def upload() -> str:
         from huggingface_hub import HfApi
 
         api = HfApi()
         api.create_repo(repo, private=True, exist_ok=True)
-        return api.upload_folder(repo_id=repo, folder_path=path, commit_message="BF16 conversion of "
-                                 f"{pins['upstream_model']}@{pins['upstream_revision']} (convert_mistral4_bf16.py)").oid
+        return api.upload_folder(
+            repo_id=repo,
+            folder_path=path,
+            commit_message="BF16 conversion of "
+            f"{pins['upstream_model']}@{pins['upstream_revision']} (convert_mistral4_bf16.py)",
+        ).oid
 
     with modal.enable_output(), app.run():
         sha = upload.remote()

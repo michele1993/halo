@@ -18,8 +18,7 @@ from make_tiny_fp8 import release_name  # noqa: E402
 
 def main() -> None:
     ckpt, oracle_path = sys.argv[1:3]
-    model, info = Mistral3ForConditionalGeneration.from_pretrained(ckpt, dtype=torch.bfloat16,
-                                                                   output_loading_info=True)
+    model, info = Mistral3ForConditionalGeneration.from_pretrained(ckpt, dtype=torch.bfloat16, output_loading_info=True)
     bad = {k: v for k, v in info.items() if v}
     assert not bad, f"loading info not clean: {bad}"
     with safe_open(oracle_path, framework="pt") as r:
@@ -34,8 +33,11 @@ def main() -> None:
         assert torch.equal(value, oracle[key]), f"{name} differs from the oracle"
         checked.add(key)
     assert checked == set(oracle), f"oracle tensors never loaded: {sorted(set(oracle) - checked)[:5]}"
-    print(json.dumps({"loaded": type(model).__name__, "parameters_checked": len(state), "loading_info": "clean",
-                      "verdict": "OK"}))
+    print(
+        json.dumps(
+            {"loaded": type(model).__name__, "parameters_checked": len(state), "loading_info": "clean", "verdict": "OK"}
+        )
+    )
 
 
 if __name__ == "__main__":

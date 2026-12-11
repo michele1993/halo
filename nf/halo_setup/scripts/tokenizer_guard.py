@@ -61,8 +61,10 @@ def main() -> None:
     split = split_regex(os.path.join(a.model, "tokenizer.json"))
     pattern = (split.get("pattern") or {}).get("Regex")
     if pattern != pins["corrected_split_regex"]:
-        raise SystemExit(f"FAIL {a.model}: Split regex differs from the corrected pattern:\n  got  {pattern!r}\n"
-                         f"  want {pins['corrected_split_regex']!r}")
+        raise SystemExit(
+            f"FAIL {a.model}: Split regex differs from the corrected pattern:\n  got  {pattern!r}\n"
+            f"  want {pins['corrected_split_regex']!r}"
+        )
     if split.get("behavior") != "Isolated" or split.get("invert"):
         raise SystemExit(f"FAIL {a.model}: Split behaviour {split.get('behavior')!r}, invert {split.get('invert')}")
     result["split_regex"] = "equals the corrected pattern (Isolated, not inverted)"
@@ -78,11 +80,14 @@ def main() -> None:
                 continue
             pin = pins["upstream_files"][name]
             # LFS files (tokenizer.json, tekken.json): the Hub's blob id is the pointer's, so compare the LFS sha256.
-            want, got = (pin["lfs_sha256"], sha256(path)) if pin.get("lfs_sha256") else (pin["git_blob"],
-                                                                                       git_blob_sha1(path))
+            want, got = (
+                (pin["lfs_sha256"], sha256(path)) if pin.get("lfs_sha256") else (pin["git_blob"], git_blob_sha1(path))
+            )
             if got != want:
-                raise SystemExit(f"FAIL {a.model}/{name}: {got} != upstream {want} at "
-                                 f"{pins['upstream_model']}@{pins['upstream_revision'][:12]}")
+                raise SystemExit(
+                    f"FAIL {a.model}/{name}: {got} != upstream {want} at "
+                    f"{pins['upstream_model']}@{pins['upstream_revision'][:12]}"
+                )
             checked[name] = "identical to upstream"
         result["upstream_files"] = checked
 

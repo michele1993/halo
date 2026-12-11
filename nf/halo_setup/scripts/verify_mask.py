@@ -60,8 +60,13 @@ def main() -> None:
     for split in baked:
         b, m, ids = baked[split], masked[split], row_ids[split]
         assert len(b) == len(m) == len(ids), f"{split}: row counts differ"
-        totals = {"rows": len(b), "rows_with_masked_turns": 0, "masked_turns": 0, "trained_tokens_bake": 0,
-                  "trained_tokens_masked": 0}
+        totals = {
+            "rows": len(b),
+            "rows_with_masked_turns": 0,
+            "masked_turns": 0,
+            "trained_tokens_bake": 0,
+            "trained_tokens_masked": 0,
+        }
         for rb, rm, rid in zip(b, m, ids, strict=True):
             assert rb["input_ids"] == rm["input_ids"], f"{rid}: input_ids changed"
             if "attention_mask" in rb:
@@ -84,8 +89,15 @@ def main() -> None:
             if mask_k and len(report["examples"]) < 4:
                 s, e = spans[mask_k[0]]
                 text = tok.decode(rb["input_ids"][s:e])
-                report["examples"].append({"id": rid, "split": split, "masked_turn": mask_k[0], "tokens": e - s,
-                                           "text": text[:120] + (" ... " + text[-60:] if len(text) > 180 else "")})
+                report["examples"].append(
+                    {
+                        "id": rid,
+                        "split": split,
+                        "masked_turn": mask_k[0],
+                        "tokens": e - s,
+                        "text": text[:120] + (" ... " + text[-60:] if len(text) > 180 else ""),
+                    }
+                )
         report["splits"][split] = totals
     report["verdict"] = "OK: only the listed assistant turns lost their labels, </s> included"
     text = json.dumps(report, indent=2, ensure_ascii=False)
