@@ -1,0 +1,83 @@
+{
+  "upstream_model": "mistralai/Devstral-Small-2-24B-Instruct-2512",
+  "upstream_revision": "d9ff3a2e073c5593f4d4fef4513eb067e862839f",
+  "upstream_files": {
+    "chat_template.jinja": {
+      "git_blob": "06b05f17c1917e6b1199b7ca71fcaae3798126b8",
+      "lfs_sha256": null,
+      "size": 12866
+    },
+    "config.json": {
+      "git_blob": "88664799f03f24dde112fe0005bb4529abf2198d",
+      "lfs_sha256": null,
+      "size": 1822
+    },
+    "generation_config.json": {
+      "git_blob": "319bf12a84cdcdc5445cc039d4f3d0ef20ab4f9a",
+      "lfs_sha256": null,
+      "size": 175
+    },
+    "params.json": {
+      "git_blob": "b96ca6fc9cf937078113af615ddc15c89ff0f4d3",
+      "lfs_sha256": null,
+      "size": 1185
+    },
+    "processor_config.json": {
+      "git_blob": "a37d728b12fd27ac60a437894bd51de83449bf30",
+      "lfs_sha256": null,
+      "size": 976
+    },
+    "tekken.json": {
+      "git_blob": "c55fbb6fb6cf3cd29569533c9109ced0a30ffc42",
+      "lfs_sha256": "600bb27946565481ecf51ba8aee252e49b9a68507866080ac9c30185bb312843",
+      "size": 16753784
+    },
+    "tokenizer.json": {
+      "git_blob": "7f700173e5369842fed6db9a8c727106b2917a41",
+      "lfs_sha256": "99cf274236c60277fcfad861a5a1007518687ad06ba8938760f50b55ffa0b1ef",
+      "size": 17077420
+    },
+    "tokenizer_config.json": {
+      "git_blob": "1c04e2cb1b0816efda4adb3e96088f323a7810c9",
+      "lfs_sha256": null,
+      "size": 21917
+    }
+  },
+  "tokenizer_files_copied_unchanged": [
+    "chat_template.jinja",
+    "generation_config.json",
+    "processor_config.json",
+    "tekken.json",
+    "tokenizer.json",
+    "tokenizer_config.json",
+    "params.json"
+  ],
+  "corrected_split_regex": "[^\\r\\n\\p{L}\\p{N}]?[\\p{Lu}\\p{Lt}\\p{Lm}\\p{Lo}\\p{M}]*[\\p{Ll}\\p{Lm}\\p{Lo}\\p{M}]+|[^\\r\\n\\p{L}\\p{N}]?[\\p{Lu}\\p{Lt}\\p{Lm}\\p{Lo}\\p{M}]+[\\p{Ll}\\p{Lm}\\p{Lo}\\p{M}]*|\\p{N}| ?[^\\s\\p{L}\\p{N}]+[\\r\\n/]*|\\s*[\\r\\n]+|\\s+(?!\\S)|\\s+",
+  "corrected_split_regex_source": "transformers 5.24.1 tokenization_utils_tokenizers.py, the pattern fix_mistral_regex=True installs",
+  "halo_image": "public.ecr.aws/whitecircle/halo:hopper-1.3.0",
+  "halo_version": "1.3.0",
+  "volume": "halo-runs",
+  "volume_mount": "/mnt/halo",
+  "bf16_checkpoint_volume_path": "/mnt/halo/models/devstral-small-2-24b-instruct-2512-bf16",
+  "upstream_download_volume_path": "/mnt/halo/hf-src/devstral-small-2-24b-instruct-2512@d9ff3a2e",
+  "hf_org": "halo-nf-org",
+  "hf_dataset_repos": {
+    "step1": "halo-nf-org/nf-sft-mock-step1",
+    "final": "halo-nf-org/nf-sft-mock-final",
+    "full": "halo-nf-org/nf-sft-full"
+  },
+  "hf_model_repo_bf16": "halo-nf-org/devstral-small-2-24b-instruct-2512-bf16",
+  "hf_revisions": {
+    "step1": null,
+    "final": null,
+    "bf16": null,
+    "full": "30aab272ca9764004a4bd9496aac240328bf71b0"
+  },
+  "bake": {
+    "max_length": 32768,
+    "conversation_field": "messages",
+    "tools_field": "tools",
+    "assistant_message_template": "[/INST]",
+    "pack_sequences": false
+  }
+}
