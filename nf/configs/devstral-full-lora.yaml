@@ -63,7 +63,9 @@ bf16: true
 # --- Eval and saving ---
 eval_strategy: steps
 eval_steps: 0.1                       # a float below 1 is a ratio of the total steps: every ~10%
-save_strategy: epoch
+eval_on_start: true                   # the base model's eval loss, as the reference point
+save_strategy: steps
+save_steps: 0.25                      # checkpoints at 25/50/75/100%: each gold trajectory is seen ~once by 50%, ~twice by 100%
 save_only_model: true
 
 # --- Logging ---
