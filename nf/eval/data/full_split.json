@@ -1,0 +1,3401 @@
+{
+ "seed": 42,
+ "pin": "b852de393",
+ "built_by": "splits/build_full_split.py",
+ "respect_mock": false,
+ "crossing_rule": "D2: an eval workflow shares no process module with any train or pool workflow; standalone modules split by tool family against every item on the other side",
+ "workflows": {
+  "train": [
+   "abundance_differential_filter",
+   "bam_create_som_pon_gatk",
+   "bam_dedup_stats_samtools_umicollapse",
+   "bam_dedup_stats_samtools_umitools",
+   "bam_dedup_umi",
+   "bam_docounts_contamination_angsd",
+   "bam_impute_quilt",
+   "bam_impute_quilt2",
+   "bam_impute_stitch",
+   "bam_markduplicates_picard",
+   "bam_markduplicates_samtools",
+   "bam_qc_picard",
+   "bam_qc_rnaseq",
+   "bam_rseqc",
+   "bam_somatic_variant_calling_gatk",
+   "bam_sort_stats_samtools",
+   "bam_split_by_region",
+   "bam_stats_mirna_mirtop",
+   "bam_stats_samtools",
+   "bam_tumor_normal_somatic_variant_calling_strelka",
+   "bam_variant_calling_mpileup_bcftools",
+   "bam_variant_calling_sort_freebayes_bcftools",
+   "bam_variant_demix_boot_freyja",
+   "deepvariant",
+   "faa_seqfu_seqkit",
+   "fasta_bgzip_index_dict_samtools",
+   "fasta_build_add_kraken2",
+   "fasta_build_add_kraken2_bracken",
+   "fasta_newick_epang_gappa",
+   "fastq_align_bamcmp_bwa",
+   "fastq_align_bowtie2",
+   "fastq_align_bwa",
+   "fastq_align_bwaaln",
+   "fastq_align_chromap",
+   "fastq_align_dedup_bismark",
+   "fastq_align_dedup_bwamem",
+   "fastq_align_dedup_bwamem3",
+   "fastq_align_dedup_bwameth",
+   "fastq_align_dna",
+   "fastq_align_hisat2",
+   "fastq_align_mapad",
+   "fastq_align_star",
+   "fastq_complexity_filter",
+   "fastq_decontaminate_deacon_hostile",
+   "fastq_fastqc_umitools_trimgalore",
+   "fastq_fetch_clean_hostile",
+   "fastq_index_filter_deacon",
+   "fastq_ngscheckmate",
+   "fastq_preprocess_seqkit",
+   "fastq_qc_stats",
+   "fastq_removeadapters_merge",
+   "fastq_sanitise_seqkit",
+   "fastq_shortreads_preprocess_qc",
+   "fastq_subsample_fq_salmon",
+   "h5ad_removebackground_barcodes_cellbender_anndata",
+   "homer_groseq",
+   "mafft_align",
+   "mmseqs_contig_taxonomy",
+   "mmseqs_fasta_cluster",
+   "orftable_fasta_gtf_buildorfcatalogue",
+   "quant_tximport_summarizedexperiment",
+   "quantify_pseudo_alignment",
+   "quantify_rsem",
+   "snpclustering",
+   "vcf_annotate_ensemblvep",
+   "vcf_annotate_ensemblvep_snpeff",
+   "vcf_annotate_snpeff",
+   "vcf_annotate_vepyr",
+   "vcf_extract_relate_somalier",
+   "vcf_filter_bcftools_ensemblvep",
+   "vcf_filter_survivor_bcftools",
+   "vcf_gather_bcftools",
+   "vcf_impute_beagle5",
+   "vcf_impute_glimpse",
+   "vcf_impute_minimac4"
+  ],
+  "pool": [
+   "archive_extract",
+   "bam_cnv_wisecondorx",
+   "bam_ngscheckmate",
+   "bam_stringtie_merge",
+   "bam_subsampledepth_samtools",
+   "fasta_classify_catpack",
+   "fasta_clean_fcs",
+   "fasta_explore_search_plot_tidk",
+   "fasta_index_bismark_bwameth",
+   "fasta_index_dna",
+   "fasta_index_methylseq",
+   "fastq_create_umi_consensus_fgbio",
+   "fastq_find_mirna_mirdeep2",
+   "fastq_taxonomic_profile_metaphlan",
+   "opt_flip_track_stat",
+   "vcf_phase_shapeit5"
+  ],
+  "val": [
+   "bam_applybqsr",
+   "bam_methyldackel",
+   "bam_telomere_estimation",
+   "bed_scatter_bedtools",
+   "bedgraph_bedclip_bedgraphtobigwig",
+   "cache_download_ensemblvep_snpeff",
+   "differential_functional_enrichment",
+   "fasta_binning_concoct",
+   "fasta_consensus_autocycler",
+   "fasta_gtf_bam_rpbp",
+   "fasta_vclust_prefilter_align_cluster",
+   "fastq_download_prefetch_fasterqdump_sratools",
+   "fastq_extract_kraken_krakentools",
+   "fastq_quant_kallistobustools",
+   "gtf_hybridmerge_gffcompare",
+   "tif_registration_stainwarpy"
+  ]
+ },
+ "modules": {
+  "train": [
+   "aardvark/merge",
+   "ampcombi2/parsetables",
+   "ampir",
+   "amrfinderplus/update",
+   "amulety/embed",
+   "angsd/realsfs",
+   "annotsv/installannotations",
+   "antismash/antismash",
+   "ariba/run",
+   "arriba/arriba",
+   "art/illumina",
+   "artic/minion",
+   "ascat",
+   "ashlar",
+   "ataqv/ataqv",
+   "atlas/recal",
+   "bakta/bakta",
+   "bamtools/split",
+   "bases2fastq",
+   "bbmap/bbnorm",
+   "bcftools/pluginsplit",
+   "binette",
+   "biobambam/bamsormadup",
+   "biohansel",
+   "biomformat/convert",
+   "biscuit/qc",
+   "blast/blastdbcmd",
+   "cadd",
+   "caddsv/run",
+   "calder2",
+   "canu",
+   "catpack/reads",
+   "celesta",
+   "cellpose",
+   "cellrangerarc/mkref",
+   "cellrangeratac/count",
+   "celltypist",
+   "centrifuger/centrifuger",
+   "checkm/qa",
+   "checkqc",
+   "checkv/downloaddatabase",
+   "chelae/trim",
+   "chewbbaca/allelecall",
+   "chopper",
+   "chromap/index",
+   "chromograph",
+   "circexplorer2/parse",
+   "ciri2",
+   "civicpy/annotate",
+   "clair3",
+   "clipkit",
+   "cnaqc",
+   "cnvkit/batch",
+   "cnvpytor/view",
+   "cobrameta",
+   "colabfold/colabfold",
+   "controlfreec/freec",
+   "cooler/balance",
+   "coptr/extract",
+   "coreograph",
+   "coverm/genome",
+   "crisprcleanr/normalize",
+   "crumble",
+   "csvtk/split",
+   "ctatsplicing/startocancerintrons",
+   "ctree",
+   "damageprofiler",
+   "dastool/dastool",
+   "deeparg/predict",
+   "deepbgc/pipeline",
+   "deepmased/features",
+   "deeptmhmm",
+   "deepvariant/rundeepvariant",
+   "delly/sr",
+   "diamond/blastp",
+   "diann",
+   "disambiguate",
+   "dragonflye",
+   "drep/compare",
+   "eautils/gtf2bed",
+   "eggnogmapper",
+   "elprep/split",
+   "eukcc/single",
+   "expansionhunter",
+   "expansionhunterdenovo/profile",
+   "fairy/sketch",
+   "falco",
+   "faqcs",
+   "fargene",
+   "fast2q",
+   "fastani",
+   "fastga/fastga",
+   "fastqdl",
+   "fastqscreen/buildfromindex",
+   "fgbio/collectduplexseqmetrics",
+   "fgumi/runall",
+   "filtlong",
+   "find/unpigz",
+   "flash",
+   "flye",
+   "folddisco/query",
+   "foldmason/easymsa",
+   "force/tileextent",
+   "fq/generate",
+   "fqtk",
+   "fungtion/fungtion",
+   "fusioncatcher/fusioncatcher",
+   "fusioninspector",
+   "ganon/buildcustom",
+   "gapseq/fill",
+   "gatk/indelrealigner",
+   "gatk4spark/applybqsr",
+   "gecco/run",
+   "genescopefk",
+   "genmap/map",
+   "genomescope2",
+   "genrich",
+   "getorganelle/config",
+   "gfastats",
+   "gget/gget",
+   "glimpse/concordance",
+   "glnexus",
+   "goatools/findenrichment",
+   "graphtyper/genotype",
+   "gridss/preprocess",
+   "gstama/collapse",
+   "gt/ltrharvest",
+   "gubbins",
+   "gzrt",
+   "hamronization/amrfinderplus",
+   "hapibd",
+   "happy/happy",
+   "helitronscanner/scan",
+   "hgtsite/call",
+   "hicap",
+   "hicexplorer/hicpca",
+   "hifiasm",
+   "hiphase",
+   "hipstr",
+   "hisat2/build",
+   "hlala/typing",
+   "hmmer/jackhmmer",
+   "humann3/humann",
+   "humid",
+   "hypo",
+   "ichorcna/run",
+   "icountmini/segment",
+   "idemux",
+   "idr",
+   "igv/js",
+   "igvreports",
+   "ilastik/pixelclassification",
+   "immunedeconv",
+   "integronfinder",
+   "iqtree",
+   "ismapper",
+   "ivar/variants",
+   "jasminesv",
+   "kaiju/mkfmi",
+   "kma/kma",
+   "krakenuniq/preloadedkrakenuniq",
+   "lima",
+   "llamacpppython/run",
+   "lofreq/somatic",
+   "longphase/phase",
+   "longstitch",
+   "ltrretriever/ltrretriever",
+   "malt/run",
+   "maltextract",
+   "manta/tumoronly",
+   "mat2json",
+   "maxbin2",
+   "maxquant/lfq",
+   "mcroni",
+   "mcstaging/macsima2mc",
+   "mdust",
+   "megahit",
+   "megan/rma2info",
+   "merfin/hist",
+   "merqury/merqury",
+   "merquryfk/merquryfk",
+   "meryl/count",
+   "metabat2/metabat2",
+   "metacache/build",
+   "metamaps/classify",
+   "metaspace/download",
+   "mgatk/call",
+   "mgikit/demultiplex",
+   "midas/run",
+   "misopy/index",
+   "mmseqs/makepaddedseqdb",
+   "modkit/entropy",
+   "mosdepth",
+   "mudskipper/bulk",
+   "multivcfanalyzer",
+   "muscle",
+   "nanocomp",
+   "narfmap/align",
+   "ncbigenomedownload",
+   "nextclade/datasetget",
+   "ngsbits/bedcoverage",
+   "nonpareil/nonpareil",
+   "numorph/intensity",
+   "oarfish/readmode",
+   "oatk",
+   "odgi/layout",
+   "oncocnv",
+   "openmsthirdparty/percolatoradapter",
+   "optitype",
+   "pairtools/sort",
+   "panacus/histgrowth",
+   "panteraga",
+   "parabricks/rnafq2bam",
+   "paragraph/idxdepth",
+   "paraphase",
+   "parsesdrf/convert",
+   "pbcpgtools/alignedbamtocpgscores",
+   "peddy",
+   "peka",
+   "phantompeakqualtools",
+   "pharokka/pharokka",
+   "phispy",
+   "phyloflash",
+   "picard/splitsambynumberofreads",
+   "picrust2/pipeline",
+   "pindel/pindel",
+   "pints/caller",
+   "plasmidid",
+   "plink/hwe",
+   "plink2/filter",
+   "plotsr",
+   "pmdtools/filter",
+   "polypolish/polish",
+   "poolsnp",
+   "preseq/ccurve",
+   "pretextsnapshot",
+   "proteinortho",
+   "purecn/coverage",
+   "pyclonevi",
+   "qualimap/bamqc",
+   "quantmsutils/dianncfg",
+   "quast",
+   "ragtag/patch",
+   "rami2d/register",
+   "rasusa",
+   "rattle/polish",
+   "raxmlng/moose",
+   "rclone/check",
+   "repeatmodeler/builddatabase",
+   "resfinder/run",
+   "rgi/main",
+   "ribocode/prepare",
+   "ribotish/predict",
+   "riker/multi",
+   "roary",
+   "rsem/preparereference",
+   "rtgtools/vcfeval",
+   "rundbcan/easycgc",
+   "sageproteomics/sage",
+   "saltshaker/call",
+   "sawfish/discover",
+   "scanpy/filter",
+   "scds",
+   "scimap/mcmicro",
+   "scvitools/solo",
+   "segemehl/align",
+   "semibin/multieasybin",
+   "seqfu/derep",
+   "seqkit/split2",
+   "seqtk/rename",
+   "sequenzautils/bam2seqz",
+   "shapeit5/switch",
+   "shasum",
+   "shigatyper",
+   "shinyngs/app",
+   "simpleaf/index",
+   "ska/distance",
+   "sniffles",
+   "snippy/run",
+   "snpsift/annmem",
+   "somalier/ancestry",
+   "sourcepredict",
+   "sourmash/gather",
+   "spaceranger/count",
+   "sparsesignatures",
+   "splitubam",
+   "spring/compress",
+   "srst2/srst2",
+   "star/starsolo",
+   "staramr/search",
+   "stardist",
+   "stare",
+   "suppa/diffsplice",
+   "survivor/merge",
+   "svaba",
+   "svanalyzer/svbenchmark",
+   "svdb/query",
+   "svtyper/svtyper",
+   "syri",
+   "t1k/run",
+   "tar",
+   "tauglymphatic/calc",
+   "taxonkit/reformat2",
+   "tbprofiler/profile",
+   "tcoffee/consensus",
+   "telescope/assign",
+   "telomerehunter2",
+   "tesorter",
+   "tiddit/cov",
+   "tobias/atacorrect",
+   "topas/gencons",
+   "toulligqc",
+   "trgt/plot",
+   "trinity",
+   "trnascanse",
+   "trtools/dumpstr",
+   "trust4",
+   "truvari/bench",
+   "trycycler/cluster",
+   "tsebra",
+   "ultraplex",
+   "umitools/group",
+   "universc",
+   "vamb/bin",
+   "vcf2cytosure",
+   "vcflib/vcfbreakmulti",
+   "vcftools",
+   "velocyto",
+   "verifybamid/verifybamid2",
+   "vg/construct",
+   "viralconsensus",
+   "vireo",
+   "virusrecom",
+   "vizgenpostprocessing/runsegmentationontile",
+   "vrhyme/vrhyme",
+   "vsearch/cluster",
+   "vt/normalize",
+   "vuegen",
+   "whatshap/haplotag",
+   "wipertools/fastqscatter",
+   "wisecondorx/gender",
+   "wittyer",
+   "xengsort/classify",
+   "xeniumranger/relabel",
+   "yahs",
+   "yara/mapper"
+  ],
+  "pool": [
+   "abra2",
+   "apbs",
+   "bowtie/align",
+   "bracken/combinebrackenoutputs",
+   "braker3",
+   "cafe",
+   "cellranger/multi",
+   "clippy",
+   "cnvnator/cnvnator",
+   "crispresso2",
+   "deeptools/plotfingerprint",
+   "evigene/tr2aacds",
+   "fastk/merge",
+   "fusionreport/detect",
+   "gcta/calculateldscores",
+   "gmmdemux",
+   "goleft/indexcov",
+   "interproscan",
+   "jvarkit/vcffilterjdk",
+   "khmer/normalizebymedian",
+   "last/mafconvert",
+   "liftoff",
+   "links",
+   "macsyfinder/search",
+   "mitohifi/mitohifi",
+   "mobsuite/cluster",
+   "motus/downloaddb",
+   "msisensorpro/msisomatic",
+   "nanomonsv/parse",
+   "pilon",
+   "popscle/freemuxlet",
+   "president",
+   "pypgx/runngspipeline",
+   "ribotricer/detectorfs",
+   "samshee",
+   "scramble/clusteranalysis",
+   "sentieon/tnhaplotyper2",
+   "sigprofiler",
+   "slamdunk/all",
+   "snpsites",
+   "spades",
+   "starfusion/detect",
+   "vardictjava",
+   "variantextractor",
+   "yte"
+  ],
+  "val": [
+   "alignoth",
+   "arcane/filter",
+   "baysor/run",
+   "bigslice/bigslice",
+   "bppsuite/bppml",
+   "caalm/caalm",
+   "canvas/germline",
+   "carveme/carve",
+   "ccnv/predict",
+   "cleanifier/filter",
+   "comebinllmopt/comebinllmopt",
+   "compleasm/run",
+   "fastdup",
+   "fastvep/annotate",
+   "gedi/price",
+   "hifiadapterfilt/hifiadapterfilt",
+   "hifitrimmer/trim",
+   "isescan",
+   "leafcutter/clusterregtools",
+   "lsa/cosine",
+   "methylsieve",
+   "mgnifam/generatefamilies",
+   "mifaser",
+   "mitorsaw/haplotype",
+   "mm2plus/align",
+   "mutserve/call",
+   "nucleoatac/run",
+   "octopusv/merge",
+   "orfm",
+   "plastid/makewiggle",
+   "regenie/runl1",
+   "rustqc",
+   "samclip",
+   "samplesheetparser/split",
+   "savana/cna",
+   "spoligotyper",
+   "stitchr/thimble",
+   "strdrop/call",
+   "sushie",
+   "td2/longorfs",
+   "tetranscripts",
+   "tmb/pytmb",
+   "traitar/run",
+   "trident/fetch",
+   "varnet/filter"
+  ]
+ },
+ "hideable": {
+  "abundance_differential_filter": [
+   "custom/filterdifferentialtable"
+  ],
+  "archive_extract": [
+   "untar",
+   "unzip"
+  ],
+  "bam_applybqsr": [
+   "gatk4/applybqsr",
+   "samtools/merge"
+  ],
+  "bam_cnv_wisecondorx": [
+   "wisecondorx/convert",
+   "wisecondorx/predict"
+  ],
+  "bam_create_som_pon_gatk": [
+   "gatk4/mergemutectstats",
+   "gatk4/mutect2"
+  ],
+  "bam_dedup_stats_samtools_umicollapse": [
+   "samtools/index",
+   "umicollapse"
+  ],
+  "bam_dedup_stats_samtools_umitools": [
+   "samtools/index",
+   "samtools/view"
+  ],
+  "bam_dedup_umi": [
+   "umitools/prepareforrsem"
+  ],
+  "bam_docounts_contamination_angsd": [
+   "angsd/contamination",
+   "angsd/docounts"
+  ],
+  "bam_impute_quilt": [
+   "bcftools/index",
+   "quilt/quilt"
+  ],
+  "bam_impute_quilt2": [
+   "bcftools/index",
+   "quilt/quilt2"
+  ],
+  "bam_impute_stitch": [
+   "bcftools/index",
+   "stitch"
+  ],
+  "bam_markduplicates_picard": [
+   "picard/markduplicates",
+   "samtools/index"
+  ],
+  "bam_markduplicates_samtools": [
+   "samtools/markdup",
+   "samtools/sort"
+  ],
+  "bam_methyldackel": [
+   "methyldackel/extract",
+   "methyldackel/mbias"
+  ],
+  "bam_ngscheckmate": [
+   "bcftools/mpileup",
+   "ngscheckmate/ncm"
+  ],
+  "bam_qc_picard": [
+   "picard/collectmultiplemetrics",
+   "picard/collectwgsmetrics"
+  ],
+  "bam_qc_rnaseq": [
+   "custom/multiqccustombiotype",
+   "preseq/lcextrap"
+  ],
+  "bam_rseqc": [
+   "rseqc/inferexperiment",
+   "rseqc/readduplication"
+  ],
+  "bam_somatic_variant_calling_gatk": [
+   "gatk4/calculatecontamination",
+   "gatk4/learnreadorientationmodel"
+  ],
+  "bam_sort_stats_samtools": [
+   "samtools/index",
+   "samtools/sort"
+  ],
+  "bam_split_by_region": [
+   "samtools/index",
+   "samtools/view"
+  ],
+  "bam_stats_mirna_mirtop": [
+   "mirtop/counts",
+   "mirtop/export"
+  ],
+  "bam_stats_samtools": [
+   "samtools/flagstat",
+   "samtools/idxstats"
+  ],
+  "bam_stringtie_merge": [
+   "stringtie/merge",
+   "stringtie/stringtie"
+  ],
+  "bam_subsampledepth_samtools": [
+   "samtools/coverage",
+   "samtools/view"
+  ],
+  "bam_telomere_estimation": [
+   "custom/summarisetelomereestimation",
+   "telogator2"
+  ],
+  "bam_tumor_normal_somatic_variant_calling_strelka": [
+   "gatk4/mergevcfs",
+   "strelka/somatic"
+  ],
+  "bam_variant_calling_mpileup_bcftools": [
+   "bcftools/annotate",
+   "bcftools/mpileup"
+  ],
+  "bam_variant_calling_sort_freebayes_bcftools": [
+   "bcftools/sort",
+   "freebayes"
+  ],
+  "bam_variant_demix_boot_freyja": [
+   "freyja/boot",
+   "freyja/variants"
+  ],
+  "bed_scatter_bedtools": [
+   "bedtools/split"
+  ],
+  "bedgraph_bedclip_bedgraphtobigwig": [
+   "ucsc/bedclip",
+   "ucsc/bedgraphtobigwig"
+  ],
+  "cache_download_ensemblvep_snpeff": [
+   "ensemblvep/download",
+   "snpeff/download"
+  ],
+  "deepvariant": [
+   "deepvariant/makeexamples",
+   "deepvariant/postprocessvariants"
+  ],
+  "differential_functional_enrichment": [
+   "custom/tabulartogseacls",
+   "gsea/gsea"
+  ],
+  "faa_seqfu_seqkit": [
+   "seqkit/replace",
+   "seqkit/rmdup"
+  ],
+  "fasta_bgzip_index_dict_samtools": [
+   "samtools/dict",
+   "samtools/faidx"
+  ],
+  "fasta_binning_concoct": [
+   "concoct/extractfastabins",
+   "concoct/mergecutupclustering"
+  ],
+  "fasta_build_add_kraken2": [],
+  "fasta_build_add_kraken2_bracken": [
+   "bracken/build"
+  ],
+  "fasta_classify_catpack": [
+   "catpack/bins",
+   "untar"
+  ],
+  "fasta_clean_fcs": [
+   "fcs/fcsadaptor",
+   "fcsgx/rungx"
+  ],
+  "fasta_consensus_autocycler": [
+   "autocycler/cluster",
+   "autocycler/resolve"
+  ],
+  "fasta_explore_search_plot_tidk": [
+   "seqkit/sort",
+   "tidk/search"
+  ],
+  "fasta_gtf_bam_rpbp": [
+   "rpbp/estimatemetagenebayesfactors",
+   "rpbp/extractorfprofiles"
+  ],
+  "fasta_index_bismark_bwameth": [
+   "bismark/genomepreparation",
+   "untar"
+  ],
+  "fasta_index_dna": [
+   "bwa/index",
+   "bwamem2/index"
+  ],
+  "fasta_index_methylseq": [
+   "bismark/genomepreparation",
+   "bwamem3/index"
+  ],
+  "fasta_newick_epang_gappa": [
+   "epang/filterquery",
+   "hmmer/eslreformat"
+  ],
+  "fasta_vclust_prefilter_align_cluster": [
+   "vclust/align",
+   "vclust/cluster"
+  ],
+  "fastq_align_bamcmp_bwa": [
+   "bamcmp",
+   "bwa/mem"
+  ],
+  "fastq_align_bowtie2": [
+   "bowtie2/align"
+  ],
+  "fastq_align_bwa": [
+   "bwa/mem"
+  ],
+  "fastq_align_bwaaln": [
+   "bwa/sampe",
+   "samtools/index"
+  ],
+  "fastq_align_chromap": [
+   "chromap/chromap",
+   "picard/addorreplacereadgroups"
+  ],
+  "fastq_align_dedup_bismark": [
+   "bismark/align",
+   "samtools/sort"
+  ],
+  "fastq_align_dedup_bwamem": [
+   "picard/addorreplacereadgroups",
+   "picard/markduplicates"
+  ],
+  "fastq_align_dedup_bwamem3": [
+   "mako",
+   "picard/markduplicates"
+  ],
+  "fastq_align_dedup_bwameth": [
+   "samtools/flagstat",
+   "samtools/stats"
+  ],
+  "fastq_align_dna": [
+   "snapaligner/align",
+   "strobealign"
+  ],
+  "fastq_align_hisat2": [
+   "hisat2/align"
+  ],
+  "fastq_align_mapad": [
+   "mapad/map"
+  ],
+  "fastq_align_star": [
+   "star/align"
+  ],
+  "fastq_complexity_filter": [
+   "fastp",
+   "prinseqplusplus"
+  ],
+  "fastq_create_umi_consensus_fgbio": [
+   "bwa/mem",
+   "bwamem2/mem"
+  ],
+  "fastq_decontaminate_deacon_hostile": [],
+  "fastq_download_prefetch_fasterqdump_sratools": [
+   "custom/sratoolsncbisettings",
+   "sratools/prefetch"
+  ],
+  "fastq_extract_kraken_krakentools": [
+   "kraken2/kraken2",
+   "krakentools/extractkrakenreads"
+  ],
+  "fastq_fastqc_umitools_trimgalore": [
+   "fastqc",
+   "trimgalore"
+  ],
+  "fastq_fetch_clean_hostile": [
+   "hostile/fetch"
+  ],
+  "fastq_find_mirna_mirdeep2": [
+   "mirdeep2/mapper",
+   "seqkit/replace"
+  ],
+  "fastq_index_filter_deacon": [
+   "deacon/filter",
+   "deacon/index"
+  ],
+  "fastq_ngscheckmate": [
+   "ngscheckmate/fastq",
+   "ngscheckmate/vafncm"
+  ],
+  "fastq_preprocess_seqkit": [
+   "seqkit/replace",
+   "seqkit/seq"
+  ],
+  "fastq_qc_stats": [
+   "fastqc",
+   "seqfu/check"
+  ],
+  "fastq_quant_kallistobustools": [
+   "kallistobustools/count",
+   "kallistobustools/ref"
+  ],
+  "fastq_removeadapters_merge": [
+   "cutadapt",
+   "trimmomatic"
+  ],
+  "fastq_sanitise_seqkit": [
+   "seqkit/pair",
+   "seqkit/sana"
+  ],
+  "fastq_shortreads_preprocess_qc": [
+   "bbmap/clumpify",
+   "umitools/extract"
+  ],
+  "fastq_subsample_fq_salmon": [
+   "fq/subsample",
+   "salmon/index"
+  ],
+  "fastq_taxonomic_profile_metaphlan": [
+   "metaphlan/mergemetaphlantables",
+   "metaphlan/metaphlan"
+  ],
+  "gtf_hybridmerge_gffcompare": [
+   "bedtools/intersect",
+   "gawk"
+  ],
+  "h5ad_removebackground_barcodes_cellbender_anndata": [
+   "anndata/barcodes",
+   "cellbender/removebackground"
+  ],
+  "homer_groseq": [
+   "homer/maketagdirectory",
+   "unzip"
+  ],
+  "mafft_align": [
+   "mafft/align"
+  ],
+  "mmseqs_contig_taxonomy": [
+   "mmseqs/createdb",
+   "mmseqs/createtsv"
+  ],
+  "mmseqs_fasta_cluster": [
+   "mmseqs/cluster",
+   "mmseqs/createtsv"
+  ],
+  "opt_flip_track_stat": [
+   "opt/flip",
+   "opt/stat"
+  ],
+  "orftable_fasta_gtf_buildorfcatalogue": [
+   "bedtools/getfasta",
+   "mmseqs/easycluster"
+  ],
+  "quant_tximport_summarizedexperiment": [
+   "custom/tx2gene",
+   "summarizedexperiment/summarizedexperiment"
+  ],
+  "quantify_pseudo_alignment": [
+   "kallisto/quant",
+   "salmon/quant"
+  ],
+  "quantify_rsem": [
+   "rsem/calculateexpression",
+   "sentieon/rsemcalculateexpression"
+  ],
+  "snpclustering": [
+   "custom/clustermetrics",
+   "plink2/vcf"
+  ],
+  "tif_registration_stainwarpy": [
+   "stainwarpy/extractchannel",
+   "stainwarpy/register"
+  ],
+  "vcf_annotate_ensemblvep": [
+   "ensemblvep/vep"
+  ],
+  "vcf_annotate_ensemblvep_snpeff": [
+   "htslib/bgziptabix",
+   "snpeff/snpeff"
+  ],
+  "vcf_annotate_snpeff": [
+   "htslib/bgziptabix",
+   "snpeff/snpeff"
+  ],
+  "vcf_annotate_vepyr": [
+   "huggingface/download",
+   "vepyr/annotate"
+  ],
+  "vcf_extract_relate_somalier": [
+   "htslib/bgziptabix",
+   "somalier/extract"
+  ],
+  "vcf_filter_bcftools_ensemblvep": [
+   "ensemblvep/filtervep",
+   "htslib/bgziptabix"
+  ],
+  "vcf_filter_survivor_bcftools": [
+   "bcftools/filter",
+   "htslib/bgziptabix"
+  ],
+  "vcf_gather_bcftools": [
+   "bcftools/concat",
+   "bcftools/sort"
+  ],
+  "vcf_impute_beagle5": [
+   "bcftools/view",
+   "beagle5/beagle"
+  ],
+  "vcf_impute_glimpse": [
+   "glimpse/chunk",
+   "glimpse/phase"
+  ],
+  "vcf_impute_minimac4": [
+   "bcftools/index",
+   "minimac4/impute"
+  ],
+  "vcf_phase_shapeit5": [
+   "bcftools/index",
+   "shapeit5/ligate"
+  ]
+ },
+ "hideable_all": {
+  "abundance_differential_filter": [
+   "custom/filterdifferentialtable"
+  ],
+  "archive_extract": [
+   "gunzip",
+   "untar",
+   "unzip"
+  ],
+  "bam_applybqsr": [
+   "gatk4/applybqsr",
+   "samtools/merge"
+  ],
+  "bam_cnv_wisecondorx": [
+   "wisecondorx/convert",
+   "wisecondorx/predict"
+  ],
+  "bam_create_som_pon_gatk": [
+   "gatk4/createsomaticpanelofnormals",
+   "gatk4/genomicsdbimport",
+   "gatk4/mergemutectstats",
+   "gatk4/mergevcfs",
+   "gatk4/mutect2"
+  ],
+  "bam_dedup_stats_samtools_umicollapse": [
+   "samtools/index",
+   "umicollapse"
+  ],
+  "bam_dedup_stats_samtools_umitools": [
+   "samtools/index",
+   "samtools/view",
+   "umitools/dedup"
+  ],
+  "bam_dedup_umi": [
+   "umitools/prepareforrsem"
+  ],
+  "bam_docounts_contamination_angsd": [
+   "angsd/contamination",
+   "angsd/docounts"
+  ],
+  "bam_impute_quilt": [
+   "bcftools/index",
+   "quilt/quilt"
+  ],
+  "bam_impute_quilt2": [
+   "bcftools/index",
+   "quilt/quilt2"
+  ],
+  "bam_impute_stitch": [
+   "bcftools/index",
+   "stitch"
+  ],
+  "bam_markduplicates_picard": [
+   "picard/markduplicates",
+   "samtools/index"
+  ],
+  "bam_markduplicates_samtools": [
+   "samtools/collate",
+   "samtools/fixmate",
+   "samtools/markdup",
+   "samtools/sort"
+  ],
+  "bam_methyldackel": [
+   "methyldackel/extract",
+   "methyldackel/mbias"
+  ],
+  "bam_ngscheckmate": [
+   "bcftools/mpileup",
+   "ngscheckmate/ncm"
+  ],
+  "bam_qc_picard": [
+   "picard/collecthsmetrics",
+   "picard/collectmultiplemetrics",
+   "picard/collectwgsmetrics"
+  ],
+  "bam_qc_rnaseq": [
+   "custom/multiqccustombiotype",
+   "dupradar",
+   "preseq/lcextrap",
+   "qualimap/rnaseq",
+   "samtools/sort",
+   "subread/featurecounts"
+  ],
+  "bam_rseqc": [
+   "rseqc/bamstat",
+   "rseqc/inferexperiment",
+   "rseqc/innerdistance",
+   "rseqc/junctionannotation",
+   "rseqc/junctionsaturation",
+   "rseqc/readdistribution",
+   "rseqc/readduplication",
+   "rseqc/tin"
+  ],
+  "bam_somatic_variant_calling_gatk": [
+   "gatk4/calculatecontamination",
+   "gatk4/filtermutectcalls",
+   "gatk4/getpileupsummaries",
+   "gatk4/learnreadorientationmodel",
+   "gatk4/mutect2"
+  ],
+  "bam_sort_stats_samtools": [
+   "samtools/index",
+   "samtools/sort"
+  ],
+  "bam_split_by_region": [
+   "samtools/index",
+   "samtools/view"
+  ],
+  "bam_stats_mirna_mirtop": [
+   "mirtop/counts",
+   "mirtop/export",
+   "mirtop/gff",
+   "mirtop/stats"
+  ],
+  "bam_stats_samtools": [
+   "samtools/flagstat",
+   "samtools/idxstats",
+   "samtools/stats"
+  ],
+  "bam_stringtie_merge": [
+   "stringtie/merge",
+   "stringtie/stringtie"
+  ],
+  "bam_subsampledepth_samtools": [
+   "samtools/coverage",
+   "samtools/view"
+  ],
+  "bam_telomere_estimation": [
+   "custom/summarisetelomereestimation",
+   "telogator2",
+   "telomerehunter",
+   "telseq"
+  ],
+  "bam_tumor_normal_somatic_variant_calling_strelka": [
+   "gatk4/mergevcfs",
+   "strelka/somatic"
+  ],
+  "bam_variant_calling_mpileup_bcftools": [
+   "bcftools/annotate",
+   "bcftools/merge",
+   "bcftools/mpileup"
+  ],
+  "bam_variant_calling_sort_freebayes_bcftools": [
+   "bcftools/sort",
+   "freebayes"
+  ],
+  "bam_variant_demix_boot_freyja": [
+   "freyja/boot",
+   "freyja/demix",
+   "freyja/update",
+   "freyja/variants"
+  ],
+  "bed_scatter_bedtools": [
+   "bedtools/split"
+  ],
+  "bedgraph_bedclip_bedgraphtobigwig": [
+   "ucsc/bedclip",
+   "ucsc/bedgraphtobigwig"
+  ],
+  "cache_download_ensemblvep_snpeff": [
+   "ensemblvep/download",
+   "snpeff/download"
+  ],
+  "deepvariant": [
+   "deepvariant/callvariants",
+   "deepvariant/makeexamples",
+   "deepvariant/postprocessvariants"
+  ],
+  "differential_functional_enrichment": [
+   "custom/tabulartogseachip",
+   "custom/tabulartogseacls",
+   "custom/tabulartogseagct",
+   "decoupler/decoupler",
+   "gsea/gsea"
+  ],
+  "faa_seqfu_seqkit": [
+   "seqfu/stats",
+   "seqkit/replace",
+   "seqkit/rmdup",
+   "seqkit/seq"
+  ],
+  "fasta_bgzip_index_dict_samtools": [
+   "htslib/bgziptabix",
+   "samtools/dict",
+   "samtools/faidx"
+  ],
+  "fasta_binning_concoct": [
+   "concoct/concoct",
+   "concoct/concoctcoveragetable",
+   "concoct/cutupfasta",
+   "concoct/extractfastabins",
+   "concoct/mergecutupclustering"
+  ],
+  "fasta_build_add_kraken2": [],
+  "fasta_build_add_kraken2_bracken": [
+   "bracken/build"
+  ],
+  "fasta_classify_catpack": [
+   "catpack/addnames",
+   "catpack/bins",
+   "catpack/contigs",
+   "catpack/download",
+   "catpack/prepare",
+   "catpack/summarise",
+   "untar"
+  ],
+  "fasta_clean_fcs": [
+   "fcs/fcsadaptor",
+   "fcsgx/rungx"
+  ],
+  "fasta_consensus_autocycler": [
+   "autocycler/cluster",
+   "autocycler/combine",
+   "autocycler/resolve",
+   "autocycler/trim"
+  ],
+  "fasta_explore_search_plot_tidk": [
+   "seqkit/seq",
+   "seqkit/sort",
+   "tidk/explore",
+   "tidk/plot",
+   "tidk/search"
+  ],
+  "fasta_gtf_bam_rpbp": [
+   "rpbp/estimatemetagenebayesfactors",
+   "rpbp/estimateorfbayesfactors",
+   "rpbp/extractmetageneprofiles",
+   "rpbp/extractorfprofiles",
+   "rpbp/getperiodiclengthsoffsets",
+   "rpbp/preparegenome",
+   "rpbp/selectfinalpredictionset",
+   "rpbp/selectperiodicoffsets"
+  ],
+  "fasta_index_bismark_bwameth": [
+   "bismark/genomepreparation",
+   "bwameth/index",
+   "gunzip",
+   "samtools/faidx",
+   "untar"
+  ],
+  "fasta_index_dna": [
+   "bwa/index",
+   "bwamem2/index",
+   "bwamem3/index",
+   "dragmap/hashtable",
+   "snapaligner/index"
+  ],
+  "fasta_index_methylseq": [
+   "bismark/genomepreparation",
+   "bwa/index",
+   "bwamem3/index",
+   "bwameth/index",
+   "gunzip",
+   "samtools/faidx",
+   "untar"
+  ],
+  "fasta_newick_epang_gappa": [
+   "clustalo/align",
+   "epang/filterquery",
+   "epang/place",
+   "epang/split",
+   "gappa/examineassign",
+   "gappa/examinegraft",
+   "gappa/examineheattree",
+   "hmmer/eslalimask",
+   "hmmer/eslreformat",
+   "hmmer/hmmalign",
+   "hmmer/hmmbuild",
+   "mafft/align"
+  ],
+  "fasta_vclust_prefilter_align_cluster": [
+   "vclust/align",
+   "vclust/cluster",
+   "vclust/prefilter"
+  ],
+  "fastq_align_bamcmp_bwa": [
+   "bamcmp",
+   "bwa/mem"
+  ],
+  "fastq_align_bowtie2": [
+   "bowtie2/align"
+  ],
+  "fastq_align_bwa": [
+   "bwa/mem"
+  ],
+  "fastq_align_bwaaln": [
+   "bwa/aln",
+   "bwa/sampe",
+   "bwa/samse",
+   "samtools/index"
+  ],
+  "fastq_align_chromap": [
+   "chromap/chromap",
+   "picard/addorreplacereadgroups"
+  ],
+  "fastq_align_dedup_bismark": [
+   "bismark/align",
+   "bismark/coverage2cytosine",
+   "bismark/deduplicate",
+   "bismark/methylationextractor",
+   "samtools/index",
+   "samtools/sort"
+  ],
+  "fastq_align_dedup_bwamem": [
+   "parabricks/fq2bam",
+   "picard/addorreplacereadgroups",
+   "picard/markduplicates"
+  ],
+  "fastq_align_dedup_bwamem3": [
+   "bwamem3/mem",
+   "dupblaster",
+   "mako",
+   "picard/markduplicates",
+   "samtools/index"
+  ],
+  "fastq_align_dedup_bwameth": [
+   "bwameth/align",
+   "parabricks/fq2bammeth",
+   "picard/markduplicates",
+   "samtools/flagstat",
+   "samtools/index",
+   "samtools/sort",
+   "samtools/stats"
+  ],
+  "fastq_align_dna": [
+   "bowtie2/align",
+   "bwa/mem",
+   "bwamem2/mem",
+   "bwamem3/mem",
+   "dragmap/align",
+   "snapaligner/align",
+   "strobealign"
+  ],
+  "fastq_align_hisat2": [
+   "hisat2/align"
+  ],
+  "fastq_align_mapad": [
+   "mapad/map"
+  ],
+  "fastq_align_star": [
+   "star/align"
+  ],
+  "fastq_complexity_filter": [
+   "bbmap/bbduk",
+   "fastp",
+   "prinseqplusplus"
+  ],
+  "fastq_create_umi_consensus_fgbio": [
+   "bwa/index",
+   "bwa/mem",
+   "bwamem2/index",
+   "bwamem2/mem",
+   "fgbio/callduplexconsensusreads",
+   "fgbio/callmolecularconsensusreads",
+   "fgbio/fastqtobam",
+   "fgbio/filterconsensusreads",
+   "fgbio/groupreadsbyumi",
+   "fgbio/zipperbams",
+   "samtools/fastq",
+   "samtools/sort"
+  ],
+  "fastq_decontaminate_deacon_hostile": [],
+  "fastq_download_prefetch_fasterqdump_sratools": [
+   "custom/sratoolsncbisettings",
+   "sratools/fasterqdump",
+   "sratools/prefetch"
+  ],
+  "fastq_extract_kraken_krakentools": [
+   "kraken2/kraken2",
+   "krakentools/extractkrakenreads"
+  ],
+  "fastq_fastqc_umitools_trimgalore": [
+   "fastqc",
+   "trimgalore",
+   "umitools/extract"
+  ],
+  "fastq_fetch_clean_hostile": [
+   "hostile/fetch"
+  ],
+  "fastq_find_mirna_mirdeep2": [
+   "mirdeep2/mapper",
+   "mirdeep2/mirdeep2",
+   "seqkit/fq2fa",
+   "seqkit/replace"
+  ],
+  "fastq_index_filter_deacon": [
+   "deacon/filter",
+   "deacon/index"
+  ],
+  "fastq_ngscheckmate": [
+   "ngscheckmate/fastq",
+   "ngscheckmate/vafncm"
+  ],
+  "fastq_preprocess_seqkit": [
+   "seqkit/replace",
+   "seqkit/rmdup",
+   "seqkit/seq"
+  ],
+  "fastq_qc_stats": [
+   "fastqc",
+   "seqfu/check",
+   "seqfu/stats",
+   "seqkit/stats",
+   "seqtk/comp"
+  ],
+  "fastq_quant_kallistobustools": [
+   "kallistobustools/count",
+   "kallistobustools/ref"
+  ],
+  "fastq_removeadapters_merge": [
+   "adapterremoval",
+   "bbmap/bbduk",
+   "cat/fastq",
+   "cutadapt",
+   "fastp",
+   "leehom",
+   "trimgalore",
+   "trimmomatic"
+  ],
+  "fastq_sanitise_seqkit": [
+   "seqkit/pair",
+   "seqkit/sana"
+  ],
+  "fastq_shortreads_preprocess_qc": [
+   "bbmap/clumpify",
+   "umitools/extract"
+  ],
+  "fastq_subsample_fq_salmon": [
+   "fq/subsample",
+   "salmon/index",
+   "salmon/quant"
+  ],
+  "fastq_taxonomic_profile_metaphlan": [
+   "metaphlan/makedb",
+   "metaphlan/mergemetaphlantables",
+   "metaphlan/metaphlan"
+  ],
+  "gtf_hybridmerge_gffcompare": [
+   "bedtools/intersect",
+   "gawk"
+  ],
+  "h5ad_removebackground_barcodes_cellbender_anndata": [
+   "anndata/barcodes",
+   "cellbender/removebackground"
+  ],
+  "homer_groseq": [
+   "homer/findpeaks",
+   "homer/maketagdirectory",
+   "homer/makeucscfile",
+   "homer/pos2bed",
+   "unzip"
+  ],
+  "mafft_align": [
+   "mafft/align"
+  ],
+  "mmseqs_contig_taxonomy": [
+   "mmseqs/createdb",
+   "mmseqs/createtsv",
+   "mmseqs/databases",
+   "mmseqs/taxonomy"
+  ],
+  "mmseqs_fasta_cluster": [
+   "mmseqs/cluster",
+   "mmseqs/createdb",
+   "mmseqs/createtsv",
+   "mmseqs/linclust"
+  ],
+  "opt_flip_track_stat": [
+   "opt/flip",
+   "opt/stat",
+   "opt/track"
+  ],
+  "orftable_fasta_gtf_buildorfcatalogue": [
+   "bedtools/getfasta",
+   "mmseqs/easycluster",
+   "seqkit/translate"
+  ],
+  "quant_tximport_summarizedexperiment": [
+   "custom/tx2gene",
+   "summarizedexperiment/summarizedexperiment"
+  ],
+  "quantify_pseudo_alignment": [
+   "kallisto/quant",
+   "salmon/quant"
+  ],
+  "quantify_rsem": [
+   "rsem/calculateexpression",
+   "sentieon/rsemcalculateexpression"
+  ],
+  "snpclustering": [
+   "beagle5/beagle",
+   "custom/clustermetrics",
+   "custom/clustervisualization",
+   "custom/pcaclustering",
+   "plink2/pca",
+   "plink2/vcf"
+  ],
+  "tif_registration_stainwarpy": [
+   "stainwarpy/extractchannel",
+   "stainwarpy/register",
+   "stainwarpy/transformsegmask"
+  ],
+  "vcf_annotate_ensemblvep": [
+   "ensemblvep/vep"
+  ],
+  "vcf_annotate_ensemblvep_snpeff": [
+   "bcftools/concat",
+   "bcftools/pluginscatter",
+   "bcftools/sort",
+   "ensemblvep/vep",
+   "htslib/bgziptabix",
+   "snpeff/snpeff"
+  ],
+  "vcf_annotate_snpeff": [
+   "htslib/bgziptabix",
+   "snpeff/snpeff"
+  ],
+  "vcf_annotate_vepyr": [
+   "bcftools/norm",
+   "huggingface/download",
+   "vepyr/annotate"
+  ],
+  "vcf_extract_relate_somalier": [
+   "htslib/bgziptabix",
+   "somalier/extract",
+   "somalier/relate"
+  ],
+  "vcf_filter_bcftools_ensemblvep": [
+   "bcftools/view",
+   "ensemblvep/filtervep",
+   "htslib/bgziptabix"
+  ],
+  "vcf_filter_survivor_bcftools": [
+   "bcftools/filter",
+   "htslib/bgziptabix",
+   "survivor/filter"
+  ],
+  "vcf_gather_bcftools": [
+   "bcftools/concat",
+   "bcftools/sort",
+   "htslib/bgziptabix"
+  ],
+  "vcf_impute_beagle5": [
+   "bcftools/index",
+   "bcftools/view",
+   "beagle5/beagle"
+  ],
+  "vcf_impute_glimpse": [
+   "bcftools/index",
+   "glimpse/chunk",
+   "glimpse/ligate",
+   "glimpse/phase"
+  ],
+  "vcf_impute_minimac4": [
+   "bcftools/index",
+   "minimac4/compressref",
+   "minimac4/impute"
+  ],
+  "vcf_phase_shapeit5": [
+   "bcftools/index",
+   "shapeit5/ligate",
+   "shapeit5/phasecommon"
+  ]
+ },
+ "clusters": [
+  {
+   "side": "train",
+   "domain": "differential",
+   "new_since_2025_12": [],
+   "cluster": [
+    "abundance_differential_filter"
+   ]
+  },
+  {
+   "side": "pool",
+   "domain": "reference_prep",
+   "new_since_2025_12": [],
+   "cluster": [
+    "archive_extract"
+   ]
+  },
+  {
+   "side": "val",
+   "domain": "align_bam",
+   "new_since_2025_12": [
+    "bam_applybqsr"
+   ],
+   "cluster": [
+    "bam_applybqsr"
+   ]
+  },
+  {
+   "side": "pool",
+   "domain": "variant",
+   "new_since_2025_12": [],
+   "cluster": [
+    "bam_cnv_wisecondorx"
+   ]
+  },
+  {
+   "side": "train",
+   "domain": "variant",
+   "new_since_2025_12": [],
+   "cluster": [
+    "bam_create_som_pon_gatk"
+   ]
+  },
+  {
+   "side": "train",
+   "domain": "align_bam",
+   "new_since_2025_12": [
+    "fastq_align_dedup_bwamem3"
+   ],
+   "cluster": [
+    "bam_dedup_stats_samtools_umicollapse",
+    "bam_dedup_stats_samtools_umitools",
+    "bam_dedup_umi",
+    "bam_markduplicates_picard",
+    "bam_markduplicates_samtools",
+    "bam_sort_stats_samtools",
+    "bam_split_by_region",
+    "bam_stats_mirna_mirtop",
+    "bam_stats_samtools",
+    "fastq_align_bamcmp_bwa",
+    "fastq_align_bowtie2",
+    "fastq_align_bwa",
+    "fastq_align_bwaaln",
+    "fastq_align_chromap",
+    "fastq_align_dedup_bismark",
+    "fastq_align_dedup_bwamem",
+    "fastq_align_dedup_bwamem3",
+    "fastq_align_dedup_bwameth",
+    "fastq_align_dna",
+    "fastq_align_hisat2",
+    "fastq_align_mapad",
+    "fastq_align_star"
+   ]
+  },
+  {
+   "side": "train",
+   "domain": "variant",
+   "new_since_2025_12": [],
+   "cluster": [
+    "bam_docounts_contamination_angsd"
+   ]
+  },
+  {
+   "side": "train",
+   "domain": "impute_phase",
+   "new_since_2025_12": [
+    "bam_impute_quilt",
+    "bam_impute_quilt2"
+   ],
+   "cluster": [
+    "bam_impute_quilt",
+    "bam_impute_quilt2",
+    "bam_impute_stitch"
+   ]
+  },
+  {
+   "side": "val",
+   "domain": "methylation",
+   "new_since_2025_12": [],
+   "cluster": [
+    "bam_methyldackel"
+   ]
+  },
+  {
+   "side": "pool",
+   "domain": "variant",
+   "new_since_2025_12": [],
+   "cluster": [
+    "bam_ngscheckmate"
+   ]
+  },
+  {
+   "side": "train",
+   "domain": "align_bam",
+   "new_since_2025_12": [
+    "bam_qc_rnaseq"
+   ],
+   "cluster": [
+    "bam_qc_picard",
+    "bam_qc_rnaseq",
+    "bam_rseqc"
+   ]
+  },
+  {
+   "side": "train",
+   "domain": "variant",
+   "new_since_2025_12": [
+    "bam_somatic_variant_calling_gatk"
+   ],
+   "cluster": [
+    "bam_somatic_variant_calling_gatk"
+   ]
+  },
+  {
+   "side": "pool",
+   "domain": "rna_quant",
+   "new_since_2025_12": [],
+   "cluster": [
+    "bam_stringtie_merge"
+   ]
+  },
+  {
+   "side": "pool",
+   "domain": "align_bam",
+   "new_since_2025_12": [],
+   "cluster": [
+    "bam_subsampledepth_samtools"
+   ]
+  },
+  {
+   "side": "val",
+   "domain": "variant",
+   "new_since_2025_12": [
+    "bam_telomere_estimation"
+   ],
+   "cluster": [
+    "bam_telomere_estimation"
+   ]
+  },
+  {
+   "side": "train",
+   "domain": "variant",
+   "new_since_2025_12": [],
+   "cluster": [
+    "bam_tumor_normal_somatic_variant_calling_strelka"
+   ]
+  },
+  {
+   "side": "train",
+   "domain": "variant",
+   "new_since_2025_12": [
+    "bam_variant_calling_mpileup_bcftools",
+    "vcf_annotate_vepyr"
+   ],
+   "cluster": [
+    "bam_variant_calling_mpileup_bcftools",
+    "bam_variant_calling_sort_freebayes_bcftools",
+    "bam_variant_demix_boot_freyja",
+    "vcf_annotate_ensemblvep",
+    "vcf_annotate_ensemblvep_snpeff",
+    "vcf_annotate_snpeff",
+    "vcf_annotate_vepyr",
+    "vcf_gather_bcftools"
+   ]
+  },
+  {
+   "side": "val",
+   "domain": "reference_prep",
+   "new_since_2025_12": [],
+   "cluster": [
+    "bed_scatter_bedtools"
+   ]
+  },
+  {
+   "side": "val",
+   "domain": "reference_prep",
+   "new_since_2025_12": [],
+   "cluster": [
+    "bedgraph_bedclip_bedgraphtobigwig"
+   ]
+  },
+  {
+   "side": "val",
+   "domain": "variant",
+   "new_since_2025_12": [
+    "cache_download_ensemblvep_snpeff"
+   ],
+   "cluster": [
+    "cache_download_ensemblvep_snpeff"
+   ]
+  },
+  {
+   "side": "train",
+   "domain": "variant",
+   "new_since_2025_12": [],
+   "cluster": [
+    "deepvariant"
+   ]
+  },
+  {
+   "side": "val",
+   "domain": "differential",
+   "new_since_2025_12": [],
+   "cluster": [
+    "differential_functional_enrichment"
+   ]
+  },
+  {
+   "side": "train",
+   "domain": "sequence_assembly",
+   "new_since_2025_12": [
+    "fastq_complexity_filter",
+    "fastq_qc_stats",
+    "fastq_removeadapters_merge",
+    "fastq_shortreads_preprocess_qc"
+   ],
+   "cluster": [
+    "faa_seqfu_seqkit",
+    "fastq_complexity_filter",
+    "fastq_decontaminate_deacon_hostile",
+    "fastq_fetch_clean_hostile",
+    "fastq_index_filter_deacon",
+    "fastq_preprocess_seqkit",
+    "fastq_qc_stats",
+    "fastq_removeadapters_merge",
+    "fastq_sanitise_seqkit",
+    "fastq_shortreads_preprocess_qc"
+   ]
+  },
+  {
+   "side": "train",
+   "domain": "reference_prep",
+   "new_since_2025_12": [
+    "fasta_bgzip_index_dict_samtools"
+   ],
+   "cluster": [
+    "fasta_bgzip_index_dict_samtools"
+   ]
+  },
+  {
+   "side": "val",
+   "domain": "metagenomics",
+   "new_since_2025_12": [],
+   "cluster": [
+    "fasta_binning_concoct"
+   ]
+  },
+  {
+   "side": "train",
+   "domain": "metagenomics",
+   "new_since_2025_12": [],
+   "cluster": [
+    "fasta_build_add_kraken2",
+    "fasta_build_add_kraken2_bracken"
+   ]
+  },
+  {
+   "side": "pool",
+   "domain": "metagenomics",
+   "new_since_2025_12": [
+    "fasta_classify_catpack"
+   ],
+   "cluster": [
+    "fasta_classify_catpack"
+   ]
+  },
+  {
+   "side": "pool",
+   "domain": "sequence_assembly",
+   "new_since_2025_12": [],
+   "cluster": [
+    "fasta_clean_fcs"
+   ]
+  },
+  {
+   "side": "val",
+   "domain": "sequence_assembly",
+   "new_since_2025_12": [
+    "fasta_consensus_autocycler"
+   ],
+   "cluster": [
+    "fasta_consensus_autocycler"
+   ]
+  },
+  {
+   "side": "pool",
+   "domain": "sequence_assembly",
+   "new_since_2025_12": [],
+   "cluster": [
+    "fasta_explore_search_plot_tidk"
+   ]
+  },
+  {
+   "side": "val",
+   "domain": "rna_quant",
+   "new_since_2025_12": [
+    "fasta_gtf_bam_rpbp"
+   ],
+   "cluster": [
+    "fasta_gtf_bam_rpbp"
+   ]
+  },
+  {
+   "side": "pool",
+   "domain": "methylation",
+   "new_since_2025_12": [],
+   "cluster": [
+    "fasta_index_bismark_bwameth",
+    "fasta_index_dna",
+    "fasta_index_methylseq"
+   ]
+  },
+  {
+   "side": "train",
+   "domain": "sequence_assembly",
+   "new_since_2025_12": [],
+   "cluster": [
+    "fasta_newick_epang_gappa"
+   ]
+  },
+  {
+   "side": "val",
+   "domain": "sequence_assembly",
+   "new_since_2025_12": [],
+   "cluster": [
+    "fasta_vclust_prefilter_align_cluster"
+   ]
+  },
+  {
+   "side": "pool",
+   "domain": "reads_qc",
+   "new_since_2025_12": [],
+   "cluster": [
+    "fastq_create_umi_consensus_fgbio"
+   ]
+  },
+  {
+   "side": "val",
+   "domain": "reads_qc",
+   "new_since_2025_12": [],
+   "cluster": [
+    "fastq_download_prefetch_fasterqdump_sratools"
+   ]
+  },
+  {
+   "side": "val",
+   "domain": "metagenomics",
+   "new_since_2025_12": [],
+   "cluster": [
+    "fastq_extract_kraken_krakentools"
+   ]
+  },
+  {
+   "side": "train",
+   "domain": "reads_qc",
+   "new_since_2025_12": [],
+   "cluster": [
+    "fastq_fastqc_umitools_trimgalore"
+   ]
+  },
+  {
+   "side": "pool",
+   "domain": "rna_quant",
+   "new_since_2025_12": [],
+   "cluster": [
+    "fastq_find_mirna_mirdeep2"
+   ]
+  },
+  {
+   "side": "train",
+   "domain": "variant",
+   "new_since_2025_12": [],
+   "cluster": [
+    "fastq_ngscheckmate"
+   ]
+  },
+  {
+   "side": "val",
+   "domain": "rna_quant",
+   "new_since_2025_12": [
+    "fastq_quant_kallistobustools"
+   ],
+   "cluster": [
+    "fastq_quant_kallistobustools"
+   ]
+  },
+  {
+   "side": "train",
+   "domain": "rna_quant",
+   "new_since_2025_12": [],
+   "cluster": [
+    "fastq_subsample_fq_salmon"
+   ]
+  },
+  {
+   "side": "pool",
+   "domain": "metagenomics",
+   "new_since_2025_12": [],
+   "cluster": [
+    "fastq_taxonomic_profile_metaphlan"
+   ]
+  },
+  {
+   "side": "val",
+   "domain": "rna_quant",
+   "new_since_2025_12": [
+    "gtf_hybridmerge_gffcompare"
+   ],
+   "cluster": [
+    "gtf_hybridmerge_gffcompare"
+   ]
+  },
+  {
+   "side": "train",
+   "domain": "singlecell_imaging",
+   "new_since_2025_12": [],
+   "cluster": [
+    "h5ad_removebackground_barcodes_cellbender_anndata"
+   ]
+  },
+  {
+   "side": "train",
+   "domain": "rna_quant",
+   "new_since_2025_12": [],
+   "cluster": [
+    "homer_groseq"
+   ]
+  },
+  {
+   "side": "train",
+   "domain": "sequence_assembly",
+   "new_since_2025_12": [
+    "mafft_align"
+   ],
+   "cluster": [
+    "mafft_align"
+   ]
+  },
+  {
+   "side": "train",
+   "domain": "metagenomics",
+   "new_since_2025_12": [],
+   "cluster": [
+    "mmseqs_contig_taxonomy"
+   ]
+  },
+  {
+   "side": "train",
+   "domain": "sequence_assembly",
+   "new_since_2025_12": [],
+   "cluster": [
+    "mmseqs_fasta_cluster"
+   ]
+  },
+  {
+   "side": "pool",
+   "domain": "singlecell_imaging",
+   "new_since_2025_12": [
+    "opt_flip_track_stat"
+   ],
+   "cluster": [
+    "opt_flip_track_stat"
+   ]
+  },
+  {
+   "side": "train",
+   "domain": "rna_quant",
+   "new_since_2025_12": [
+    "orftable_fasta_gtf_buildorfcatalogue"
+   ],
+   "cluster": [
+    "orftable_fasta_gtf_buildorfcatalogue"
+   ]
+  },
+  {
+   "side": "train",
+   "domain": "rna_quant",
+   "new_since_2025_12": [
+    "quant_tximport_summarizedexperiment",
+    "quantify_rsem"
+   ],
+   "cluster": [
+    "quant_tximport_summarizedexperiment",
+    "quantify_pseudo_alignment",
+    "quantify_rsem"
+   ]
+  },
+  {
+   "side": "train",
+   "domain": "variant",
+   "new_since_2025_12": [
+    "snpclustering"
+   ],
+   "cluster": [
+    "snpclustering"
+   ]
+  },
+  {
+   "side": "val",
+   "domain": "singlecell_imaging",
+   "new_since_2025_12": [
+    "tif_registration_stainwarpy"
+   ],
+   "cluster": [
+    "tif_registration_stainwarpy"
+   ]
+  },
+  {
+   "side": "train",
+   "domain": "variant",
+   "new_since_2025_12": [],
+   "cluster": [
+    "vcf_extract_relate_somalier"
+   ]
+  },
+  {
+   "side": "train",
+   "domain": "variant",
+   "new_since_2025_12": [
+    "vcf_filter_survivor_bcftools"
+   ],
+   "cluster": [
+    "vcf_filter_bcftools_ensemblvep",
+    "vcf_filter_survivor_bcftools"
+   ]
+  },
+  {
+   "side": "train",
+   "domain": "impute_phase",
+   "new_since_2025_12": [
+    "vcf_impute_beagle5",
+    "vcf_impute_minimac4"
+   ],
+   "cluster": [
+    "vcf_impute_beagle5",
+    "vcf_impute_glimpse",
+    "vcf_impute_minimac4"
+   ]
+  },
+  {
+   "side": "pool",
+   "domain": "impute_phase",
+   "new_since_2025_12": [],
+   "cluster": [
+    "vcf_phase_shapeit5"
+   ]
+  }
+ ],
+ "module_cards_needed": [
+  "aardvark/merge",
+  "abra2",
+  "alignoth",
+  "ampcombi2/parsetables",
+  "ampir",
+  "amrfinderplus/update",
+  "amulety/embed",
+  "angsd/contamination",
+  "angsd/docounts",
+  "angsd/realsfs",
+  "anndata/barcodes",
+  "annotsv/installannotations",
+  "antismash/antismash",
+  "apbs",
+  "arcane/filter",
+  "ariba/run",
+  "arriba/arriba",
+  "art/illumina",
+  "artic/minion",
+  "ascat",
+  "ashlar",
+  "ataqv/ataqv",
+  "atlas/recal",
+  "autocycler/cluster",
+  "autocycler/resolve",
+  "bakta/bakta",
+  "bamcmp",
+  "bamtools/split",
+  "bases2fastq",
+  "baysor/run",
+  "bbmap/bbnorm",
+  "bbmap/clumpify",
+  "bcftools/annotate",
+  "bcftools/concat",
+  "bcftools/filter",
+  "bcftools/index",
+  "bcftools/mpileup",
+  "bcftools/pluginsplit",
+  "bcftools/sort",
+  "bcftools/view",
+  "beagle5/beagle",
+  "bedtools/getfasta",
+  "bedtools/intersect",
+  "bedtools/split",
+  "bigslice/bigslice",
+  "binette",
+  "biobambam/bamsormadup",
+  "biohansel",
+  "biomformat/convert",
+  "biscuit/qc",
+  "bismark/align",
+  "bismark/genomepreparation",
+  "blast/blastdbcmd",
+  "bowtie/align",
+  "bowtie2/align",
+  "bppsuite/bppml",
+  "bracken/build",
+  "bracken/combinebrackenoutputs",
+  "braker3",
+  "bwa/index",
+  "bwa/mem",
+  "bwa/sampe",
+  "bwamem2/index",
+  "bwamem2/mem",
+  "bwamem3/index",
+  "caalm/caalm",
+  "cadd",
+  "caddsv/run",
+  "cafe",
+  "calder2",
+  "canu",
+  "canvas/germline",
+  "carveme/carve",
+  "catpack/bins",
+  "catpack/reads",
+  "ccnv/predict",
+  "celesta",
+  "cellbender/removebackground",
+  "cellpose",
+  "cellranger/multi",
+  "cellrangerarc/mkref",
+  "cellrangeratac/count",
+  "celltypist",
+  "centrifuger/centrifuger",
+  "checkm/qa",
+  "checkqc",
+  "checkv/downloaddatabase",
+  "chelae/trim",
+  "chewbbaca/allelecall",
+  "chopper",
+  "chromap/chromap",
+  "chromap/index",
+  "chromograph",
+  "circexplorer2/parse",
+  "ciri2",
+  "civicpy/annotate",
+  "clair3",
+  "cleanifier/filter",
+  "clipkit",
+  "clippy",
+  "cnaqc",
+  "cnvkit/batch",
+  "cnvnator/cnvnator",
+  "cnvpytor/view",
+  "cobrameta",
+  "colabfold/colabfold",
+  "comebinllmopt/comebinllmopt",
+  "compleasm/run",
+  "concoct/extractfastabins",
+  "concoct/mergecutupclustering",
+  "controlfreec/freec",
+  "cooler/balance",
+  "coptr/extract",
+  "coreograph",
+  "coverm/genome",
+  "crisprcleanr/normalize",
+  "crispresso2",
+  "crumble",
+  "csvtk/split",
+  "ctatsplicing/startocancerintrons",
+  "ctree",
+  "custom/clustermetrics",
+  "custom/filterdifferentialtable",
+  "custom/multiqccustombiotype",
+  "custom/sratoolsncbisettings",
+  "custom/summarisetelomereestimation",
+  "custom/tabulartogseacls",
+  "custom/tx2gene",
+  "cutadapt",
+  "damageprofiler",
+  "dastool/dastool",
+  "deacon/filter",
+  "deacon/index",
+  "deeparg/predict",
+  "deepbgc/pipeline",
+  "deepmased/features",
+  "deeptmhmm",
+  "deeptools/plotfingerprint",
+  "deepvariant/makeexamples",
+  "deepvariant/postprocessvariants",
+  "deepvariant/rundeepvariant",
+  "delly/sr",
+  "diamond/blastp",
+  "diann",
+  "disambiguate",
+  "dragonflye",
+  "drep/compare",
+  "eautils/gtf2bed",
+  "eggnogmapper",
+  "elprep/split",
+  "ensemblvep/download",
+  "ensemblvep/filtervep",
+  "ensemblvep/vep",
+  "epang/filterquery",
+  "eukcc/single",
+  "evigene/tr2aacds",
+  "expansionhunter",
+  "expansionhunterdenovo/profile",
+  "fairy/sketch",
+  "falco",
+  "faqcs",
+  "fargene",
+  "fast2q",
+  "fastani",
+  "fastdup",
+  "fastga/fastga",
+  "fastk/merge",
+  "fastp",
+  "fastqc",
+  "fastqdl",
+  "fastqscreen/buildfromindex",
+  "fastvep/annotate",
+  "fcs/fcsadaptor",
+  "fcsgx/rungx",
+  "fgbio/collectduplexseqmetrics",
+  "fgumi/runall",
+  "filtlong",
+  "find/unpigz",
+  "flash",
+  "flye",
+  "folddisco/query",
+  "foldmason/easymsa",
+  "force/tileextent",
+  "fq/generate",
+  "fq/subsample",
+  "fqtk",
+  "freebayes",
+  "freyja/boot",
+  "freyja/variants",
+  "fungtion/fungtion",
+  "fusioncatcher/fusioncatcher",
+  "fusioninspector",
+  "fusionreport/detect",
+  "ganon/buildcustom",
+  "gapseq/fill",
+  "gatk/indelrealigner",
+  "gatk4/applybqsr",
+  "gatk4/calculatecontamination",
+  "gatk4/learnreadorientationmodel",
+  "gatk4/mergemutectstats",
+  "gatk4/mergevcfs",
+  "gatk4/mutect2",
+  "gatk4spark/applybqsr",
+  "gawk",
+  "gcta/calculateldscores",
+  "gecco/run",
+  "gedi/price",
+  "genescopefk",
+  "genmap/map",
+  "genomescope2",
+  "genrich",
+  "getorganelle/config",
+  "gfastats",
+  "gget/gget",
+  "glimpse/chunk",
+  "glimpse/concordance",
+  "glimpse/phase",
+  "glnexus",
+  "gmmdemux",
+  "goatools/findenrichment",
+  "goleft/indexcov",
+  "graphtyper/genotype",
+  "gridss/preprocess",
+  "gsea/gsea",
+  "gstama/collapse",
+  "gt/ltrharvest",
+  "gubbins",
+  "gzrt",
+  "hamronization/amrfinderplus",
+  "hapibd",
+  "happy/happy",
+  "helitronscanner/scan",
+  "hgtsite/call",
+  "hicap",
+  "hicexplorer/hicpca",
+  "hifiadapterfilt/hifiadapterfilt",
+  "hifiasm",
+  "hifitrimmer/trim",
+  "hiphase",
+  "hipstr",
+  "hisat2/align",
+  "hisat2/build",
+  "hlala/typing",
+  "hmmer/eslreformat",
+  "hmmer/jackhmmer",
+  "homer/maketagdirectory",
+  "hostile/fetch",
+  "htslib/bgziptabix",
+  "huggingface/download",
+  "humann3/humann",
+  "humid",
+  "hypo",
+  "ichorcna/run",
+  "icountmini/segment",
+  "idemux",
+  "idr",
+  "igv/js",
+  "igvreports",
+  "ilastik/pixelclassification",
+  "immunedeconv",
+  "integronfinder",
+  "interproscan",
+  "iqtree",
+  "isescan",
+  "ismapper",
+  "ivar/variants",
+  "jasminesv",
+  "jvarkit/vcffilterjdk",
+  "kaiju/mkfmi",
+  "kallisto/quant",
+  "kallistobustools/count",
+  "kallistobustools/ref",
+  "khmer/normalizebymedian",
+  "kma/kma",
+  "kraken2/kraken2",
+  "krakentools/extractkrakenreads",
+  "krakenuniq/preloadedkrakenuniq",
+  "last/mafconvert",
+  "leafcutter/clusterregtools",
+  "liftoff",
+  "lima",
+  "links",
+  "llamacpppython/run",
+  "lofreq/somatic",
+  "longphase/phase",
+  "longstitch",
+  "lsa/cosine",
+  "ltrretriever/ltrretriever",
+  "macsyfinder/search",
+  "mafft/align",
+  "mako",
+  "malt/run",
+  "maltextract",
+  "manta/tumoronly",
+  "mapad/map",
+  "mat2json",
+  "maxbin2",
+  "maxquant/lfq",
+  "mcroni",
+  "mcstaging/macsima2mc",
+  "mdust",
+  "megahit",
+  "megan/rma2info",
+  "merfin/hist",
+  "merqury/merqury",
+  "merquryfk/merquryfk",
+  "meryl/count",
+  "metabat2/metabat2",
+  "metacache/build",
+  "metamaps/classify",
+  "metaphlan/mergemetaphlantables",
+  "metaphlan/metaphlan",
+  "metaspace/download",
+  "methyldackel/extract",
+  "methyldackel/mbias",
+  "methylsieve",
+  "mgatk/call",
+  "mgikit/demultiplex",
+  "mgnifam/generatefamilies",
+  "midas/run",
+  "mifaser",
+  "minimac4/impute",
+  "mirdeep2/mapper",
+  "mirtop/counts",
+  "mirtop/export",
+  "misopy/index",
+  "mitohifi/mitohifi",
+  "mitorsaw/haplotype",
+  "mm2plus/align",
+  "mmseqs/cluster",
+  "mmseqs/createdb",
+  "mmseqs/createtsv",
+  "mmseqs/easycluster",
+  "mmseqs/makepaddedseqdb",
+  "mobsuite/cluster",
+  "modkit/entropy",
+  "mosdepth",
+  "motus/downloaddb",
+  "msisensorpro/msisomatic",
+  "mudskipper/bulk",
+  "multivcfanalyzer",
+  "muscle",
+  "mutserve/call",
+  "nanocomp",
+  "nanomonsv/parse",
+  "narfmap/align",
+  "ncbigenomedownload",
+  "nextclade/datasetget",
+  "ngsbits/bedcoverage",
+  "ngscheckmate/fastq",
+  "ngscheckmate/ncm",
+  "ngscheckmate/vafncm",
+  "nonpareil/nonpareil",
+  "nucleoatac/run",
+  "numorph/intensity",
+  "oarfish/readmode",
+  "oatk",
+  "octopusv/merge",
+  "odgi/layout",
+  "oncocnv",
+  "openmsthirdparty/percolatoradapter",
+  "opt/flip",
+  "opt/stat",
+  "optitype",
+  "orfm",
+  "pairtools/sort",
+  "panacus/histgrowth",
+  "panteraga",
+  "parabricks/rnafq2bam",
+  "paragraph/idxdepth",
+  "paraphase",
+  "parsesdrf/convert",
+  "pbcpgtools/alignedbamtocpgscores",
+  "peddy",
+  "peka",
+  "phantompeakqualtools",
+  "pharokka/pharokka",
+  "phispy",
+  "phyloflash",
+  "picard/addorreplacereadgroups",
+  "picard/collectmultiplemetrics",
+  "picard/collectwgsmetrics",
+  "picard/markduplicates",
+  "picard/splitsambynumberofreads",
+  "picrust2/pipeline",
+  "pilon",
+  "pindel/pindel",
+  "pints/caller",
+  "plasmidid",
+  "plastid/makewiggle",
+  "plink/hwe",
+  "plink2/filter",
+  "plink2/vcf",
+  "plotsr",
+  "pmdtools/filter",
+  "polypolish/polish",
+  "poolsnp",
+  "popscle/freemuxlet",
+  "preseq/ccurve",
+  "preseq/lcextrap",
+  "president",
+  "pretextsnapshot",
+  "prinseqplusplus",
+  "proteinortho",
+  "purecn/coverage",
+  "pyclonevi",
+  "pypgx/runngspipeline",
+  "qualimap/bamqc",
+  "quantmsutils/dianncfg",
+  "quast",
+  "quilt/quilt",
+  "quilt/quilt2",
+  "ragtag/patch",
+  "rami2d/register",
+  "rasusa",
+  "rattle/polish",
+  "raxmlng/moose",
+  "rclone/check",
+  "regenie/runl1",
+  "repeatmodeler/builddatabase",
+  "resfinder/run",
+  "rgi/main",
+  "ribocode/prepare",
+  "ribotish/predict",
+  "ribotricer/detectorfs",
+  "riker/multi",
+  "roary",
+  "rpbp/estimatemetagenebayesfactors",
+  "rpbp/extractorfprofiles",
+  "rsem/calculateexpression",
+  "rsem/preparereference",
+  "rseqc/inferexperiment",
+  "rseqc/readduplication",
+  "rtgtools/vcfeval",
+  "rundbcan/easycgc",
+  "rustqc",
+  "sageproteomics/sage",
+  "salmon/index",
+  "salmon/quant",
+  "saltshaker/call",
+  "samclip",
+  "samplesheetparser/split",
+  "samshee",
+  "samtools/coverage",
+  "samtools/dict",
+  "samtools/faidx",
+  "samtools/flagstat",
+  "samtools/idxstats",
+  "samtools/index",
+  "samtools/markdup",
+  "samtools/merge",
+  "samtools/sort",
+  "samtools/stats",
+  "samtools/view",
+  "savana/cna",
+  "sawfish/discover",
+  "scanpy/filter",
+  "scds",
+  "scimap/mcmicro",
+  "scramble/clusteranalysis",
+  "scvitools/solo",
+  "segemehl/align",
+  "semibin/multieasybin",
+  "sentieon/rsemcalculateexpression",
+  "sentieon/tnhaplotyper2",
+  "seqfu/check",
+  "seqfu/derep",
+  "seqkit/pair",
+  "seqkit/replace",
+  "seqkit/rmdup",
+  "seqkit/sana",
+  "seqkit/seq",
+  "seqkit/sort",
+  "seqkit/split2",
+  "seqtk/rename",
+  "sequenzautils/bam2seqz",
+  "shapeit5/ligate",
+  "shapeit5/switch",
+  "shasum",
+  "shigatyper",
+  "shinyngs/app",
+  "sigprofiler",
+  "simpleaf/index",
+  "ska/distance",
+  "slamdunk/all",
+  "snapaligner/align",
+  "sniffles",
+  "snippy/run",
+  "snpeff/download",
+  "snpeff/snpeff",
+  "snpsift/annmem",
+  "snpsites",
+  "somalier/ancestry",
+  "somalier/extract",
+  "sourcepredict",
+  "sourmash/gather",
+  "spaceranger/count",
+  "spades",
+  "sparsesignatures",
+  "splitubam",
+  "spoligotyper",
+  "spring/compress",
+  "sratools/prefetch",
+  "srst2/srst2",
+  "stainwarpy/extractchannel",
+  "stainwarpy/register",
+  "star/align",
+  "star/starsolo",
+  "staramr/search",
+  "stardist",
+  "stare",
+  "starfusion/detect",
+  "stitch",
+  "stitchr/thimble",
+  "strdrop/call",
+  "strelka/somatic",
+  "stringtie/merge",
+  "stringtie/stringtie",
+  "strobealign",
+  "summarizedexperiment/summarizedexperiment",
+  "suppa/diffsplice",
+  "survivor/merge",
+  "sushie",
+  "svaba",
+  "svanalyzer/svbenchmark",
+  "svdb/query",
+  "svtyper/svtyper",
+  "syri",
+  "t1k/run",
+  "tar",
+  "tauglymphatic/calc",
+  "taxonkit/reformat2",
+  "tbprofiler/profile",
+  "tcoffee/consensus",
+  "td2/longorfs",
+  "telescope/assign",
+  "telogator2",
+  "telomerehunter2",
+  "tesorter",
+  "tetranscripts",
+  "tiddit/cov",
+  "tidk/search",
+  "tmb/pytmb",
+  "tobias/atacorrect",
+  "topas/gencons",
+  "toulligqc",
+  "traitar/run",
+  "trgt/plot",
+  "trident/fetch",
+  "trimgalore",
+  "trimmomatic",
+  "trinity",
+  "trnascanse",
+  "trtools/dumpstr",
+  "trust4",
+  "truvari/bench",
+  "trycycler/cluster",
+  "tsebra",
+  "ucsc/bedclip",
+  "ucsc/bedgraphtobigwig",
+  "ultraplex",
+  "umicollapse",
+  "umitools/extract",
+  "umitools/group",
+  "umitools/prepareforrsem",
+  "universc",
+  "untar",
+  "unzip",
+  "vamb/bin",
+  "vardictjava",
+  "variantextractor",
+  "varnet/filter",
+  "vcf2cytosure",
+  "vcflib/vcfbreakmulti",
+  "vcftools",
+  "vclust/align",
+  "vclust/cluster",
+  "velocyto",
+  "vepyr/annotate",
+  "verifybamid/verifybamid2",
+  "vg/construct",
+  "viralconsensus",
+  "vireo",
+  "virusrecom",
+  "vizgenpostprocessing/runsegmentationontile",
+  "vrhyme/vrhyme",
+  "vsearch/cluster",
+  "vt/normalize",
+  "vuegen",
+  "whatshap/haplotag",
+  "wipertools/fastqscatter",
+  "wisecondorx/convert",
+  "wisecondorx/gender",
+  "wisecondorx/predict",
+  "wittyer",
+  "xengsort/classify",
+  "xeniumranger/relabel",
+  "yahs",
+  "yara/mapper",
+  "yte"
+ ],
+ "reserve_modules_for_fresh_eval": [
+  "sambamba/depth",
+  "vcfanno",
+  "gvcftools/extractvariants",
+  "myloasm",
+  "smncopynumbercaller",
+  "holodeck/simulate",
+  "infernal/cmsearch",
+  "multiseqdemux",
+  "kmergenie",
+  "pretextmap",
+  "juicertools/pre",
+  "backsub",
+  "genomad/endtoend",
+  "geofetch",
+  "pigz/uncompress",
+  "atlasgeneannotationmanipulation/gtf2featureannotation",
+  "rmats/prep",
+  "circularmapper/circulargenerator",
+  "datavzrd",
+  "gamma/gamma",
+  "checkm2/predict",
+  "fastplong",
+  "instrain/compare",
+  "rnaquast",
+  "svync",
+  "cutesv",
+  "souporcell",
+  "taxpasta/merge",
+  "gens/preparecovandbaf",
+  "wfmash",
+  "svdss/call",
+  "methurator/plot",
+  "cellsnp/modea",
+  "paraphrase",
+  "sylph/profile",
+  "bioformats2raw",
+  "spotiflow",
+  "dedup",
+  "clame",
+  "strdust",
+  "bioawk",
+  "irescue",
+  "hhsuite/reformat",
+  "metamdbg/asm",
+  "galah",
+  "bacphlip",
+  "openms/mapaligneridentification",
+  "portcullis/full",
+  "presto/filterseq",
+  "rhocall/annotate",
+  "syncon/decon",
+  "agat/spmergeannotations",
+  "zip",
+  "isoseq/groupdedup",
+  "viennarna/rnafold",
+  "pypolca/run",
+  "pbtk/pbmerge",
+  "nail/search",
+  "ultra/index",
+  "eagle2",
+  "smudgeplot/all",
+  "pcgr/getref",
+  "agrvate",
+  "fastme",
+  "argnorm",
+  "bigscape/bigscape",
+  "fastawindows",
+  "wgsim",
+  "transdecoder/predict",
+  "yak/count",
+  "estsfs",
+  "busco/phylogenomics",
+  "kmcp/search",
+  "cdhit/cdhitest",
+  "mtnucratio",
+  "seq2hla",
+  "whamg",
+  "fmhfunprofiler",
+  "krona/ktupdatetaxonomy",
+  "paraclu",
+  "hyphy/busted",
+  "centrifuge/centrifuge",
+  "gnu/sort",
+  "aldy/genotype",
+  "hackgap/count",
+  "comet",
+  "fibertoolsrs/extract",
+  "sam2lca/analyze",
+  "cogaps",
+  "clusty",
+  "stadeniolib/scramble",
+  "barrnap",
+  "iphop/download",
+  "varlociraptor/callvariants",
+  "fastqutils/info",
+  "qcatch",
+  "kofamscan",
+  "rapidnj",
+  "pcaone",
+  "hmmcopy/generatemap",
+  "echtvar/anno",
+  "pangolin/updatedata",
+  "pbjasmine",
+  "seqwish/induce",
+  "varscan/processsomatic",
+  "dshbio/filterbed",
+  "ferrohgvs/normalize",
+  "abacas",
+  "qcat",
+  "adapterremovalfixprefix",
+  "ldak/thinpredictors",
+  "goat/taxonsearch",
+  "mirtrace/qc",
+  "blobtk/create",
+  "pbptyper",
+  "abyss/abysspe",
+  "melon",
+  "gtdbtk/gtdbtoncbimajorityvote",
+  "platypus",
+  "deepcell/mesmer",
+  "pyrodigal",
+  "macrel/contigs",
+  "repeatmasker/repeatmasker",
+  "staphscan",
+  "mapdamage2",
+  "sgdemux",
+  "genmod/models",
+  "abritamr/run",
+  "amplify/predict",
+  "macs2/callpeak",
+  "bamutil/clipoverlap",
+  "cobs/classicconstruct",
+  "vcontact3/prepareddatabases",
+  "miniasm",
+  "gem3/gem3mapper",
+  "transrate",
+  "crabz/compress",
+  "metaeuk/easypredict",
+  "fairbioheaders/combine",
+  "ncbitools/vecscreen",
+  "vcf2maf",
+  "nanolyse",
+  "tinc",
+  "haplogrep2/classify",
+  "bamreadcount",
+  "prokka",
+  "bullseye/findeditsites",
+  "annosine",
+  "tiara/tiara",
+  "kivvi",
+  "authentict/deam2cont",
+  "skani/sketch",
+  "bamclipper",
+  "cooltools/insulation",
+  "finaletoolkit/wps",
+  "krakentools/combinekreports",
+  "admixture",
+  "emu/abundance",
+  "bandage/image",
+  "pbmm2/align",
+  "osfclient/fetch",
+  "dnaapler/all",
+  "knotannotsv",
+  "unicycler",
+  "seacr/callpeak",
+  "nextgenmap",
+  "sexdeterrmine",
+  "orfipy",
+  "prodigal",
+  "thermorawfileparser",
+  "mageck/count",
+  "xz/decompress",
+  "samblaster",
+  "pretextgraph",
+  "porechop/abi",
+  "tmalign",
+  "eigenstratdatabasetools/eigenstratsnpcoverage",
+  "metaphlan3/metaphlan3",
+  "hificnv",
+  "cmaple",
+  "duphold",
+  "spatialcontinuumtranslational/gist",
+  "pbccs",
+  "eklipse",
+  "htseq/count",
+  "refsolver/compare",
+  "nanoq",
+  "clonalframeml",
+  "jellyfish/count",
+  "tailfindr",
+  "htsnimtools/vcfcheck",
+  "nanoplot",
+  "vembrane/filter",
+  "rbt/vcfsplit",
+  "inflammatoryoncophysics/calc",
+  "bwameme/index",
+  "crabs/import",
+  "ucsc/gtftogenepred",
+  "demuxem",
+  "endorspy",
+  "mash/screen",
+  "pasty",
+  "leviosam2/index",
+  "miranda",
+  "doubletdetection",
+  "muse/sump",
+  "easypqp/convert",
+  "pneumocat",
+  "cpc2",
+  "cramino",
+  "falint",
+  "rrnatranscripts",
+  "ffq",
+  "bamtofastq10x",
+  "hisat3n/align",
+  "grabix/check",
+  "ltrfinder",
+  "nucmer",
+  "orthofinder",
+  "mashmap",
+  "stranger",
+  "emboss/seqret",
+  "spatyper",
+  "slimfastq",
+  "fastcov",
+  "pydamage/analyze",
+  "entrezdirect/xtract",
+  "proovframe/map",
+  "aria2",
+  "regtools/junctionsextract",
+  "mashtree",
+  "memote/run",
+  "eido/validate",
+  "anarcii",
+  "mykrobe/predict",
+  "foldseek/easysearch",
+  "cmseq/polymut",
+  "legsta",
+  "trimal",
+  "emmtyper",
+  "autocycler/subsample",
+  "treerecs",
+  "sylphtax/taxprof",
+  "kled",
+  "pbsv/discover",
+  "cowpy",
+  "hpsuissero",
+  "conifer",
+  "paftools/sam2paf",
+  "genometester4/glistmaker",
+  "learnmsa/align",
+  "bftools/showinf",
+  "cobiontid/kmercounter",
+  "insitugame",
+  "s4pred/runmodel",
+  "dds/createproject",
+  "msisensor2/msi",
+  "islandpath",
+  "singlem/dbdownload",
+  "gemmi/cif2json",
+  "dysgu/run",
+  "upd",
+  "ale",
+  "pychopper",
+  "viber",
+  "pcangsd/inbreeding",
+  "pairix",
+  "variantbam",
+  "fastqscan",
+  "bio2zarr/vcfpartition",
+  "genotyphi/parse",
+  "snpdists",
+  "svim/alignment",
+  "fastqe",
+  "gtfsort",
+  "fastaguard",
+  "seqcluster/collapse",
+  "svtk/vcf2bed",
+  "spatialsanctuary/simulate",
+  "foldcomp/compress",
+  "kleborate",
+  "allelecounter",
+  "genin2",
+  "mcquant",
+  "abricate/run",
+  "haplocheck",
+  "bedgovcf",
+  "dssp/mkdssp",
+  "raven",
+  "pygenprop/info",
+  "bamstats/generalstats",
+  "grimer",
+  "sequali",
+  "gfatools/gfa2fa",
+  "vcfexpress",
+  "geoquery/getgeo",
+  "blat",
+  "bwafastalign/mem",
+  "meningotype",
+  "any2fasta",
+  "bamaligncleaner",
+  "gunc/mergecheckm",
+  "wget",
+  "fastx/collapser",
+  "smoothxg",
+  "pridepy/fetchsdrf",
+  "mlst",
+  "bedops/convert2bed",
+  "scdblfinder",
+  "pycoqc",
+  "medaka",
+  "svtools/vcftobedpe",
+  "lissero",
+  "pmdshodh/filter",
+  "debreak",
+  "epic2/epic2",
+  "shovill",
+  "amps",
+  "vardictrust",
+  "gfaffix",
+  "tagbam",
+  "minibwa/index",
+  "ltrharvest",
+  "imc2mc",
+  "pureclip",
+  "mtmalign/align",
+  "ngmerge",
+  "famsa/align",
+  "racon",
+  "minimap2/index",
+  "deepsomatic",
+  "ssuissero",
+  "seroba/run",
+  "magus/guidetree",
+  "savana/to",
+  "varnet/getref",
+  "stitchr/stitchrdl",
+  "presto/assemblepairs",
+  "octopusv/plot",
+  "openms/idconflictresolver",
+  "svdss/smooth",
+  "kmcp/index",
+  "dexseq/count",
+  "plastid/psite",
+  "pbtk/bam2fastq",
+  "isoseq/tag",
+  "trident/validate",
+  "mgnifam/computeclans",
+  "samplesheetparser/merge",
+  "hifitrimmer/processblast",
+  "bigslice/downloaddb",
+  "mageck/test",
+  "gnu/split",
+  "arcane/index",
+  "baysor/segfree",
+  "agat/spfilterfeaturefromkilllist",
+  "busco/download",
+  "ectyper",
+  "blobtk/snail",
+  "hifiadapterfilt/downloaddb",
+  "holodeck/mutate",
+  "finaletoolkit/fraglengthbins",
+  "td2/predict",
+  "gem2/gem2bedmappability",
+  "krona/ktimporttaxonomy",
+  "varlociraptor/estimatealignmentproperties",
+  "cleanifier/index",
+  "hyphy/bgm",
+  "vembrane/sort",
+  "ucsc/bedtobigbed",
+  "gedi/indexgenome",
+  "emboss/cons",
+  "sambamba/markdup",
+  "strdrop/build",
+  "instrain/profile",
+  "fairbioheaders/convert",
+  "centrifuge/build",
+  "porechop/porechop",
+  "hmmcopy/readcounter",
+  "traitar/pfamget",
+  "hisat3n/build",
+  "mash/dist",
+  "circularmapper/realignsamfile",
+  "ultra/align",
+  "smudgeplot/hetmers",
+  "echtvar/encode",
+  "hhsuite/hhsearch",
+  "repeatmasker/rmouttogff3",
+  "bio2zarr/vcf2zarrexplode",
+  "methurator/gtestimator",
+  "bamutil/trimbam",
+  "foldseek/createdb",
+  "metaphlan3/mergemetaphlantables",
+  "bullseye/parsebam",
+  "svtk/standardize",
+  "leafcutter/differentialsplicing",
+  "krakentools/kreport2krona",
+  "rhocall/viz",
+  "dshbio/exportsegments",
+  "pangolin/run",
+  "syncon/build",
+  "skani/dist",
+  "pbsv/call",
+  "viennarna/rnalfold",
+  "transdecoder/longorf",
+  "fibertoolsrs/predictm6a",
+  "caalm/downloadmodels",
+  "jellyfish/dump",
+  "iphop/predict",
+  "crabs/insilicopcr",
+  "muse/call",
+  "kalign/align",
+  "unzipfiles",
+  "spatialcontinuum/cricalc",
+  "easypqp/library",
+  "genomad/download",
+  "pigz/compress",
+  "gfatools/stat",
+  "fasttree",
+  "entrezdirect/esummary",
+  "abricate/summary",
+  "genmod/annotate",
+  "infernal/cmscan",
+  "memote/report",
+  "sylphtax/merge",
+  "regenie/step2",
+  "eido/convert",
+  "comebin/runcomebin",
+  "ngmaster",
+  "minibwa/map",
+  "sylph/query",
+  "gunc/downloaddb",
+  "ferrohgvs/parse",
+  "pridepy/downloadfile",
+  "refsolver/identify",
+  "assemblyscan",
+  "xz/compress",
+  "proovframe/fix",
+  "nacho/normalize",
+  "varscan/somatic",
+  "foldcomp/decompress",
+  "haplogrep3/classify",
+  "mm2plus/index",
+  "cdhit/cdhit",
+  "leviosam2/lift",
+  "mobster",
+  "pydamage/filter",
+  "taxpasta/standardise",
+  "minimap2/align",
+  "macs3/callpeak",
+  "cobs/compactconstruct",
+  "savana/classify",
+  "openms/featurefinderidentification",
+  "octopusv/plotcircos",
+  "kmcp/profile",
+  "agat/spkeeplongestisoform",
+  "isoseq/refine",
+  "blobtk/depth",
+  "varlociraptor/filterfdr",
+  "sambamba/flagstat",
+  "mageck/mle",
+  "arcane/express",
+  "emboss/revseq",
+  "finaletoolkit/mds",
+  "pbtk/pbindex",
+  "samplesheetparser/diff",
+  "ucsc/liftover",
+  "fairbioheaders/validate",
+  "hyphy/gard",
+  "centrifuge/kreport",
+  "mash/sketch",
+  "holodeck/methylate",
+  "baysor/preview",
+  "varnet/predict",
+  "dshbio/splitgff3",
+  "syncon/fetch",
+  "gem2/gemindexer",
+  "stecfinder",
+  "cleanifier/download",
+  "bff",
+  "svdss/search",
+  "hmmcopy/gccounter",
+  "crabz/decompress",
+  "genmod/compound",
+  "skani/search",
+  "plastid/metagenegenerate",
+  "bwafastalign/index",
+  "vembrane/table",
+  "mgnifam/updatefamilies",
+  "sylph/sketchgenomes",
+  "refsolver/score",
+  "bio2zarr/vcf2zarrconvert",
+  "krona/ktimportkrona",
+  "bwameme/mem",
+  "ultra/pipeline",
+  "fibertoolsrs/addnucleosomes",
+  "viennarna/rnacofold",
+  "varscan/fpfilter",
+  "famsa/guidetree",
+  "entrezdirect/esearch",
+  "hhsuite/hhblits",
+  "openms/filefilter",
+  "savana/run",
+  "octopusv/clean",
+  "agat/spfilterbyorfsize",
+  "isoseq/cluster2",
+  "finaletoolkit/aggbw",
+  "ucsc/wigtobigwig",
+  "hyphy/slac",
+  "varlociraptor/preprocess",
+  "holodeck/eval",
+  "shigeifinder",
+  "hmmcopy/mapcounter",
+  "gem3/gem3indexer",
+  "htodemux",
+  "genmod/score",
+  "fairbioheaders/verify",
+  "kmcp/compute",
+  "dexseq/prepareannotation",
+  "dshbio/filtergff3",
+  "skani/triangle",
+  "krona/ktimporttext",
+  "openms/peakpickerhires",
+  "agat/spaddintrons",
+  "octopusv/filter",
+  "hyphy/fubar",
+  "finaletoolkit/delfi",
+  "ucsc/bigwigaverageoverbed",
+  "gem2/gemmappability",
+  "kmcp/merge",
+  "dshbio/splitbed",
+  "openms/idripper",
+  "agat/spflagshortintrons",
+  "octopusv/svcf2vcf",
+  "hyphy/absrel",
+  "finaletoolkit/endmotifs",
+  "openms/decoydatabase",
+  "agat/convertbed2gff",
+  "octopusv/stat",
+  "hyphy/meme",
+  "finaletoolkit/adjustwps",
+  "openms/fileconverter",
+  "agat/spstatistics",
+  "octopusv/svcf2bed",
+  "hyphy/fade",
+  "openms/maprttransformer",
+  "agat/spextractsequences",
+  "octopusv/correct",
+  "hyphy/fel",
+  "openms/psmfeatureextractor",
+  "agat/convertspgxf2gxf",
+  "octopusv/subset",
+  "openms/peptideindexer",
+  "agat/convertspgff2tsv",
+  "openms/idfilter",
+  "agat/convertspgff2gtf",
+  "openms/mztabexporter",
+  "agat/sqstatbasic",
+  "openms/idmerger",
+  "agat/convertgff2bed",
+  "openms/idscoreswitcher",
+  "openms/textexporter"
+ ],
+ "near_duplicates": {
+  "moved_out_of_train": [],
+  "workflow_pairs_jaccard_ge_0.5": [],
+  "max_module_jaccard_eval_vs_train_side": [
+   0.603,
+   "concoct/cutupfasta",
+   "mdust"
+  ],
+  "threshold": 0.7
+ },
+ "crossing_check": {
+  "eval workflow modules used by a train/pool workflow (D2)": 0,
+  "train-written modules in an eval item": 0,
+  "eval-written modules anywhere on the train side": 0,
+  "eval module families used by train-side items": 0,
+  "train-side module families used by eval items": 0,
+  "workflow cluster split across sides": 0
+ },
+ "eval_tasks_available": {
+  "workflow k0": 16,
+  "pipeline_registry k0": 16,
+  "workflow k1 draws": 31,
+  "workflow k2 draws": 15,
+  "pipeline_hidden k0": 16,
+  "pipeline_hidden k1 draws": 31,
+  "pipeline_hidden k2 draws": 15
+ },
+ "excluded": {
+  "glue": [
+   "bam_create_pon_ccnv",
+   "bam_taps_conversion",
+   "bcl_demultiplex",
+   "fasta_clean_faidx",
+   "fasta_gxf_busco_plot",
+   "fasta_hmmsearch_rank_fastas",
+   "fastq_remove_rrna"
+  ],
+  "mac_fail_workflows": [
+   "bam_vcf_impute_glimpse2",
+   "fastq_contam_seqtk_kraken"
+  ],
+  "mac_fail_module_prefixes": [
+   "glimpse2/",
+   "seqtk/sample",
+   "shapeit5/phaserare"
+  ],
+  "lint_failing_test_entries": [
+   "angsd/dosaf",
+   "arcashla/extract",
+   "autocycler/compress",
+   "basicpy",
+   "bcftools/split",
+   "biscuit/pileup",
+   "bismark/report",
+   "bismark/summary",
+   "bowtie2/build",
+   "cellranger/vdj",
+   "chewbbaca/createschema",
+   "cnvkit/access",
+   "cooltools/eigscis",
+   "coptr/map",
+   "custom/collectstats",
+   "custom/orfmerge",
+   "custom/rsemmergecounts",
+   "elprep/filter",
+   "foldmason/msa2lddtreport",
+   "gangstr",
+   "ganon/classify",
+   "gatk4/baserecalibrator",
+   "gatk4/printsvevidence",
+   "gatk4/svcluster",
+   "gatk4/variantrecalibrator",
+   "gcta/keep",
+   "gecco/convert",
+   "gffcompare",
+   "gridss/assemble",
+   "gridss/call",
+   "gstama/merge",
+   "gtdbtk/classifywf",
+   "gunc/run",
+   "hmmer/hmmpress",
+   "hostile/clean",
+   "kraken2/add",
+   "kraken2/build",
+   "ldak/kvikstep1",
+   "multiqc",
+   "nanomonsv/get",
+   "plink2/makebed",
+   "presto/pairseq",
+   "sentieon/bwamem",
+   "sentieon/readwriter",
+   "sequencetools/pileupcaller",
+   "starfusion/build",
+   "tximeta/tximport"
+  ],
+  "long_script_in_top450": [
+   "ribowaltz",
+   "metaproviz/internalstandard",
+   "nacho/qc",
+   "anota2seq/anota2seqrun",
+   "dexseq/dtu",
+   "affy/justrma",
+   "proteus/readproteingroups",
+   "edger/diffsplice",
+   "propr/propr"
+  ],
+  "bad_in_top450": [],
+  "top450_family_on_both_sides": [
+   "bedtools/genomecov",
+   "custom/resolvetaxonomy",
+   "gatk4/cnnscorevariants",
+   "kraken2/buildstandard",
+   "samtools/samples"
+  ],
+  "top450_unplaced_by_family_rule": [
+   "bedtools/genomecov",
+   "custom/resolvetaxonomy",
+   "gatk4/cnnscorevariants",
+   "kraken2/buildstandard",
+   "samtools/samples"
+  ],
+  "train_only": [
+   "bam_sort_stats_samtools"
+  ]
+ }
+}

@@ -1,0 +1,5 @@
+system_prompt_v10.txt opens with Mistral Vibe's agent prompt (VIBE_SYSTEM_PROMPT.txt in the
+mistralai/Devstral-Small-2-24B-Instruct-2512 model repository) and includes tool guides from Mistral Vibe
+v1.0.6 (https://github.com/mistralai/mistral-vibe, tag v1.0.6, Apache License 2.0),
+vibe/core/tools/builtins/prompts/{bash,grep,read_file,search_replace,write_file}.md, with edits. The guides for
+nextflow_lint, nextflow_run and search_modules and the Nextflow section are ours.
