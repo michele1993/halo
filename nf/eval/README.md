@@ -96,7 +96,11 @@ paired bootstrap over tasks: 10,000 resamples, seed 0.
 ## Running it
 
 Needs `NF_26107` (the Nextflow 26.10.7 launcher), `JAVA_HOME` and `NXF_HOME` in the environment, or
-`AGENT_ENV_SH=<a shell file that exports them>`. The corpus files the scorer reads come from the HF dataset
+`AGENT_ENV_SH=<a shell file that exports them>`. Without them, `fetch_toolchain.py` downloads a portable JDK (Temurin
+25) and Nextflow 26.10.7's self-contained launcher, at the versions and sha256 pinned in `toolchain_pin.json`, into
+`$TMPDIR/nf-eval-toolchain` (no root, no package manager), and prints the `AGENT_ENV_SH` line to use.
+
+The corpus files the scorer reads come from the HF dataset
 [`halo-nf-org/nf-eval-corpus`](https://huggingface.co/datasets/halo-nf-org/nf-eval-corpus): one tarball, fetched at
 the revision and sha256 pinned in `corpus_pin.json` into `nf/eval/corpus/`. `NF_SFT_CORPUS=<path>` points at another
 copy, such as a checkout of the corpus repository at the pinned commit.
@@ -104,6 +108,8 @@ copy, such as a checkout of the corpus repository at the pinned commit.
 ```bash
 cd nf/eval
 python3 -I fetch_corpus.py                                    # once; HF_TOKEN only while the dataset is private
+python3 -I fetch_toolchain.py                                 # once, if Nextflow and Java are not set up
+export AGENT_ENV_SH=$TMPDIR/nf-eval-toolchain/env.sh
 python3 -I run_eval.py gold --out out/gold                    # the reference scores 100 on all 109 tasks
 python3 -I run_eval.py run --backend openai --base-url URL --model NAME --seeds 0 1 2 --out out/RUN --jobs 8
 python3 -I run_eval.py summary --out out/TUNED --base out/BASE
@@ -125,6 +131,7 @@ eval against it in one command; see its docstring. Tests: `python3 -I -m unittes
 | `agent_env/` | the 8 tools, registry search, workspace builder, gold files (`CONTRACT.md`) |
 | `data/` | system prompt, split, requests, registry index, nf-core first-added dates, tool stand-ins for stub runs |
 | `corpus_pin.json`, `fetch_corpus.py` | the corpus commit and its HF tarball; the fetch script (the corpus is not in git) |
+| `toolchain_pin.json`, `fetch_toolchain.py` | the pinned JDK and Nextflow downloads; the fetch script |
 
 ## Licences
 
