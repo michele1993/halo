@@ -1,0 +1,22 @@
+agent_env/vibe_tools/ contains code ported from Mistral Vibe v1.0.6
+(https://github.com/mistralai/mistral-vibe, tag v1.0.6, commit cf54a4733fde19cd6ce1a38406e478e118ace9d6),
+Copyright Mistral AI, licensed under the Apache License, Version 2.0
+(http://www.apache.org/licenses/LICENSE-2.0).
+
+Ported files (vibe/core/tools/builtins/):
+  bash.py           -> vibe_tools/bash.py
+  grep.py           -> vibe_tools/grep.py
+  read_file.py      -> vibe_tools/read_file.py
+  search_replace.py -> vibe_tools/search_replace.py
+  write_file.py     -> vibe_tools/write_file.py
+and the result and error text of vibe/core/agent.py and vibe/core/llm/format.py
+(-> vibe_tools/_common.py).
+
+Modifications: rewritten for the Python standard library (no pydantic, aiofiles or asyncio); argument
+validation emulates pydantic's messages; the tool schemas are written out as pydantic generates them;
+grep reproduces ripgrep's behaviour in Python instead of calling rg; paths are shown under /workspace
+and confined to the workspace; bash runs with a fixed environment; the interactive UI parts
+(approval prompts, allow/deny lists, display hooks, per-session state) are removed.
+Each ported module's docstring lists what is kept, changed and dropped.
+
+The system prompt in ../data/ is covered by ../data/NOTICE.
