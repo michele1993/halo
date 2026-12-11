@@ -1,7 +1,7 @@
 # Nextflow agent eval
 
 Measures the Devstral model, base and fine-tuned, as a Nextflow coding agent on held-out tasks from Seqera's typed
-nf-core corpus (`seqeralabs/nextflow-pipeline-creation-examples`, pinned in `corpus_pin.json`). Scoring is
+nf-core corpus (the snapshot pinned in `corpus_pin.json`). Scoring is
 deterministic: no LLM judge, no network, no tokens. The code uses the Python standard library only, except
 `serve_modal.py`.
 

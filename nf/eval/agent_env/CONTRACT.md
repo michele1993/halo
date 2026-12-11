@@ -46,7 +46,7 @@ def run_tool(name: str, arguments: dict, ws: Workspace) -> str   # the exact too
 
 ## Paths and environment
 
-- Corpus (read-only): nextflow-pipeline-creation-examples at the commit in `../corpus_pin.json`, in `../corpus/`
+- Corpus (read-only): the snapshot named in `../corpus_pin.json`, in `../corpus/`
   or `NF_SFT_CORPUS`. Never edit it.
 - `NF_26107` (Nextflow 26.10.7), `JAVA_HOME` and `NXF_HOME` from the environment, or from the shell file `AGENT_ENV_SH`.
 - Generic tool stand-ins for stub runs: `../data/standins/` on `PATH` (environment, not taught).

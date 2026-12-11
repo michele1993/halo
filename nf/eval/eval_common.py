@@ -32,7 +32,7 @@ DEFAULT_CORPUS = HERE / "corpus"  # where fetch_corpus.py unpacks the corpus sub
 
 
 def _corpus() -> tuple[Path, str]:
-    """The pinned corpus (nextflow-pipeline-creation-examples at the commit in corpus_pin.json): NF_SFT_CORPUS if
+    """The pinned corpus (the snapshot named in corpus_pin.json): NF_SFT_CORPUS if
     set, else nf/eval/corpus/."""
     pin = json.loads(PIN_FILE.read_text())
     return Path(os.environ.get("NF_SFT_CORPUS") or DEFAULT_CORPUS).expanduser(), pin.get("commit", "")
