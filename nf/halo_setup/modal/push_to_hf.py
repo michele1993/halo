@@ -84,6 +84,37 @@ def stage_dataset(name: str, train: list[str], test: list[str], dest: Path) -> d
     return manifest
 
 
+def _upload_dataset_on_modal(repo: str, dest: Path, name: str, manifest: dict, pins: dict) -> str:
+    """Upload the staged folder from a CPU Modal container that reads the workspace secret `huggingface-secret`."""
+    import modal
+
+    image = (
+        modal.Image.debian_slim(python_version="3.12")
+        .pip_install("huggingface_hub>=1.0")
+        .add_local_dir(str(dest), "/staged")
+    )
+    app = modal.App(f"nf-push-{name}", tags={"who": "michele", "exp": "halo-setup-push"})
+    message = f"{name}: {manifest['splits']['train']['rows']} train / {manifest['splits']['test']['rows']} test rows"
+
+    @app.function(
+        image=image,
+        cpu=2,
+        memory=4096,
+        timeout=3600,
+        secrets=[modal.Secret.from_name("huggingface-secret")],
+        serialized=True,
+    )
+    def upload() -> str:
+        from huggingface_hub import HfApi
+
+        api = HfApi()
+        api.create_repo(repo, repo_type="dataset", private=True, exist_ok=True)
+        return api.upload_folder(repo_id=repo, repo_type="dataset", folder_path="/staged", commit_message=message).oid
+
+    with modal.enable_output(), app.run():
+        return upload.remote()
+
+
 def push_dataset(a: argparse.Namespace) -> None:
     pins = _pins()
     repo = pins["hf_dataset_repos"][a.name]
@@ -96,6 +127,12 @@ def push_dataset(a: argparse.Namespace) -> None:
     )
     if not a.push:
         print("dry run: nothing pushed (pass --push once the user has approved)")
+        return
+    if a.modal:
+        sha = _upload_dataset_on_modal(repo, dest, a.name, manifest, pins)
+        pins["hf_revisions"][a.name] = sha
+        (SETUP / "pins.json").write_text(json.dumps(pins, indent=2) + "\n")
+        print(json.dumps({"repo": repo, "revision": sha, "volume_dir": f"rev-{sha[:12]}"}))
         return
     if not os.environ.get("HF_TOKEN"):
         sys.exit("HF_TOKEN is not set: run under `op run --env-file=~/.config/claude/secrets.env --`")
@@ -161,10 +198,11 @@ def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest="what", required=True)
     d = sub.add_parser("dataset")
-    d.add_argument("--name", choices=["step1", "final", "full"], required=True)
+    d.add_argument("--name", choices=["step1", "final", "full", "phase2b"], required=True)
     d.add_argument("--train", nargs="+", required=True)
     d.add_argument("--test", nargs="+", required=True)
     d.add_argument("--push", action="store_true")
+    d.add_argument("--modal", action="store_true", help="upload from a CPU Modal container (huggingface-secret)")
     m = sub.add_parser("model")
     m.add_argument("--push", action="store_true")
     a = ap.parse_args()

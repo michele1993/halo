@@ -64,7 +64,8 @@
   "hf_dataset_repos": {
     "step1": "halo-nf-org/nf-sft-mock-step1",
     "final": "halo-nf-org/nf-sft-mock-final",
-    "full": "halo-nf-org/nf-sft-full"
+    "full": "halo-nf-org/nf-sft-full",
+    "phase2b": "halo-nf-org/nf-sft-full-phase2b"
   },
   "hf_model_repo_bf16": "halo-nf-org/devstral-small-2-24b-instruct-2512-bf16",
   "hf_revisions": {
