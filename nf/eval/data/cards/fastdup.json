@@ -1,0 +1,36 @@
+{
+ "item": "fastdup",
+ "kind": "module",
+ "exclude": null,
+ "tool": "`fastdup`",
+ "pin": "`bioconda::fastdup=1.0.0`",
+ "summary": "Locate and tag duplicate reads in a coordinate-sorted SAM or BAM file with FastDup, which uses Picard MarkDuplicates' algorithm, and write the duplication metrics.",
+ "inputs": [
+  {
+   "name": "`reads`",
+   "text": "the coordinate-sorted SAM or BAM file"
+  }
+ ],
+ "outputs": [
+  {
+   "name": "`bam`",
+   "text": "one file `*.bam`: the marked reads"
+  },
+  {
+   "name": "`metrics`",
+   "text": "one file `*.metrics.txt`: the duplication metrics"
+  },
+  {
+   "name": "`bai`",
+   "text": "one optional file `*.bai` (when the extra arguments ask for an index)"
+  },
+  {
+   "name": "`csi`",
+   "text": "one optional file `*.csi` (when the extra arguments ask for a CSI index)"
+  }
+ ],
+ "command": "`fastdup <extra args> --input <reads> --metrics <prefix>.metrics.txt --output <prefix>.bam --num-threads <cpus>`",
+ "facts": [
+  "Stop with an error if the input file's name equals `<prefix>.bam`, telling the user to set `output_prefix`."
+ ]
+}

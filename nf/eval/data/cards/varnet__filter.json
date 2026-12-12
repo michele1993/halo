@@ -1,0 +1,58 @@
+{
+ "item": "varnet/filter",
+ "kind": "module",
+ "exclude": null,
+ "tool": "`varnet-filter`",
+ "pin": "`bioconda::varnet=1.5.4`",
+ "summary": "Run VarNet's first stage, varnet-filter, to find candidate somatic SNVs and indels in a tumour BAM, against a matched normal or, in tumour-only mode, against dbSNP and gnomAD germline resources.",
+ "inputs": [
+  {
+   "name": "`input_tumor`",
+   "text": "the tumour BAM"
+  },
+  {
+   "name": "`index_tumor`",
+   "text": "its index"
+  },
+  {
+   "name": "`input_normal`",
+   "text": "optional matched normal BAM"
+  },
+  {
+   "name": "`index_normal`",
+   "text": "optional index of the normal BAM"
+  },
+  {
+   "name": "`intervals`",
+   "text": "optional BED of regions to search"
+  },
+  {
+   "name": "`fasta`",
+   "text": "the reference FASTA"
+  },
+  {
+   "name": "`fai`",
+   "text": "the index of the reference"
+  },
+  {
+   "name": "`dbsnp`",
+   "text": "optional dbSNP common-variants resource (`.npz`) for tumour-only germline filtering"
+  },
+  {
+   "name": "`gnomad`",
+   "text": "optional gnomAD resource (`.npz`) for tumour-only germline filtering"
+  }
+ ],
+ "outputs": [
+  {
+   "name": "`candidates`",
+   "text": "one folder `<prefix>/candidates`, holding a `Positions.csv` per variant type (`snvs`, `indels`)"
+  }
+ ],
+ "command": "`TF_CPP_MIN_LOG_LEVEL=3 varnet-filter --sample_name <prefix> --normal_bam <input_normal> --tumor_bam <input_tumor> --reference <fasta> --output_dir . --processes <cpus> --region_bed <intervals> --resource_dir varnet_resources <extra args>`, with `--normal_bam` only when a normal is given, `--region_bed` only when intervals are given, and `--resource_dir varnet_resources` only when both dbSNP and gnomAD are given.",
+ "facts": [
+  "Stage dbSNP as `varnet_resources/GrCh38-dbSNP-build-156-common-variants-0-indexed-CHROMPOS.npz` and gnomAD as `varnet_resources/combined_gnomAD_v4.1_genomes_exomes_dict.hg38.chunks.npz`: varnet-filter finds them by these names.",
+  "Stop with an error when there is no normal and not both germline resources: tumour-only mode needs them.",
+  "Then sort every `<prefix>/candidates/*/Positions.csv` in place with `LC_ALL=C sort -k1,1 -k2,2n`, so the output doesn't depend on the order varnet-filter joined its batch files (only one of the two files exists when the extra arguments contain `-snv` or `-indel`)."
+ ]
+}

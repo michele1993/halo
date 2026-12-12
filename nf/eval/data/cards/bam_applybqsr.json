@@ -1,0 +1,53 @@
+{
+ "item": "bam_applybqsr",
+ "kind": "workflow",
+ "exclude": null,
+ "summary": "Apply a base quality recalibration table to each sample's aligned reads with GATK ApplyBQSR, once per interval file, and merge a sample's recalibrated pieces back into one file with samtools merge.",
+ "inputs": [
+  {
+   "name": "`input`",
+   "text": "one entry per sample: `id` (sample name), `reads` (an aligned BAM or CRAM file), `index` (its index) and `recal` (the recalibration table from GATK BaseRecalibrator)"
+  },
+  {
+   "name": "`references`",
+   "text": "required: one reference for all samples: `fasta`, its index `fai` and the sequence dictionary `dict`"
+  },
+  {
+   "name": "`intervals`",
+   "text": "required: one or more interval entries, applied to every sample: `intervals` (an interval file, or no file to run on the whole genome) and `num_intervals` (how many interval entries there are; `0` when there is no file)"
+  },
+  {
+   "name": "`output_format`",
+   "text": "required: the output type and index type, given once for all samples, e.g. `['cram', 'crai']` or `['bam', 'bai']`"
+  },
+  {
+   "name": "`args`",
+   "text": "extra command-line arguments per tool, each optional: `gatk4_applybqsr_args` (ApplyBQSR), `samtools_args` (the samtools step inside ApplyBQSR), `samtools_merge_args` (the merge)"
+  }
+ ],
+ "outputs": [
+  {
+   "name": "`recal_out`",
+   "text": "one entry per sample: `id`, `reads` (the recalibrated BAM or CRAM, `<id>.<type>`) and `index` (its index, `<id>.<type>.<index type>`)"
+  }
+ ],
+ "facts": [
+  "Every sample is recalibrated once for every interval entry.",
+  "A sample with at most one interval file keeps its own name for the recalibrated file; the pieces of a sample split over several interval files get distinct names.",
+  "When `num_intervals` is `0` or `1`, the recalibrated file and its index are returned as they are.",
+  "When `num_intervals` is above `1`, a sample's pieces are collected once all of them are done, sorted by file name, and merged into one file named after the sample.",
+  "The merge gets the reference FASTA and its index, and writes the index type given as the second item of the output format.",
+  "Each sample gives exactly one output entry, whether merged or not.",
+  "Stop with an error when two samples share an `id`, when a recalibrated piece can't be matched back to its sample and interval, or when a merged file has no index."
+ ],
+ "steps": [
+  "`gatk ApplyBQSR` on each sample for each interval file (or the whole genome)",
+  "`samtools merge` of a sample's recalibrated pieces, when it was split over more than one interval file"
+ ],
+ "pipeline": {
+  "published": [
+   "Publish each sample's files to `recal_out/<id>/` in the output directory."
+  ],
+  "facts": []
+ }
+}

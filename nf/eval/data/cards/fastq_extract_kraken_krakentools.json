@@ -1,0 +1,47 @@
+{
+ "item": "fastq_extract_kraken_krakentools",
+ "kind": "workflow",
+ "exclude": null,
+ "summary": "Classify each sample's reads with Kraken2, then extract the reads assigned to the requested taxonomy IDs with KrakenTools extract_kraken_reads.",
+ "inputs": [
+  {
+   "name": "`ch_reads`",
+   "text": "one entry per sample: `id` (sample name, unique), `single_end` (true for single-end data) and `reads` (one FASTQ file for single-end, two for paired-end)"
+  },
+  {
+   "name": "`db`",
+   "text": "required: one Kraken2 database folder for all samples"
+  },
+  {
+   "name": "`taxid`",
+   "text": "one or more taxonomy IDs, separated by spaces, for example `9606`"
+  },
+  {
+   "name": "`args`",
+   "text": "extra command-line arguments per tool, each optional: `kraken2_kraken2_args`, `pigz_args` (pigz, which compresses kraken2's read files), `krakentools_extractkrakenreads_args`"
+  }
+ ],
+ "outputs": [
+  {
+   "name": "`extracted`",
+   "text": "one entry per sample: `id`, `kraken2_report` (the kraken2 report) and `extracted_kraken2_reads` (one or more compressed files of the extracted reads)"
+  }
+ ],
+ "facts": [
+  "Stop with an error when two samples share an `id`.",
+  "Run kraken2 with saving of the classified and unclassified reads and of the per-read assignments switched on.",
+  "Extract from kraken2's classified-reads FASTQ files (sorted by file name), not from the original reads, giving the extraction the per-read assignments, the kraken2 report, `taxid` and the sample's `single_end`.",
+  "Stop with an error when a sample is missing from kraken2's outputs, or when kraken2 wrote no per-read assignment or no classified-reads FASTQ for it.",
+  "Each sample gives exactly one output entry."
+ ],
+ "steps": [
+  "`kraken2` classifies each sample's reads against the database, saving the classified and unclassified reads and the per-read assignments",
+  "KrakenTools `extract_kraken_reads.py` pulls the reads assigned to the requested taxonomy IDs out of the classified reads"
+ ],
+ "pipeline": {
+  "published": [
+   "Publish each sample's files to `extracted/<id>/` in the output directory."
+  ],
+  "facts": []
+ }
+}

@@ -1,0 +1,36 @@
+{
+ "item": "custom/tabulartogseacls",
+ "kind": "module",
+ "exclude": null,
+ "tool": "shell commands (`awk`, `tr`, `sed`)",
+ "pin": "`conda-forge::coreutils=9.5`",
+ "summary": "Turn one column of a tabular sample sheet (samples by row, variables by column) into a GSEA categorical class file (`.cls`).",
+ "inputs": [
+  {
+   "name": "`samples`",
+   "text": "the sample sheet: a header line of variable names, then one line per sample"
+  },
+  {
+   "name": "`separator`",
+   "text": "optional column separator"
+  },
+  {
+   "name": "`variable`",
+   "text": "the name of the column the classes come from; declared optional, but the module stops without it"
+  }
+ ],
+ "outputs": [
+  {
+   "name": "`cls`",
+   "text": "one file `<prefix>.cls`"
+  }
+ ],
+ "command": "A short shell script, no external tool: find the column whose header is exactly `<variable>`, read that column from every line after the header, and write `<prefix>.cls`. There is no extra-arguments field.",
+ "facts": [
+  "Separator: the given `separator`; when none is given, a tab if the sample sheet's name ends in `.tsv`, else a comma (`,`).",
+  "Stop with an error when no `variable` is given.",
+  "An empty value in the class column becomes the class `empty`.",
+  "The class file has three lines: first `<number of samples> <number of distinct classes> 1`; then `#` followed by the distinct classes in order of first appearance, separated by spaces; then every sample's class in sheet order, separated by spaces, with no trailing space.",
+  "After the third line the file ends with a blank line."
+ ]
+}

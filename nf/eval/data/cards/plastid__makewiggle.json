@@ -1,0 +1,37 @@
+{
+ "item": "plastid/makewiggle",
+ "kind": "module",
+ "exclude": null,
+ "tool": "`make_wiggle` (plastid)",
+ "pin": "`bioconda::plastid=0.6.1`",
+ "summary": "Turn a sample's aligned reads (for example ribosome profiling) into forward- and reverse-strand wiggle or bedGraph tracks with plastid's make_wiggle, mapping each read to a position with the chosen mapping rule.",
+ "inputs": [
+  {
+   "name": "`bam`",
+   "text": "the aligned reads (BAM)"
+  },
+  {
+   "name": "`bam_index`",
+   "text": "its index"
+  },
+  {
+   "name": "`p_offsets`",
+   "text": "optional P-site offsets file, required with the `fiveprime_variable` mapping rule"
+  },
+  {
+   "name": "`mapping_rule`",
+   "text": "the read mapping rule, written as the flag `--<mapping_rule>` (for example `fiveprime`, `threeprime`, `center`, `fiveprime_variable`)"
+  }
+ ],
+ "outputs": [
+  {
+   "name": "`tracks`",
+   "text": "one or more `*.{wig,bedgraph}` files (one per strand)"
+  }
+ ],
+ "command": "`make_wiggle --count_files <bam> --offset <p_offsets> --<mapping_rule> -o <prefix> <extra args>`, with `--offset` only when the mapping rule is `fiveprime_variable`.",
+ "facts": [
+  "Stop with an error when the mapping rule is `fiveprime_variable` and no offsets file is given.",
+  "When the extra arguments contain `--output_format bedgraph`, rename every `*.wig` file make_wiggle writes to `.bedgraph` afterwards."
+ ]
+}

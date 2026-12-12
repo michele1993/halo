@@ -1,0 +1,66 @@
+{
+ "item": "canvas/germline",
+ "kind": "module",
+ "exclude": null,
+ "tool": "`Canvas SmallPedigree-WGS`",
+ "pin": "the container image `quay.io/nf-core/canvas:1.40.0` (no conda package)",
+ "summary": "Call germline copy number variants from a whole-genome BAM with Illumina Canvas in SmallPedigree-WGS mode, using germline SNV calls and a ploidy VCF chosen by the sample's sex.",
+ "inputs": [
+  {
+   "name": "`bam`",
+   "text": "the sorted whole-genome BAM"
+  },
+  {
+   "name": "`bai`",
+   "text": "its index"
+  },
+  {
+   "name": "`germline_snv_vcf`",
+   "text": "the germline SNV calls (b-allele sites), a plain or gzipped VCF"
+  },
+  {
+   "name": "`male_ploidy_vcf`",
+   "text": "the expected sex-chromosome ploidy for a male sample, a VCF"
+  },
+  {
+   "name": "`female_ploidy_vcf`",
+   "text": "the expected sex-chromosome ploidy for a female sample, a VCF"
+  },
+  {
+   "name": "`genomedir`",
+   "text": "the folder holding the whole-genome FASTA for Canvas"
+  },
+  {
+   "name": "`reference`",
+   "text": "the Canvas reference file, given to `-r`"
+  },
+  {
+   "name": "`filter13`",
+   "text": "the filter BED of regions to skip, given to `-f`"
+  },
+  {
+   "name": "`sex`",
+   "text": "the sample's sex, `male` or `female`"
+  }
+ ],
+ "outputs": [
+  {
+   "name": "`vcf`",
+   "text": "one file `<prefix>.vcf.gz`, the copy number calls"
+  },
+  {
+   "name": "`covandvarfreq`",
+   "text": "one file `<prefix>.CoverageAndVariantFrequency.txt`"
+  }
+ ],
+ "command": "`Canvas SmallPedigree-WGS --bam=<bam> --sample-b-allele-vcf=<SNV VCF> --ploidy-vcf=<ploidy VCF> -g ./Sequence/WholeGenomeFasta -r <reference> -f <filter13> -o ./`",
+ "facts": [
+  "The module takes no extra-arguments field; it does take `output_prefix`.",
+  "Use the male ploidy VCF when `sex` is `male`, and the female one for any other value.",
+  "Prepare the ploidy VCF with the container's helper `mod_sex_vcf.py <ploidy VCF> <prefix> ./`, which prints the path of the VCF to give `--ploidy-vcf`.",
+  "When the SNV VCF's name ends in `.gz`, decompress it with `gunzip -c` into `snv_input.vcf` and use that; otherwise use it as given.",
+  "Make the genome folder, by its real path, available as `Sequence/WholeGenomeFasta` in the task's working folder and give that to `-g`.",
+  "After Canvas, decompress `CNV.vcf.gz` if it exists, drop every line containing `Canvas:REF` from `CNV.vcf`, and compress the rest with bgzip into `<prefix>.vcf.gz`.",
+  "Copy the first `CNV.CoverageAndVariantFrequency.txt` found anywhere under the working folder to `<prefix>.CoverageAndVariantFrequency.txt`."
+ ]
+}

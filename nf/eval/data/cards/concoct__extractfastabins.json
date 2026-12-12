@@ -1,0 +1,28 @@
+{
+ "item": "concoct/extractfastabins",
+ "kind": "module",
+ "exclude": null,
+ "tool": "`extract_fasta_bins.py` (from CONCOCT)",
+ "pin": "`bioconda::concoct=1.1.0` and `conda-forge::setuptools=70`",
+ "summary": "Split the original contig FASTA into one FASTA file per CONCOCT bin, using the clustering table, then name each bin file after the sample and gzip it.",
+ "inputs": [
+  {
+   "name": "`original_fasta`",
+   "text": "the contig FASTA that was binned"
+  },
+  {
+   "name": "`csv`",
+   "text": "the CONCOCT clustering table assigning each contig to a bin"
+  }
+ ],
+ "outputs": [
+  {
+   "name": "`fasta`",
+   "text": "the gzipped bin FASTA `<prefix>/*.fa.gz`, declared as one file"
+  }
+ ],
+ "command": "`mkdir <prefix>`, then `extract_fasta_bins.py <extra args> <original_fasta> <csv> --output_path <prefix>`.",
+ "facts": [
+  "After extraction, rename each `<prefix>/<bin>.fa` to `<prefix>/<prefix>_<bin>.fa` and gzip it, giving `<prefix>/<prefix>_<bin>.fa.gz`."
+ ]
+}

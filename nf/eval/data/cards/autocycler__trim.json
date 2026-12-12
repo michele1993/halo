@@ -1,0 +1,26 @@
+{
+ "item": "autocycler/trim",
+ "kind": "module",
+ "exclude": null,
+ "tool": "`autocycler trim`",
+ "pin": "`bioconda::autocycler=0.5.2`",
+ "summary": "Trim start-end overlaps and hairpin overlaps from the untrimmed unitig graph of one Autocycler cluster with autocycler trim.",
+ "inputs": [
+  {
+   "name": "`gfa`",
+   "text": "the cluster's untrimmed graph, the file `1_untrimmed.gfa`; it is not named on the command line, autocycler finds it in the working folder"
+  }
+ ],
+ "outputs": [
+  {
+   "name": "`gfa`",
+   "text": "one file `trim/<prefix>/*.gfa` (the trimmed graph `2_trimmed.gfa`)"
+  },
+  {
+   "name": "`stats`",
+   "text": "one file `trim/<prefix>/*.yaml` (the trimming statistics `2_trimmed.yaml`)"
+  }
+ ],
+ "command": "`autocycler trim <extra args> --threads <cpus> -c .`, using the working folder as the cluster folder; then `mkdir -p trim/<prefix>` and move `2_trimmed.gfa` and `2_trimmed.yaml` into it.",
+ "facts": []
+}

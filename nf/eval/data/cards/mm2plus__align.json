@@ -1,0 +1,65 @@
+{
+ "item": "mm2plus/align",
+ "kind": "module",
+ "exclude": null,
+ "tool": "`mm2plus`",
+ "pin": "`bioconda::mm2plus=1.3` and `bioconda::samtools=1.24`",
+ "summary": "Align sequencing reads (FASTQ, or unaligned SAM/BAM/CRAM converted back to FASTQ with samtools) to a reference with mm2-plus, writing PAF or a sorted, optionally indexed BAM.",
+ "inputs": [
+  {
+   "name": "`reads`",
+   "text": "the query reads: one or more FASTQ files, or one SAM, BAM or CRAM file"
+  },
+  {
+   "name": "`reference`",
+   "text": "optional reference to align to; without it the reads are aligned to themselves (required for SAM, BAM or CRAM input)"
+  },
+  {
+   "name": "`bam_format`",
+   "text": "true or false: write a sorted BAM instead of PAF"
+  },
+  {
+   "name": "`bam_index_extension`",
+   "text": "optional index extension for the BAM (for example `bai` or `csi`); no index when absent"
+  },
+  {
+   "name": "`cigar_paf_format`",
+   "text": "true or false: add CIGAR strings to PAF output"
+  },
+  {
+   "name": "`cigar_bam`",
+   "text": "true or false: move long CIGARs to the `CG` tag in BAM output"
+  },
+  {
+   "name": "`samtools_sort_args`",
+   "text": "optional extra arguments for `samtools sort`"
+  },
+  {
+   "name": "`samtools_reset_args`",
+   "text": "optional extra arguments for `samtools reset`"
+  },
+  {
+   "name": "`samtools_fastq_args`",
+   "text": "optional extra arguments for `samtools fastq`"
+  }
+ ],
+ "outputs": [
+  {
+   "name": "`paf`",
+   "text": "one optional file `*.paf` (when `bam_format` is false)"
+  },
+  {
+   "name": "`bam`",
+   "text": "one optional file `*.bam` (when `bam_format` is true)"
+  },
+  {
+   "name": "`index`",
+   "text": "one optional file `*.bam.<bam_index_extension>` (BAM output with an index extension)"
+  }
+ ],
+ "command": "`[samtools reset --threads <cpus - 1> <reset args> <reads> | samtools fastq --threads <cpus - 1> <fastq args> |] mm2plus <extra args> -t <cpus> <target> <query> [-c] [-L] <output>`. For SAM, BAM or CRAM input the reads go through `samtools reset` and `samtools fastq` first and the query is `-`; otherwise the query is the read files separated by spaces. The target is `reference` when given, else the read files. `-c` only when `cigar_paf_format` is true and `bam_format` false; `-L` only when `cigar_bam` and `bam_format` are both true. The output is `-a | samtools sort -@ <cpus - 1> -o <prefix>.bam <sort args>` for BAM, with `-o <prefix>.bam##idx##<prefix>.bam.<bam_index_extension> --write-index` when an index extension is given, and `-o <prefix>.paf` otherwise.",
+ "facts": [
+  "The input counts as SAM, BAM or CRAM only when `reads` is one file whose extension is exactly `sam`, `bam` or `cram`.",
+  "Stop with an error when the input is SAM, BAM or CRAM and no reference is given."
+ ]
+}

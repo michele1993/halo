@@ -1,0 +1,36 @@
+{
+ "item": "bedtools/intersect",
+ "kind": "module",
+ "exclude": null,
+ "tool": "`bedtools intersect`",
+ "pin": "`bioconda::bedtools=2.31.1`",
+ "summary": "Screen one set of genomic intervals for overlaps with a second set using bedtools intersect, writing the result to one file.",
+ "inputs": [
+  {
+   "name": "`intervals1`",
+   "text": "the first interval file (BAM, BED, GFF or VCF), given to `-a`"
+  },
+  {
+   "name": "`intervals2`",
+   "text": "the second interval file (BAM, BED, GFF or VCF), given to `-b`"
+  },
+  {
+   "name": "`chrom_sizes`",
+   "text": "optional chromosome sizes file"
+  },
+  {
+   "name": "`suffix`",
+   "text": "optional extension of the output file (e.g. `bed`, `bam`, `txt`); when not given, the extension of `intervals1` is used"
+  }
+ ],
+ "outputs": [
+  {
+   "name": "`intersect`",
+   "text": "one file `<prefix>.<extension>`"
+  }
+ ],
+ "command": "`bedtools intersect -a <intervals1> -b <intervals2> <extra args> -g <chrom_sizes> > <prefix>.<extension>`, with `-g` only when a chromosome sizes file is given.",
+ "facts": [
+  "Stop with an error if the output name `<prefix>.<extension>` would equal the name of either input, telling the user to set `output_prefix`."
+ ]
+}

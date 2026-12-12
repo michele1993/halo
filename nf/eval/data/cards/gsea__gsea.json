@@ -1,0 +1,128 @@
+{
+ "item": "gsea/gsea",
+ "kind": "module",
+ "exclude": null,
+ "tool": "`gsea-cli GSEA`",
+ "pin": "`bioconda::gsea=4.3.2`",
+ "summary": "Run the Broad Gene Set Enrichment Analysis in GSEA mode on an expression table, and give back its reports and plots under stable, prefixed file names.",
+ "inputs": [
+  {
+   "name": "`gct`",
+   "text": "the GCT file of expression values"
+  },
+  {
+   "name": "`cls`",
+   "text": "the CLS file of sample classes"
+  },
+  {
+   "name": "`gene_sets`",
+   "text": "one or more GMT or GMX gene set files"
+  },
+  {
+   "name": "`chip`",
+   "text": "optional Broad-style chip file mapping the expression identifiers to those of the gene sets"
+  },
+  {
+   "name": "`reference`",
+   "text": "the class of the CLS file used as the reference level, required text"
+  },
+  {
+   "name": "`target`",
+   "text": "the class of the CLS file used as the target level, required text"
+  }
+ ],
+ "outputs": [
+  {
+   "name": "`rpt`",
+   "text": "one file `*.rpt`, the parameter settings"
+  },
+  {
+   "name": "`index_html`",
+   "text": "one file `*index.html`, the top-level report"
+  },
+  {
+   "name": "`heat_map_corr_plot`",
+   "text": "one file `*heat_map_corr_plot.html`"
+  },
+  {
+   "name": "`report_tsvs_ref`",
+   "text": "one file `*gsea_report_for_<reference>.tsv`"
+  },
+  {
+   "name": "`report_htmls_ref`",
+   "text": "one file `*gsea_report_for_<reference>.html`"
+  },
+  {
+   "name": "`report_tsvs_target`",
+   "text": "one file `*gsea_report_for_<target>.tsv`"
+  },
+  {
+   "name": "`report_htmls_target`",
+   "text": "one file `*gsea_report_for_<target>.html`"
+  },
+  {
+   "name": "`ranked_gene_list`",
+   "text": "one file `*ranked_gene_list*.tsv`"
+  },
+  {
+   "name": "`gene_set_sizes`",
+   "text": "one file `*gene_set_sizes.tsv`"
+  },
+  {
+   "name": "`histogram`",
+   "text": "one file `*global_es_histogram.png`"
+  },
+  {
+   "name": "`heatmap`",
+   "text": "one file `*heat_map_1.png`"
+  },
+  {
+   "name": "`pvalues_vs_nes_plot`",
+   "text": "one file `*pvalues_vs_nes_plot.png`"
+  },
+  {
+   "name": "`ranked_list_corr`",
+   "text": "one file `*ranked_list_corr_2.png`"
+  },
+  {
+   "name": "`butterfly_plot`",
+   "text": "one optional file `*butterfly_plot.png`"
+  },
+  {
+   "name": "`gene_set_tsv`",
+   "text": "optional: one or more per-gene-set tables `gene_sets_*.tsv`"
+  },
+  {
+   "name": "`gene_set_html`",
+   "text": "optional: one or more per-gene-set pages `gene_sets_*.html`"
+  },
+  {
+   "name": "`gene_set_heatmap`",
+   "text": "optional: one or more per-gene-set heatmaps `gene_sets_*.png`"
+  },
+  {
+   "name": "`snapshot`",
+   "text": "optional: one or more snapshot pages `*_snapshot*.html`"
+  },
+  {
+   "name": "`gene_set_enplot`",
+   "text": "optional: one or more enrichment plots `*enplot*.png`"
+  },
+  {
+   "name": "`gene_set_dist`",
+   "text": "optional: one or more random-score distribution plots `*gset_rnd_es_dist*.png`"
+  },
+  {
+   "name": "`archive`",
+   "text": "one optional file `*.zip`"
+  }
+ ],
+ "command": "`gsea-cli GSEA -res \"<gct>\" -cls \"<cls>#<target>_versus_<reference>\" -gmx \"<gene sets>\" -chip \"<chip>\" -collapse true -out . --rpt_label \"<label>\" <extra args>`, with `-chip` and `-collapse true` only when a chip file is given.",
+ "facts": [
+  "The report label is the prefix with one trailing `.` removed; the gene set files are joined with commas into the one `-gmx` value.",
+  "After the run, move everything in GSEA's `<label>.Gsea.*` folder into the work folder.",
+  "Remove GSEA's timestamp from every name: read it from the `producer_timestamp` line of the `.rpt` file (its second field), rename every file or folder below the work folder whose name holds `_<timestamp>` or `.<timestamp>` to the name without it, and remove `_<timestamp>` and `.<timestamp>` from the text of the `.rpt` and `.html` files.",
+  "Then every file in the work folder itself (input files included, folders not) whose name doesn't contain the prefix is renamed to the prefix followed directly by its name, with no separator, and its old name is replaced by the new one in the text of the `.rpt` and `.html` files.",
+  "Finally, put `gene_sets_` in front of the file name of every file below the work folder that is a `.tsv` whose path matches none of `gene_set_size`, `gsea_report`, `ranked_gene_list`; an `.html` whose path matches none of `gsea_report`, `heat_map_corr_plot`, `index`, `pos_snapshot`, `neg_snapshot`; or a `.png` whose path matches none of `butterfly`, `enplot`, `global_es_histogram`, `gset_rnd_es_dist`, `heat_map`, `pvalues_vs_nes_plot`, `ranked_list_corr`."
+ ]
+}

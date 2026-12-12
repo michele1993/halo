@@ -1,0 +1,39 @@
+{
+ "item": "sratools/prefetch",
+ "kind": "module",
+ "exclude": null,
+ "tool": "`prefetch` and `vdb-validate` from sra-tools",
+ "pin": "`bioconda::sra-tools=3.2.1`, with `conda-forge::curl=8.14.1`",
+ "summary": "Download one run from the NCBI Sequence Read Archive with sra-tools prefetch, retrying with exponential backoff, and check the download's integrity with vdb-validate or, when the archive has no checksums, against NCBI's MD5 sums.",
+ "inputs": [
+  {
+   "name": "`sra_id`",
+   "text": "the SRA run accession to download, e.g. `DRR000774`"
+  },
+  {
+   "name": "`ncbi_settings`",
+   "text": "the NCBI user settings file (`.mkfg`)"
+  },
+  {
+   "name": "`certificate`",
+   "text": "optional access file for protected dbGaP data: a `.jwt` cart file or an `.ngc` key file"
+  },
+  {
+   "name": "`retry_args`",
+   "text": "optional retry settings as three numbers `<attempts> <base delay in seconds> <max delay in seconds>`; default `5 1 100`"
+  }
+ ],
+ "outputs": [
+  {
+   "name": "`sra`",
+   "text": "one folder named after `sra_id`, holding the downloaded SRA data"
+  }
+ ],
+ "command": "With `NCBI_SETTINGS` pointing at the full path of the settings file in the task directory: `prefetch <extra args> <certificate flag> <sra_id>`, retried on failure; the certificate flag is `--perm <certificate>` for a `.jwt` file, `--ngc <certificate>` for an `.ngc` file, and nothing for any other file or no certificate. Then `vdb-validate <sra_id>`, writing its messages to `vdb-validate_result.txt`.",
+ "facts": [
+  "Retries: run prefetch up to `<attempts>` times; after each failure wait the delay, starting at the base delay and doubling each time, capped at the max delay; fail with prefetch's exit status after the last attempt.",
+  "If `vdb-validate` fails, the task fails.",
+  "If the validation output says `checksums missing`, fetch the expected MD5 sums with `curl --silent --fail --location --retry 3 --retry-delay 60` from `https://locate.ncbi.nlm.nih.gov/sdl/2/retrieve?filetype=run&acc=<sra_id>`, compute `md5sum` of every file in the downloaded folder, and fail with `MD5 sum check failed` unless one of the local sums appears in NCBI's answer.",
+  "All of this runs in a bash script: ship it as `scripts/retry_with_backoff.sh` in the module folder, stage it into the task as `retry_with_backoff.sh` (failing if it is missing), and call it as `./retry_with_backoff.sh '<settings file name>' '<retry settings>' '<extra args and certificate flag>' '<sra_id>'`."
+ ]
+}

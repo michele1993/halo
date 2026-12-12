@@ -1,0 +1,22 @@
+{
+ "item": "vclust/prefilter",
+ "kind": "module",
+ "exclude": null,
+ "tool": "`vclust prefilter`",
+ "pin": "`bioconda::vclust=1.3.1`",
+ "summary": "Build vclust's pre-alignment filter for a FASTA of virus genomes or contigs, listing the genome pairs similar enough to be worth aligning.",
+ "inputs": [
+  {
+   "name": "`fasta`",
+   "text": "the FASTA file of genome sequences"
+  }
+ ],
+ "outputs": [
+  {
+   "name": "`txt`",
+   "text": "one file `*.txt`, the filter of genome pairs (`<prefix>.txt`)"
+  }
+ ],
+ "command": "`vclust prefilter <extra args> -t <cpus> -i <fasta> -o <prefix>.txt`",
+ "facts": []
+}

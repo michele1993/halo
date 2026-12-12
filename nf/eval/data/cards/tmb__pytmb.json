@@ -1,0 +1,49 @@
+{
+ "item": "tmb/pytmb",
+ "kind": "module",
+ "exclude": null,
+ "tool": "`pyTMB`",
+ "pin": "`bioconda::tmb=1.6.0`",
+ "summary": "Calculate the tumour mutational burden of one sample from its annotated VCF with pyTMB, over either an effective genome size or the target regions of a BED file, and export the variants it counted.",
+ "inputs": [
+  {
+   "name": "`vcf`",
+   "text": "the annotated VCF"
+  },
+  {
+   "name": "`bed`",
+   "text": "optional BED of the target regions; needed when no effective genome size is given"
+  },
+  {
+   "name": "`eff_genome_size`",
+   "text": "optional effective genome size in bases, as text; needed when no BED is given"
+  },
+  {
+   "name": "`var_config`",
+   "text": "the YAML configuration of the variant caller's fields"
+  },
+  {
+   "name": "`db_config`",
+   "text": "the YAML configuration of the annotation databases"
+  }
+ ],
+ "outputs": [
+  {
+   "name": "`tmb_log`",
+   "text": "one file `*.log`: pyTMB's report with the TMB calculation"
+  },
+  {
+   "name": "`export_vcf`",
+   "text": "one file `*_export.vcf.gz`: the variants used in the calculation"
+  },
+  {
+   "name": "`debug_vcf`",
+   "text": "one optional file `*_debug.vcf.gz`: the debug VCF"
+  }
+ ],
+ "command": "`pyTMB <extra args> -i <vcf> --export <prefix>_export.vcf.gz <size option> --dbConfig <db_config> --varConfig <var_config> > <prefix>.log`, where the size option is `--effGenomeSize <eff_genome_size>` when a genome size is given, else `--bed <bed>`.",
+ "facts": [
+  "When both a genome size and a BED are given, log a warning and use the genome size.",
+  "When neither is given, log an error message but don't stop; the command then runs with `--bed` and no file."
+ ]
+}

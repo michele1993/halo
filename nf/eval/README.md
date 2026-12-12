@@ -93,6 +93,48 @@ when the hidden module fails its own test, and otherwise as a wiring or publishi
 Base vs tuned: `run_eval.py summary --out TUNED --base BASE` adds tuned − base per score, with a 95% CI from a
 paired bootstrap over tasks: 10,000 resamples, seed 0.
 
+## For judges: one command
+
+`judge.py` scores one model end to end. It fetches the toolchain and the corpus (public, pinned, no token), serves the
+model with vLLM, runs the 109 tasks for seeds 0, 1 and 2, writes the five scores, and stops the server:
+
+```bash
+python3 nf/eval/judge.py --model mistralai/Devstral-Small-2-24B-Instruct-2512 --out /tmp/nf-eval/base
+python3 nf/eval/judge.py --model <tuned repo> --out /tmp/nf-eval/tuned --compare-to /tmp/nf-eval/base
+```
+
+It needs Python 3.12+, one 80 GB+ GPU and `docker` with `--gpus` on the host: it runs Halo's vLLM image
+(`public.ecr.aws/whitecircle/halo:vllm-0.32.0-1.3.0`) with the flags `serve_modal.py` used for every reported number
+(Mistral-format route, 32k context, 16 sequences, seed 0). Where `vllm` is already on `PATH`, such as inside that
+image, it starts vLLM itself (`--serve local`). `--base-url URL` scores a server that is already running. With
+`--dry-run` it prints the serve and eval commands and starts nothing.
+
+The base model loads its Mistral release at the pinned revision: the FP8 weights Mistral publishes. Our own base runs
+served a BF16 conversion of it, which matched the FP8 release within 0.03 nats/token past 8k tokens. A tuned model in
+HF format (a merged fine-tune) loads with the base release's `params.json`, minus its FP8 `quantization` key, and
+`tekken.json` beside its weights: a Hub repo must ship both, and a local folder gets them added in a folder of
+symlinks without being written.
+
+Outputs land in `--out`, which must be a new folder: `summary.json` and `summary.md` hold the five scores. judge.py
+refuses a port that is already in use, and stops its server when it exits or is killed. Episodes are sampled at
+temperature 0.15, so the seeds differ.
+
+### Fresh items
+
+`fresh.py` writes tasks the eval does not use, drawn from the same held-out workflows: a workflow with one or two
+other modules hidden, or a pipeline with its workflow hidden and zero to two modules hidden (118 in all). Their
+requests come from the same task cards (`data/cards/`) and templates as the eval's, without the rewording the eval's
+requests had. `fresh.py` and `run_eval.py gold` read the corpus from `NF_SFT_CORPUS` (default `nf/eval/corpus/`),
+and `gold` runs Nextflow through `AGENT_ENV_SH`; after a `judge.py` run both are under
+`${TMPDIR:-/tmp}/nf-eval-judge/`.
+
+```bash
+J=${TMPDIR:-/tmp}/nf-eval-judge; export NF_SFT_CORPUS=$J/corpus AGENT_ENV_SH=$J/toolchain/env.sh
+python3 -I nf/eval/fresh.py draw --seed 1 --n 32 --out /tmp/fresh.jsonl
+python3 -I nf/eval/run_eval.py gold --tasks /tmp/fresh.jsonl --out /tmp/nf-eval/gold-fresh   # each reference should score 100
+python3 nf/eval/judge.py --model <model> --tasks /tmp/fresh.jsonl --out /tmp/nf-eval/fresh-<model>
+```
+
 ## Running it
 
 Needs `NF_26107` (the Nextflow 26.10.7 launcher), `JAVA_HOME` and `NXF_HOME` in the environment, or
@@ -133,6 +175,7 @@ eval against it in one command; see its docstring. Tests: `python3 -I -m unittes
 | `data/` | system prompt, split, requests, registry index, nf-core first-added dates, tool stand-ins for stub runs |
 | `corpus_pin.json`, `fetch_corpus.py` | the corpus commit and its HF tarball; the fetch script (the corpus is not in git) |
 | `toolchain_pin.json`, `fetch_toolchain.py` | the pinned JDK and Nextflow downloads; the fetch script |
+| `judge.py`, `fresh.py` | the one-command eval; fresh tasks from the held-out workflows |
 
 ## Licences
 

@@ -1,0 +1,60 @@
+{
+ "item": "comebinllmopt/comebinllmopt",
+ "kind": "module",
+ "exclude": null,
+ "tool": "`comebin-llmopt`",
+ "pin": "`bioconda::comebin-llmopt=1.1.2`, `conda-forge::gzip=1.14`, `conda-forge::tar=1.35`",
+ "summary": "Bin the contigs of a metagenome assembly by contrastive multi-view learning with COMEBin-LLMopt, using read alignments or coverage files, on a GPU when one is available, and return the compressed bins with the clustering table and embeddings.",
+ "inputs": [
+  {
+   "name": "`assembly`",
+   "text": "the contigs FASTA to bin"
+  },
+  {
+   "name": "`bam_or_bedgraph`",
+   "text": "a set of one or more sorted BAM files of reads mapped to the assembly, or bedGraph coverage files"
+  },
+  {
+   "name": "`checkm2db`",
+   "text": "optional CheckM2 database for marker gene detection"
+  }
+ ],
+ "outputs": [
+  {
+   "name": "`bins`",
+   "text": "one or more `<prefix>/comebin_res_bins/*.fa.gz` files (the bins)"
+  },
+  {
+   "name": "`tsv`",
+   "text": "one file `<prefix>/comebin_res.tsv` (contig-to-bin table)"
+  },
+  {
+   "name": "`log`",
+   "text": "one file `<prefix>/comebin.log`"
+  },
+  {
+   "name": "`embeddings`",
+   "text": "one file `<prefix>/embeddings.npy`"
+  },
+  {
+   "name": "`covembeddings`",
+   "text": "one file `<prefix>/covembeddings.npy`"
+  },
+  {
+   "name": "`embedding_ids`",
+   "text": "one file `<prefix>/embedding_ids.txt`"
+  },
+  {
+   "name": "`final_selection`",
+   "text": "one file `<prefix>/final_selection.txt`"
+  }
+ ],
+ "command": "`export TORCHINDUCTOR_CACHE_DIR=$PWD/tmp/torchinductor_comebin/`, then `comebin-llmopt -t <cpus> -d <device> -a <assembly> -p bam/ -o . -T tmp/ -D <checkm2db> <extra args>`, with `-D` only when the CheckM2 database is given; then `mv comebin_res <prefix>`, `gzip <prefix>/comebin_res_bins/*.fa`, and each bin renamed to `<prefix>/comebin_res_bins/<prefix>.<bin file name>`.",
+ "facts": [
+  "The device is `cuda` when the task has a GPU accelerator, else `cpu`.",
+  "When the task has a GPU accelerator, the conda environment comes from a second file `environment.gpu.yml` next to the usual one, pinning `bioconda::comebin-llmopt=1.1.2`, `conda-forge::cuda-version=12.9`, `conda-forge::gzip=1.15`, `conda-forge::pytorch-gpu=2.12.0` and `conda-forge::tar=1.35`; without one, `environment.yml` is used.",
+  "The alignment or coverage files are staged into a folder `bam/`, which is the path given to `-p`.",
+  "`TORCHINDUCTOR_CACHE_DIR` is set inside the task's working folder because PyTorch can't create its default cache folder under Docker.",
+  "The tool's result folder `comebin_res` is renamed to `<prefix>`, and every bin is gzipped and prefixed with `<prefix>.` so bins of different samples never share a name."
+ ]
+}

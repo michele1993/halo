@@ -1,0 +1,44 @@
+{
+ "item": "stainwarpy/register",
+ "kind": "module",
+ "exclude": null,
+ "tool": "`stainwarpy register`",
+ "pin": "`bioconda::stainwarpy=0.2.4`",
+ "summary": "Register an H&E stained image and a multiplexed image of the same tissue with stainwarpy register, writing the transformed image, the registration metrics and the feature-based transformation map.",
+ "inputs": [
+  {
+   "name": "`hne_img`",
+   "text": "the H&E stained image"
+  },
+  {
+   "name": "`multiplx_img`",
+   "text": "the multiplexed image"
+  },
+  {
+   "name": "`fixed_img`",
+   "text": "required, which image is the fixed one: `hne` or `multiplexed`"
+  },
+  {
+   "name": "`final_sz`",
+   "text": "required, which image's pixel size the output takes: `hne` or `multiplexed`"
+  }
+ ],
+ "outputs": [
+  {
+   "name": "`reg_image`",
+   "text": "one file `<prefix>_transformed_image.ome.tif`"
+  },
+  {
+   "name": "`reg_metrics_tform`",
+   "text": "one file `<prefix>_registration_metrics_tform_map.json`"
+  },
+  {
+   "name": "`tform_map`",
+   "text": "one file `<prefix>_feature_based_transformation_map.npy`"
+  }
+ ],
+ "command": "`stainwarpy register <multiplx_img> <hne_img> . <fixed_img> <final_sz> <extra args>`, writing into the task folder; then rename stainwarpy's `0_final_channel_image.ome.tif`, `registration_metrics_tform_map.json` and `feature_based_transformation_map.npy` to `<prefix>_transformed_image.ome.tif`, `<prefix>_registration_metrics_tform_map.json` and `<prefix>_feature_based_transformation_map.npy`.",
+ "facts": [
+  "The multiplexed image comes first on the command line, then the H&E image."
+ ]
+}

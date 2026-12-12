@@ -1,0 +1,49 @@
+{
+ "item": "vclust/cluster",
+ "kind": "module",
+ "exclude": null,
+ "tool": "`vclust cluster`",
+ "pin": "`bioconda::vclust=1.3.1`",
+ "summary": "Cluster genome sequences with vclust cluster from the pairwise similarity table and sequence-ID table made by vclust align, using a chosen similarity metric and its threshold.",
+ "inputs": [
+  {
+   "name": "`tsv`",
+   "text": "the sorted pairwise similarity TSV made by `vclust align`"
+  },
+  {
+   "name": "`ids`",
+   "text": "the TSV of sequence IDs and their number of parts made by `vclust align`"
+  },
+  {
+   "name": "`metric`",
+   "text": "optional in type but required in practice: the similarity metric to cluster on, `tani`, `gani` or `ani`"
+  },
+  {
+   "name": "`tani`",
+   "text": "optional minimum total ANI, a decimal number"
+  },
+  {
+   "name": "`gani`",
+   "text": "optional minimum global ANI, a decimal number"
+  },
+  {
+   "name": "`ani`",
+   "text": "optional minimum ANI, a decimal number"
+  }
+ ],
+ "outputs": [
+  {
+   "name": "`clusters`",
+   "text": "one file `*.tsv`, the cluster assignments"
+  },
+  {
+   "name": "`log`",
+   "text": "one file `*.log`, vclust's console output"
+  }
+ ],
+ "command": "`vclust cluster <extra args> --metric <metric> --tani <tani> --gani <gani> --ani <ani> -i <tsv> --ids <ids> -o <prefix>.cluster.tsv 2>&1 | tee <prefix>.log`, with each of `--tani`, `--gani`, `--ani` only when that threshold is given (and not zero), in that order.",
+ "facts": [
+  "Stop with an error before running when no `metric` is given, when none of the three thresholds is given, or when the threshold flags lack `--<metric>` (the chosen metric has no threshold).",
+  "vclust's standard output and error both go to the console and to `<prefix>.log`."
+ ]
+}

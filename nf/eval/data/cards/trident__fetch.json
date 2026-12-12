@@ -1,0 +1,37 @@
+{
+ "item": "trident/fetch",
+ "kind": "module",
+ "exclude": null,
+ "tool": "`trident fetch`",
+ "pin": "`bioconda::poseidon-trident=2.2.2.1`",
+ "summary": "Download Poseidon packages from the Poseidon server with trident fetch, chosen by a fetch string or a file of fetch strings, skipping packages already present in any given local archive folders.",
+ "inputs": [
+  {
+   "name": "`archive_dir`",
+   "text": "optional: one or more folders of previously downloaded Poseidon packages"
+  },
+  {
+   "name": "`fetch_fn`",
+   "text": "optional file listing fetch strings, one per line"
+  },
+  {
+   "name": "`fetch_s`",
+   "text": "optional fetch string naming the packages to download"
+  }
+ ],
+ "outputs": [
+  {
+   "name": "`local_archive`",
+   "text": "one optional folder: the first given archive folder, passed back as it came in, or `output_archive` when no archive folder is given"
+  },
+  {
+   "name": "`downloaded_packages`",
+   "text": "optional, one or more folders `output_archive/*`: the packages downloaded by this run"
+  }
+ ],
+ "command": "`trident fetch -d output_archive/ -d <archive folder 1> -d <archive folder 2> <extra args> --fetchString <fetch_s> --fetchFile <fetch_fn>`, with one `-d` per given archive folder, `--fetchString` only when a fetch string is given and `--fetchFile` only when a fetch file is given.",
+ "facts": [
+  "The module takes no output prefix: new packages always go to `output_archive/`, the first `-d` folder, while the given archive folders are only checked for packages already downloaded.",
+  "The given archive folders are staged into the task under the name `archive`."
+ ]
+}

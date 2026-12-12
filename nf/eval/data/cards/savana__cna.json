@@ -1,0 +1,96 @@
+{
+ "item": "savana/cna",
+ "kind": "module",
+ "exclude": null,
+ "tool": "`savana cna`",
+ "pin": "`bioconda::savana=1.3.8`",
+ "summary": "Call copy-number aberrations in a tumour long-read alignment, against a matched normal or on its own, with SAVANA cna, and write the read counts, segmentation, purity and ploidy fits and absolute copy numbers.",
+ "inputs": [
+  {
+   "name": "`tumour`",
+   "text": "the tumour BAM or CRAM file"
+  },
+  {
+   "name": "`tumour_index`",
+   "text": "its index"
+  },
+  {
+   "name": "`normal`",
+   "text": "optional matched normal BAM or CRAM file"
+  },
+  {
+   "name": "`normal_index`",
+   "text": "optional index of the normal file"
+  },
+  {
+   "name": "`snp_vcf`",
+   "text": "optional SNP VCF for allele counting"
+  },
+  {
+   "name": "`allele_counts_het_snps`",
+   "text": "optional precomputed allele counts of heterozygous SNPs"
+  },
+  {
+   "name": "`breakpoints`",
+   "text": "optional SAVANA breakpoints VCF, added to the analysis"
+  },
+  {
+   "name": "`ref`",
+   "text": "the reference FASTA"
+  },
+  {
+   "name": "`ref_index`",
+   "text": "optional index of the reference"
+  },
+  {
+   "name": "`contigs`",
+   "text": "optional file listing the contigs to restrict the analysis to"
+  },
+  {
+   "name": "`blacklist`",
+   "text": "optional blacklist BED of regions to leave out"
+  },
+  {
+   "name": "`g1000_vcf`",
+   "text": "optional name of a 1000 Genomes preset for allele counting (text, not a file, e.g. `1000g_hg38`)"
+  }
+ ],
+ "outputs": [
+  {
+   "name": "`cna`",
+   "text": "one optional file `<prefix>_segmented_absolute_copy_number.tsv`"
+  },
+  {
+   "name": "`ranked_solutions`",
+   "text": "one optional file `<prefix>_ranked_solutions.tsv`"
+  },
+  {
+   "name": "`fitted_purity_ploidy`",
+   "text": "one optional file `<prefix>_fitted_purity_ploidy.tsv`"
+  },
+  {
+   "name": "`segmented_log2r`",
+   "text": "one file `<prefix>_read_counts_*_log2r_segmented.tsv`"
+  },
+  {
+   "name": "`raw_read_counts`",
+   "text": "one file `<prefix>_raw_read_counts.tsv`"
+  },
+  {
+   "name": "`binned_ref`",
+   "text": "one file `*kbp_bin_ref_*_<prefix>*.bed`, the binned reference"
+  },
+  {
+   "name": "`no_fit`",
+   "text": "one optional file `No_fit_found_PARAMS.tsv`, written when no purity and ploidy fit is found"
+  },
+  {
+   "name": "`allele_counts`",
+   "text": "one optional file `<prefix>_allele_counts_hetSNPs.bed`"
+  }
+ ],
+ "command": "`savana cna --tumour <tumour> [--normal <normal>] --ref <ref> --outdir ./outdir --sample <prefix> --cna_threads <cpus> [--contigs <contigs>] [<allele option>] [--blacklist <blacklist>] [--breakpoints <breakpoints>] <extra args>`, each bracketed option only when its input is given, then move everything from `./outdir` into the working folder and remove `./outdir`.",
+ "facts": [
+  "Allele option: `--snp_vcf <snp_vcf>` when a SNP VCF is given, else `--g1000_vcf <g1000_vcf>` when a preset is given, else `--allele_counts_het_snps <allele_counts_het_snps>` when allele counts are given, else none."
+ ]
+}

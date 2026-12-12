@@ -1,0 +1,44 @@
+{
+ "item": "fasta_binning_concoct",
+ "kind": "workflow",
+ "exclude": null,
+ "summary": "Bin each assembly's contigs with CONCOCT: cut the contigs into parts, build a coverage table from the read alignments, cluster the parts, merge the clustering back onto the original contigs, and write one FASTA per bin.",
+ "inputs": [
+  {
+   "name": "`ch_fasta`",
+   "text": "one entry per assembly: `id` and `fasta` (the assembled contigs)"
+  },
+  {
+   "name": "`ch_bam`",
+   "text": "one entry per assembly, with the same `id`: `bam` (one or more BAM files of reads mapped to those contigs) and `bai` (their indexes)"
+  },
+  {
+   "name": "`args`",
+   "text": "extra command-line arguments per tool, each optional: `concoct_cutupfasta_args`, `concoct_concoctcoveragetable_args`, `concoct_concoct_args`, `concoct_mergecutupclustering_args`, `concoct_extractfastabins_args`"
+  }
+ ],
+ "outputs": [
+  {
+   "name": "`samples`",
+   "text": "one entry per assembly: `id`, `coverage_table` (the coverage table), `original_csv` (CONCOCT's original data table), `raw_clustering_csv` (CONCOCT's clustering of the parts), `pca_original` and `pca_transformed` (the PCA component tables), `cluster_table` (the merged clustering of the original contigs), `bins` (the bin FASTA files)"
+  }
+ ],
+ "facts": [
+  "Stop with an error, naming the `id`, when an assembly has contigs but no alignments or alignments but no contigs.",
+  "Likewise stop with an error, naming the `id`, when an assembly's coverage table and its cut-up contigs do not both exist.",
+  "Each assembly gives exactly one output entry."
+ ],
+ "steps": [
+  "`cut_up_fasta.py` (CONCOCT) cuts each assembly's contigs into parts and also writes a BED of the parts",
+  "`concoct_coverage_table.py` builds the coverage table from that BED and the sample's alignments",
+  "`concoct` clusters the cut-up contigs using the coverage table",
+  "`merge_cutup_clustering.py` merges the clustering of the parts back onto the original contigs",
+  "`extract_fasta_bins.py` writes one FASTA per bin from the original, uncut contigs and the merged clustering"
+ ],
+ "pipeline": {
+  "published": [
+   "Publish each assembly's files to `samples/<id>/` in the output directory."
+  ],
+  "facts": []
+ }
+}

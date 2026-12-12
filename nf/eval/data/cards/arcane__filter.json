@@ -1,0 +1,44 @@
+{
+ "item": "arcane/filter",
+ "kind": "module",
+ "exclude": null,
+ "tool": "`arcane filter`",
+ "pin": "`bioconda::arcane=1.0.0`",
+ "summary": "Filter a genome FASTA and its GTF annotation with Arcane filter into a reference ready for alignment-free single-cell RNA-seq gene expression estimation, with the gene number to gene ID mappings.",
+ "inputs": [
+  {
+   "name": "`fasta`",
+   "text": "the reference genome FASTA"
+  },
+  {
+   "name": "`gtf`",
+   "text": "the genome annotation GTF"
+  }
+ ],
+ "outputs": [
+  {
+   "name": "`genes`",
+   "text": "one file `*/*_genes.txt` in a subfolder: the gene IDs, one per line, in gene number order"
+  },
+  {
+   "name": "`pickle`",
+   "text": "one file `*/*_mapping_gene_ids.pickle` in a subfolder: gene number to gene ID mapping"
+  },
+  {
+   "name": "`csv`",
+   "text": "one file `*/*_new_id_to_original.csv` in a subfolder: internal gene numbers to original gene IDs and coordinates"
+  },
+  {
+   "name": "`reference`",
+   "text": "one file `*/*_ref.fa.gz` in a subfolder: the filtered reference FASTA"
+  },
+  {
+   "name": "`extracted_genes`",
+   "text": "one optional file `*/*_extracted_genes.fa.gz` in a subfolder: the extracted gene sequences (only when the extra arguments ask for them, e.g. `--extract`)"
+  }
+ ],
+ "command": "`arcane filter --fasta <fasta> --gtf <gtf> --prefix <prefix> --name <prefix> <extra args>`",
+ "facts": [
+  "The output prefix is passed as both `--prefix` and `--name`."
+ ]
+}

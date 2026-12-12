@@ -1,0 +1,40 @@
+{
+ "item": "mifaser",
+ "kind": "module",
+ "exclude": null,
+ "tool": "`mifaser`",
+ "pin": "`bioconda::mifaser=1.64`",
+ "summary": "Map a sample's metagenomic reads to enzyme (EC) functions against a mi-faser database, and write the per-EC counts and the analysis tables.",
+ "inputs": [
+  {
+   "name": "`single_end`",
+   "text": "true for single-end reads"
+  },
+  {
+   "name": "`reads`",
+   "text": "the reads: one FASTQ file for single-end, two for paired-end"
+  },
+  {
+   "name": "`db`",
+   "text": "the mi-faser database folder"
+  }
+ ],
+ "outputs": [
+  {
+   "name": "`multi_ec`",
+   "text": "one file `*multi_ec.tsv`"
+  },
+  {
+   "name": "`analysis`",
+   "text": "one file `*analysis.tsv`"
+  },
+  {
+   "name": "`ec_counts`",
+   "text": "one file `*ec_count.tsv`"
+  }
+ ],
+ "command": "`mifaser <extra args> -f <reads> --threads 1 --cpu <cpus> --databasefolder $PWD/<db> --outputfolder mifaser-<prefix>/`, with `-f` and the one read file for single-end reads, `-l` and both read files for paired-end reads.",
+ "facts": [
+  "Then move `multi_ec.tsv`, `analysis.tsv` and `ec_count.tsv` out of the `mifaser-<prefix>` folder as `<prefix>_multi_ec.tsv`, `<prefix>_analysis.tsv` and `<prefix>_ec_count.tsv`."
+ ]
+}

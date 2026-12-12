@@ -1,0 +1,47 @@
+{
+ "item": "samclip",
+ "kind": "module",
+ "exclude": null,
+ "tool": "`samclip`, inside a pipe with `samtools view`, `samtools sort` and `samtools fixmate`",
+ "pin": "`bioconda::samclip=0.4.0` and `bioconda::samtools=1.22.1`",
+ "summary": "Filter soft- and hard-clipped alignments out of a BAM file with samclip, then fix mate information with samtools fixmate and write a coordinate-sorted BAM or CRAM.",
+ "inputs": [
+  {
+   "name": "`bam`",
+   "text": "the aligned BAM file"
+  },
+  {
+   "name": "`reference`",
+   "text": "the reference FASTA, plain or gzip-compressed"
+  },
+  {
+   "name": "`reference_index`",
+   "text": "the reference's index (not named on the command line)"
+  },
+  {
+   "name": "`samtools_sort_args`",
+   "text": "optional extra arguments for the first, name-sorting `samtools sort`"
+  },
+  {
+   "name": "`samtools_fixmate_args`",
+   "text": "optional extra arguments for `samtools fixmate`"
+  },
+  {
+   "name": "`samtools_sort_args2`",
+   "text": "optional extra arguments for the second, coordinate-sorting `samtools sort`"
+  }
+ ],
+ "outputs": [
+  {
+   "name": "`reads`",
+   "text": "one file matching `*.{bam,cram}`: `<prefix>.bam` or `<prefix>.cram`"
+  }
+ ],
+ "command": "`samtools view -h --output-fmt sam <bam> | samclip <extra args> --ref <reference> | samtools sort -n -O SAM <first sort args> | samtools fixmate -m <fixmate args> - - | samtools sort <second sort args> --reference <reference> -O <BAM or CRAM> -o <prefix>.<extension>`, with `--reference` on the last sort only for CRAM output.",
+ "facts": [
+  "When no output prefix is given, the prefix is `<id>_samclip`.",
+  "The output is a CRAM (extension `cram`, format `CRAM`) when the second sort's extra arguments contain `--output-fmt cram`, `-O cram` or `-O CRAM`; otherwise a BAM (`bam`, `BAM`).",
+  "When the reference name ends in `.gz`, decompress it first with `gzip -c -d` to the name without `.gz`, give that file to samclip, and delete it at the end; the last sort's `--reference` still gets the reference as given.",
+  "Stop with an error if the output name would equal the input name, telling the user to set `output_prefix`."
+ ]
+}

@@ -1,0 +1,38 @@
+{
+ "item": "ensemblvep/download",
+ "kind": "module",
+ "exclude": null,
+ "tool": "`vep_install` from Ensembl VEP",
+ "pin": "`bioconda::ensembl-vep=116.3`, with `bioconda::perl-math-cdf=0.1`, `bioconda::htslib=1.21`, `conda-forge::gzip=1.14` and `conda-forge::tar=1.35`",
+ "summary": "Download and unpack the Ensembl VEP cache for one species, assembly and cache version with VEP's installer, optionally checking first that Ensembl lists the cache file.",
+ "inputs": [
+  {
+   "name": "`assembly`",
+   "text": "the genome assembly name, such as `GRCh38` or `WBcel235`"
+  },
+  {
+   "name": "`species`",
+   "text": "the Ensembl species name, such as `homo_sapiens`"
+  },
+  {
+   "name": "`cache_version`",
+   "text": "the Ensembl cache release, such as `115`"
+  },
+  {
+   "name": "`preflight_check`",
+   "text": "required true or false: whether to check, before downloading, that Ensembl lists the cache file"
+  }
+ ],
+ "outputs": [
+  {
+   "name": "`cache`",
+   "text": "one folder named `<prefix>` holding the downloaded cache"
+  }
+ ],
+ "command": "`vep_install --CACHEDIR <prefix> --SPECIES <species> --ASSEMBLY <assembly> --CACHE_VERSION <cache_version> <extra args>`, with the extra arguments last.",
+ "facts": [
+  "The output folder name defaults to `vep_cache`, not to the id, when no `output_prefix` is given.",
+  "When `preflight_check` is true, first run a short Perl script (`perl -MHTTP::Tiny`) that fetches `https://ftp.ensembl.org/pub/release-<cache_version>/variation/indexed_vep_cache/CHECKSUMS` with a `30` second timeout and stops with an error if the fetch fails or if `<species>_vep_<cache_version>_<assembly>.tar.gz` is not listed in it; otherwise it prints a confirmation and the download goes ahead.",
+  "When `preflight_check` is false, go straight to the download."
+ ]
+}

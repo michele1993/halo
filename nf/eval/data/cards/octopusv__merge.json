@@ -1,0 +1,41 @@
+{
+ "item": "octopusv/merge",
+ "kind": "module",
+ "exclude": null,
+ "tool": "`octopusv merge`",
+ "pin": "`bioconda::octopusv=1.0.0`",
+ "summary": "Merge and harmonize structural variant calls from several SVCF files into one SVCF with OctopuSV merge, using a chosen merge strategy.",
+ "inputs": [
+  {
+   "name": "`svcfs`",
+   "text": "the SVCF files to merge; when a list file is given, every SVCF it names must be among them"
+  },
+  {
+   "name": "`input_list`",
+   "text": "optional text file naming the SVCF files to merge, one per line"
+  },
+  {
+   "name": "`specific_svcfs`",
+   "text": "the names (text, not files) of the input SVCF files whose supported variants to extract, used only with the `specific` strategy; may be empty"
+  },
+  {
+   "name": "`strategy_flag`",
+   "text": "optional merge strategy, such as `union`, `intersect`, `specific` or `min-support 2`; `union` when not given"
+  }
+ ],
+ "outputs": [
+  {
+   "name": "`svcf`",
+   "text": "one file `*.svcf`: the merged calls"
+  },
+  {
+   "name": "`upset_plot`",
+   "text": "one optional file `*.png`: an UpSet plot, only when the extra arguments ask for one"
+  }
+ ],
+ "command": "`octopusv merge <input files> --input-list <input_list> --output-file <prefix>.svcf <strategy option> <extra args>`, where the input files are `--input-file <svcf>` for each SVCF and appear only when no list file is given, and `--input-list` appears only when one is.",
+ "facts": [
+  "The strategy option is `--<strategy>` (for example `--intersect` or `--min-support 2`), with the strategy trimmed of surrounding spaces and `union` when it is not given or blank.",
+  "With the `specific` strategy the option is instead `--specific <name>` for each name in `specific_svcfs`, separated by spaces."
+ ]
+}

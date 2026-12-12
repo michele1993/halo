@@ -1,0 +1,26 @@
+{
+ "item": "ucsc/bedgraphtobigwig",
+ "kind": "module",
+ "exclude": null,
+ "tool": "`bedGraphToBigWig` from the UCSC tools",
+ "pin": "`bioconda::ucsc-bedgraphtobigwig=482`",
+ "summary": "Convert a sorted bedGraph coverage track into an indexed binary bigWig file with the UCSC tool bedGraphToBigWig, using a chromosome sizes file.",
+ "inputs": [
+  {
+   "name": "`bedgraph`",
+   "text": "the bedGraph file to convert"
+  },
+  {
+   "name": "`sizes`",
+   "text": "the chromosome sizes file (two columns: chromosome name and length)"
+  }
+ ],
+ "outputs": [
+  {
+   "name": "`bigwig`",
+   "text": "one file `<prefix>.bigWig` (pattern `*.bigWig`)"
+  }
+ ],
+ "command": "`bedGraphToBigWig <extra args> <bedgraph> <sizes> <prefix>.bigWig`",
+ "facts": []
+}

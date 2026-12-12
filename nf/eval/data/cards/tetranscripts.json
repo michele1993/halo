@@ -1,0 +1,53 @@
+{
+ "item": "tetranscripts",
+ "kind": "module",
+ "exclude": null,
+ "tool": "`TEtranscripts`",
+ "pin": "`bioconda::tetranscripts=2.2.4`",
+ "summary": "Count reads on genes and transposable element families in treatment and control BAM files with TEtranscripts, and write the count table and the differential expression script and results.",
+ "inputs": [
+  {
+   "name": "`bam_t`",
+   "text": "one or more BAM files of the treatment condition"
+  },
+  {
+   "name": "`bam_c`",
+   "text": "one or more BAM files of the control condition"
+  },
+  {
+   "name": "`g_gtf`",
+   "text": "the gene annotation GTF of the genome"
+  },
+  {
+   "name": "`te_gtf`",
+   "text": "the curated transposable element GTF"
+  },
+  {
+   "name": "`control_id`",
+   "text": "the name of the control; it labels the task and is the default output prefix"
+  }
+ ],
+ "outputs": [
+  {
+   "name": "`countTable`",
+   "text": "one file `*.cntTable`: the counts of genes and transposable element families"
+  },
+  {
+   "name": "`log2fc`",
+   "text": "one file `*.R`: the differential expression analysis script"
+  },
+  {
+   "name": "`analysis`",
+   "text": "one optional file `*_analysis.txt`: the differential expression results"
+  },
+  {
+   "name": "`sigdiff`",
+   "text": "one optional file `*_gene_TE.txt`: the significantly different genes and elements"
+  }
+ ],
+ "command": "`TEtranscripts -t <treatment BAMs> -c <control BAMs> --GTF <g_gtf> --TE <te_gtf> --project <prefix> <extra args>`, with each condition's BAM files separated by spaces.",
+ "facts": [
+  "When `output_prefix` is not given, the output prefix is `control_id`, not the `id`.",
+  "TEtranscripts names its results after the project: `<prefix>.cntTable`, `<prefix>.R`, `<prefix>_gene_TE_analysis.txt` and `<prefix>_sigdiff_gene_TE.txt`."
+ ]
+}

@@ -1,0 +1,33 @@
+{
+ "item": "orfm",
+ "kind": "module",
+ "exclude": null,
+ "tool": "`orfm`",
+ "pin": "`bioconda::orfm=2.1.1`",
+ "summary": "Find open reading frames in a nucleotide sequence file with OrfM, using a minimum ORF length and a genetic code table, and write the ORFs' nucleotide sequences to a FASTA file.",
+ "inputs": [
+  {
+   "name": "`sequence`",
+   "text": "the nucleotide sequence file (FASTA or FASTQ, possibly gzipped)"
+  },
+  {
+   "name": "`min_len`",
+   "text": "optional minimum ORF length in nucleotides, given as text; `96` when not given"
+  },
+  {
+   "name": "`codon_table_id`",
+   "text": "optional genetic code table number, given as text; `1` when not given"
+  }
+ ],
+ "outputs": [
+  {
+   "name": "`fasta`",
+   "text": "one file `<prefix>.fasta`: the nucleotide sequences of the ORFs found"
+  }
+ ],
+ "command": "`orfm <sequence> -m <min_len> -c <codon table> -t <prefix>.fasta -s <extra args>`.",
+ "facts": [
+  "Stop with an error when the codon table is not between `1` and `26`.",
+  "Stop with an error when the minimum ORF length is not a multiple of `3`."
+ ]
+}

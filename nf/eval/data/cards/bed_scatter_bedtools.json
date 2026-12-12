@@ -1,0 +1,36 @@
+{
+ "item": "bed_scatter_bedtools",
+ "kind": "workflow",
+ "exclude": null,
+ "summary": "Split each sample's BED file into a requested number of smaller BED files with bedtools split, and return every piece as its own entry, ready for scattered processing.",
+ "inputs": [
+  {
+   "name": "`ch_bed`",
+   "text": "one entry per sample: `id` (sample name), `bed` (the BED file to split) and `scatter_count` (how many files to split it into, a whole number)"
+  },
+  {
+   "name": "`args`",
+   "text": "extra command-line arguments for bedtools split, each optional: `bedtools_split_args`"
+  }
+ ],
+ "outputs": [
+  {
+   "name": "`scattered_beds`",
+   "text": "one entry per split BED file: `id` (the sample's `id`, an underscore, then the split file's name without `.bed`), `sample_id` (the sample's `id`), `bed` (the split file) and `scatter_count` (the number of files the sample was really split into)"
+  }
+ ],
+ "facts": [
+  "Each sample's split files are named after the sample `id` (no output prefix of their own).",
+  "Every split file becomes its own output entry, so a sample gives as many entries as files bedtools wrote, in order of file name.",
+  "An entry's `scatter_count` is the number of files actually written for its sample, which may differ from the requested count."
+ ],
+ "steps": [
+  "`bedtools split` on each sample's BED file, into the sample's requested number of files"
+ ],
+ "pipeline": {
+  "published": [
+   "Publish each split file to `scattered_beds/<id>/` in the output directory, where `<id>` is the split file's own entry `id`."
+  ],
+  "facts": []
+ }
+}

@@ -1,0 +1,54 @@
+{
+ "item": "samtools/merge",
+ "kind": "module",
+ "exclude": null,
+ "tool": "`samtools merge`",
+ "pin": "`bioconda::samtools=1.25`, with `bioconda::htslib=1.25`",
+ "summary": "Merge several sorted BAM or CRAM files of one sample into one file with samtools merge, optionally writing its index.",
+ "inputs": [
+  {
+   "name": "`input_files`",
+   "text": "the BAM or CRAM files to merge, one or more"
+  },
+  {
+   "name": "`index_files`",
+   "text": "optional list of their index files"
+  },
+  {
+   "name": "`fasta`",
+   "text": "optional reference FASTA (needed for CRAM)"
+  },
+  {
+   "name": "`fai`",
+   "text": "optional index of the reference"
+  },
+  {
+   "name": "`gzi`",
+   "text": "optional bgzip index of a compressed reference"
+  },
+  {
+   "name": "`index_format`",
+   "text": "optional index type to write with the merged file: `bai`, `csi` or `crai`"
+  }
+ ],
+ "outputs": [
+  {
+   "name": "`bam`",
+   "text": "one optional file `<prefix>.bam` (BAM input)"
+  },
+  {
+   "name": "`cram`",
+   "text": "one optional file `<prefix>.cram` (CRAM input)"
+  },
+  {
+   "name": "`index`",
+   "text": "one optional file `<prefix>.<extension>.{bai,crai,csi}` (only when an index type is given)"
+  }
+ ],
+ "command": "`samtools merge --threads <cpus - 1> --write-index <extra args> --reference <fasta> <prefix>.<extension>##idx##<prefix>.<extension>.<index type> <input files, space-separated>`, with `--reference` only when a FASTA is given; without an index type there is no `--write-index` and the output is just `<prefix>.<extension>`.",
+ "facts": [
+  "The merged file keeps the extension of the first input file: `<prefix>.bam` or `<prefix>.cram`.",
+  "Stage each input file and each index file into its own numbered subfolder, so inputs with the same name don't clash.",
+  "Stop with an error when an index type other than `bai`, `csi` or `crai` is given."
+ ]
+}

@@ -1,0 +1,60 @@
+{
+ "item": "caalm/caalm",
+ "kind": "module",
+ "exclude": null,
+ "tool": "`caalm`",
+ "pin": "`conda-forge::faiss-cpu=1.10.0`, `conda-forge::mkl=2024.*`, `conda-forge::python=3.10.0`, `conda-forge::pytorch=2.6.0` and, from pip, `caalm==1.0.0`; a second environment for GPU runs pins the same but `conda-forge::pytorch-gpu=2.6.0` in place of `conda-forge::pytorch=2.6.0`, plus `conda-forge::cuda-version=12.6`",
+ "summary": "Annotate carbohydrate-active enzyme (CAZyme) families in protein sequences with CAALM, which uses protein language model embeddings and a FAISS nearest-neighbour search over three model levels.",
+ "inputs": [
+  {
+   "name": "`fasta`",
+   "text": "the protein sequences in FASTA format"
+  },
+  {
+   "name": "`level0`",
+   "text": "the level-0 model file"
+  },
+  {
+   "name": "`level1`",
+   "text": "the level-1 model file"
+  },
+  {
+   "name": "`level2`",
+   "text": "the level-2 folder, holding `model.pt`, the FAISS index folder `faiss` and the label tables folder `refdb`"
+  }
+ ],
+ "outputs": [
+  {
+   "name": "`predictions`",
+   "text": "one file `<prefix>_predictions.tsv`"
+  },
+  {
+   "name": "`probabilities`",
+   "text": "one file `<prefix>_probabilities.jsonl`"
+  },
+  {
+   "name": "`statistics`",
+   "text": "one file `<prefix>_statistics.tsv`"
+  },
+  {
+   "name": "`embeddings_level0`",
+   "text": "one optional file `<prefix>_level0_embeddings.npy`"
+  },
+  {
+   "name": "`embeddings_level1`",
+   "text": "one optional file `<prefix>_level1_embeddings.npy`"
+  },
+  {
+   "name": "`embeddings_level2`",
+   "text": "one optional file `<prefix>_level2_embeddings.npy`"
+  },
+  {
+   "name": "`log`",
+   "text": "one file `<prefix>.log`: what the tool prints"
+  }
+ ],
+ "command": "`caalm <extra args> --num-workers <cpus> --device <device> --level0-model <level0> --level1-model <level1> --level2-model <level2>/model.pt --level2-faiss-dir <level2>/faiss --level2-label-tsv-dir <level2>/refdb --output-name <prefix> -o . <fasta> > <prefix>.log`.",
+ "facts": [
+  "The device is `cuda` when the task has an accelerator, else `cpu`; with an accelerator the task also uses the GPU environment file `environment.gpu.yml` instead of `environment.yml`, both next to the module's main file."
+ ]
+}

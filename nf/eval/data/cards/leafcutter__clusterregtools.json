@@ -1,0 +1,40 @@
+{
+ "item": "leafcutter/clusterregtools",
+ "kind": "module",
+ "exclude": null,
+ "tool": "`leafcutter-cluster`",
+ "pin": "`bioconda::leafcutter=2.0.3`",
+ "summary": "Cluster intron junctions from several junction files (such as those from regtools) into alternative splicing clusters with LeafCutter, and write the per-sample junction counts.",
+ "inputs": [
+  {
+   "name": "`juncfiles`",
+   "text": "the set of junction files, one per sample, clustered together"
+  }
+ ],
+ "outputs": [
+  {
+   "name": "`pooled`",
+   "text": "one file `*_pooled`: the pooled junctions"
+  },
+  {
+   "name": "`refined`",
+   "text": "one file `*_refined`: the refined clusters"
+  },
+  {
+   "name": "`sortedlibs`",
+   "text": "one file `*_sortedlibs`: the list of sorted per-sample files"
+  },
+  {
+   "name": "`counts`",
+   "text": "one or more files `*_perind*.counts.gz`: the per-sample count tables (the numerator table included)"
+  },
+  {
+   "name": "`numers`",
+   "text": "one file `*_perind_numers*.counts.gz`: the per-sample numerator counts"
+  }
+ ],
+ "command": "`printf '%s\\n' <junction files> | sort > juncfiles_list.txt`, then `leafcutter-cluster -j juncfiles_list.txt -r ./ -o <prefix> <extra args>`.",
+ "facts": [
+  "The junction file list holds one file name per line, sorted."
+ ]
+}

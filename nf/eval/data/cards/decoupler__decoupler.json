@@ -1,0 +1,47 @@
+{
+ "item": "decoupler/decoupler",
+ "kind": "module",
+ "exclude": null,
+ "tool": "`decoupler-py` (`decoupler.decouple`) run from a Python helper script",
+ "pin": "`conda-forge::decoupler-py=1.8.0`, `conda-forge::matplotlib=3.10.1`, `conda-forge::pandas=2.2.3`, `conda-forge::python=3.12.9`, `conda-forge::scanpy=1.11.0`",
+ "summary": "Score biological activities (e.g. transcription factor or pathway activity) from an expression or differential-expression matrix and a prior-knowledge network with decoupler-py.",
+ "inputs": [
+  {
+   "name": "`mat`",
+   "text": "the tab-separated matrix, features (genes) as rows with their IDs in the first column, e.g. a DESeq2 results table"
+  },
+  {
+   "name": "`net`",
+   "text": "the tab-separated prior-knowledge network linking features to sources (regulators, gene sets)"
+  },
+  {
+   "name": "`annot`",
+   "text": "optional tab-separated annotation mapping gene IDs to gene names, used only to convert Ensembl IDs"
+  }
+ ],
+ "outputs": [
+  {
+   "name": "`dc_estimate`",
+   "text": "one or more files `*estimate_decoupler.tsv`, one per method"
+  },
+  {
+   "name": "`dc_pvals`",
+   "text": "one or more files `*pvals_decoupler.tsv`, one per method"
+  },
+  {
+   "name": "`png`",
+   "text": "one or more files `*estimate_decoupler_plot.png`, the bar plots of the estimates"
+  }
+ ],
+ "command": "`./decoupler.py '<mat>' '<net>' '<annot or empty>' '<extra args or empty>' '<id>' '<prefix>'`",
+ "facts": [
+  "Ship the Python helper as `scripts/decoupler.py` in the module folder and stage it into the task as `decoupler.py`.",
+  "Before importing decoupler, the helper sets the environment variables `NUMBA_DISABLE_CACHE` to `1`, and `NUMBA_CACHE_DIR` and `MPLCONFIGDIR` to `./tmp`.",
+  "It reads `mat` as a tab-separated table indexed by its first column and `net` as a tab-separated table.",
+  "It parses the extra-arguments string (treating the text `null` as empty) with these options and defaults: `--min_n` (`1`), `--transpose` (`FALSE`), `--column` (`log2FoldChange`), `--ensembl_ids` (`FALSE`), `--methods` (`ulm`, comma-separated), `--features_id_col` (`gene_id`), `--features_symbol_col` (`gene_name`), `--round_digits` (none).",
+  "With `--ensembl_ids TRUE`: map the matrix rows from the ID column to the symbol column of `annot`, drop rows with no mapping and keep the first of duplicate names; exit with status 1 and an error message if `annot` is missing or lacks either column.",
+  "With `--transpose TRUE`: keep only the `--column` column of the matrix, transposed into one row named after the sample `id`.",
+  "Run `decouple` with the chosen methods and `min_n`, and for each result table (e.g. `ulm_estimate`, `ulm_pvals`) write `<prefix>_<result>_decoupler.tsv`, with numeric columns rounded to `--round_digits` when given.",
+  "For each result table also draw a horizontal bar plot of its first row with the top `25` sources and save it as `<prefix>_<result>_decoupler_plot.png` at `300` dpi (8 by 6 inches, tight bounding box)."
+ ]
+}

@@ -1,0 +1,58 @@
+{
+ "item": "alignoth",
+ "kind": "module",
+ "exclude": null,
+ "tool": "`alignoth`",
+ "pin": "`bioconda::alignoth=1.4.6`",
+ "summary": "Create an alignment plot (Vega-Lite) of a BAM file against the reference with alignoth, optionally showing variants and restricted to regions, written as an HTML page, a Vega-Lite JSON spec or a folder of plots.",
+ "inputs": [
+  {
+   "name": "`bam`",
+   "text": "the aligned BAM file, required"
+  },
+  {
+   "name": "`bai`",
+   "text": "its index, required"
+  },
+  {
+   "name": "`fasta`",
+   "text": "the reference FASTA, required"
+  },
+  {
+   "name": "`fai`",
+   "text": "the FASTA index, required"
+  },
+  {
+   "name": "`bed`",
+   "text": "optional BED file of regions to plot"
+  },
+  {
+   "name": "`vcf`",
+   "text": "optional VCF of variants to show"
+  },
+  {
+   "name": "`tbi`",
+   "text": "optional index of that VCF"
+  }
+ ],
+ "outputs": [
+  {
+   "name": "`html`",
+   "text": "one optional file `<prefix>.html`, present when the extra arguments contain `--html`"
+  },
+  {
+   "name": "`output`",
+   "text": "one optional folder `<prefix>`, present when the extra arguments contain neither `--html` nor `--json`"
+  },
+  {
+   "name": "`vl_json`",
+   "text": "one optional file `<prefix>.vl.json`, present when the extra arguments contain `--json` but not `--html`"
+  }
+ ],
+ "command": "First `touch <bai>` (and `touch <tbi>` when a VCF index is given); then `alignoth <extra args without --html and --json> --bam-path <bam> --reference <fasta> --vcf <vcf> --bed <bed> <output part>`, with `--vcf` and `--bed` each only when its file is given.",
+ "facts": [
+  "The output part depends on the extra arguments: if they contain `--html`, it is `--html > <prefix>.html`; else if they contain `--json`, it is `> <prefix>.vl.json` (the spec written to standard output); else it is `--output <prefix>`, and the folder `<prefix>` is created with `mkdir` before the run.",
+  "The strings `--html` and `--json` are removed from the extra arguments before they are passed on: `--json` is only a switch of this step, not an alignoth flag, and `--html` is added back in the output part.",
+  "The indexes are touched so they are newer than the files they index."
+ ]
+}

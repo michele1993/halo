@@ -1,0 +1,36 @@
+{
+ "item": "td2/longorfs",
+ "kind": "module",
+ "exclude": null,
+ "tool": "`TD2.LongOrfs`",
+ "pin": "`bioconda::td2=1.1.0`",
+ "summary": "Extract the longest candidate open reading frames from a transcript FASTA, such as a de novo transcriptome assembly, with TD2.LongOrfs, writing their coding sequences, peptides and GFF3 annotation.",
+ "inputs": [
+  {
+   "name": "`fasta`",
+   "text": "the transcript sequences, a FASTA file"
+  },
+  {
+   "name": "`min_len`",
+   "text": "optional whole number: the minimum protein length for proteins in long transcripts; default `90`"
+  },
+  {
+   "name": "`abs_min_len`",
+   "text": "optional whole number: the minimum protein length for proteins in short transcripts; default `90`"
+  },
+  {
+   "name": "`gene_transmap`",
+   "text": "optional gene-to-transcript mapping file"
+  }
+ ],
+ "outputs": [
+  {
+   "name": "`orfs`",
+   "text": "one or more files, the longest open reading frames: `<prefix>/longorfs/longest_orfs.cds`, `<prefix>/longorfs/longest_orfs.pep` and `<prefix>/longorfs/longest_orfs.gff3`"
+  }
+ ],
+ "command": "`TD2.LongOrfs -t <fasta> --min-length <min_len> --absolute-min-length <abs_min_len> --gene-trans-map <gene_transmap> --output-dir <prefix>/longorfs --threads <cpus> --memory-threshold <memory in GB> --verbose <extra args>`, with `--gene-trans-map` only when a mapping file is given.",
+ "facts": [
+  "When `min_len` or `abs_min_len` is not given, use `90` for it."
+ ]
+}

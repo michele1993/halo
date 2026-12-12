@@ -1,0 +1,41 @@
+{
+ "item": "fasta_consensus_autocycler",
+ "kind": "workflow",
+ "exclude": null,
+ "summary": "For each sample, compress its candidate assemblies into an Autocycler graph, cluster the replicons, trim and resolve each cluster separately, and combine the resolved clusters into one consensus assembly and its graph.",
+ "inputs": [
+  {
+   "name": "`ch_grouped_contigs`",
+   "text": "one entry per sample: `id` (sample name) and `assemblies` (a set of candidate assembly FASTA files)"
+  },
+  {
+   "name": "`args`",
+   "text": "extra command-line arguments per tool, each optional: `autocycler_compress_args`, `autocycler_cluster_args`, `autocycler_trim_args`, `autocycler_resolve_args`, `autocycler_combine_args`"
+  }
+ ],
+ "outputs": [
+  {
+   "name": "`samples`",
+   "text": "one entry per sample: `id`, `consensus_assembly` (the consensus assembly FASTA) and `consensus_assembly_graph` (its assembly graph)"
+  }
+ ],
+ "facts": [
+  "Each cluster graph from the clustering step is trimmed and resolved on its own, named `<id>_<cluster>`, where `<cluster>` is the name of the folder the cluster graph sits in; trim and resolve name their outputs from that name, so a sample's resolved clusters never share a file name.",
+  "Stop with an error if a resolved cluster cannot be matched back to its cluster, or a cluster has no resolved graph.",
+  "Combine a sample's clusters only once all of them are resolved, passing the final resolved graphs in order of file name.",
+  "Each sample with at least one cluster gives exactly one output entry."
+ ],
+ "steps": [
+  "`autocycler compress` on each sample's set of candidate assemblies",
+  "`autocycler cluster` on the compressed graph",
+  "`autocycler trim` on each cluster that passed quality control, one cluster at a time",
+  "`autocycler resolve` on each trimmed cluster",
+  "`autocycler combine` on all of a sample's resolved clusters"
+ ],
+ "pipeline": {
+  "published": [
+   "Publish each sample's files to `samples/<id>/` in the output directory."
+  ],
+  "facts": []
+ }
+}

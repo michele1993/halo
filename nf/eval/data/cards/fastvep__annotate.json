@@ -1,0 +1,66 @@
+{
+ "item": "fastvep/annotate",
+ "kind": "module",
+ "exclude": null,
+ "tool": "`fastvep annotate`, then `bgzip`",
+ "pin": "`bioconda::fastvep=0.4.0`, with `bioconda::htslib=1.25`",
+ "summary": "Predict the consequences of the variants in a VCF with fastVEP annotate, using GFF3 transcript models, then compress the annotated output with bgzip.",
+ "inputs": [
+  {
+   "name": "`vcf`",
+   "text": "the VCF to annotate, plain or gzip-compressed"
+  },
+  {
+   "name": "`custom_extra_files`",
+   "text": "optional sample-specific extra file (e.g. a gene panel), staged into the task for use by the extra arguments only"
+  },
+  {
+   "name": "`gff3`",
+   "text": "the GFF3 file with the transcript models"
+  },
+  {
+   "name": "`fasta`",
+   "text": "optional reference genome FASTA"
+  },
+  {
+   "name": "`fai`",
+   "text": "optional index of the reference"
+  },
+  {
+   "name": "`sa_files`",
+   "text": "optional fastVEP supplementary annotation files (one or more, order does not matter, e.g. `.osa2`, `.osi`, `.oga`)"
+  },
+  {
+   "name": "`cache_dir`",
+   "text": "optional VEP cache folder for known-variant lookup"
+  },
+  {
+   "name": "`output_format`",
+   "text": "required choice: `vcf`, `tab` or `json`"
+  }
+ ],
+ "outputs": [
+  {
+   "name": "`vcf`",
+   "text": "one optional file `<prefix>.vcf.gz` (`vcf` format)"
+  },
+  {
+   "name": "`tab`",
+   "text": "one optional file `<prefix>.tab.gz` (`tab` format)"
+  },
+  {
+   "name": "`json`",
+   "text": "one optional file `<prefix>.json.gz` (`json` format)"
+  },
+  {
+   "name": "`transcript_cache`",
+   "text": "one optional file `<gff3 file name>.fastvep.cache`: the transcript cache fastVEP builds next to the GFF3"
+  }
+ ],
+ "command": "`fastvep annotate --input <vcf> --output <prefix>.<output_format> --output-format <output_format> --gff3 <gff3> --fasta <fasta> --sa-dir fastvep_sa --cache-dir <cache_dir> --no-progress <extra args>`, then `bgzip --threads <cpus> <bgzip extra args> <prefix>.<output_format>`; `--fasta` only when a reference is given, `--sa-dir fastvep_sa` only when supplementary annotation files are given, `--cache-dir` only when a cache folder is given. File paths are quoted.",
+ "facts": [
+  "Without `output_prefix`, the prefix is `<id>_annotated`, not the `id`.",
+  "Stop with an error unless `output_format` is `vcf`, `tab` or `json`.",
+  "Stage the supplementary annotation files into a folder `fastvep_sa` in the task."
+ ]
+}

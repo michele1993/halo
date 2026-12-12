@@ -1,0 +1,84 @@
+{
+ "item": "mitorsaw/haplotype",
+ "kind": "module",
+ "exclude": null,
+ "tool": "`mitorsaw haplotype`",
+ "pin": "`bioconda::mitorsaw=0.2.14`",
+ "summary": "Call mitochondrial variants and haplotypes from an aligned, indexed BAM with mitorsaw haplotype, writing a compressed, indexed VCF and, on request, haplotype statistics and debug files.",
+ "inputs": [
+  {
+   "name": "`bam`",
+   "text": "the aligned BAM file"
+  },
+  {
+   "name": "`bai`",
+   "text": "its index"
+  },
+  {
+   "name": "`fasta`",
+   "text": "the reference FASTA"
+  },
+  {
+   "name": "`fai`",
+   "text": "the reference's index"
+  },
+  {
+   "name": "`include_hap_stats`",
+   "text": "true or false: whether to write haplotype statistics"
+  },
+  {
+   "name": "`include_debug_output`",
+   "text": "true or false: whether to write the debug folder"
+  }
+ ],
+ "outputs": [
+  {
+   "name": "`vcf`",
+   "text": "one file `*<prefix>.vcf.gz`"
+  },
+  {
+   "name": "`tbi`",
+   "text": "one file `*<prefix>.vcf.gz.tbi`, the VCF's index written by mitorsaw"
+  },
+  {
+   "name": "`stats`",
+   "text": "one optional file `<prefix>.json` (only with `include_hap_stats`)"
+  },
+  {
+   "name": "`coverage_stats`",
+   "text": "one optional file `<prefix>_debug/coverage_stats.json`"
+  },
+  {
+   "name": "`sequences_chrM`",
+   "text": "one optional file `<prefix>_debug/sequences_chrM.fa`"
+  },
+  {
+   "name": "`custom_alignments_bam`",
+   "text": "one optional file `<prefix>_debug/mito_igv_custom/custom_alignments.bam`"
+  },
+  {
+   "name": "`custom_alignments_bai`",
+   "text": "one optional file `<prefix>_debug/mito_igv_custom/custom_alignments.bam.bai`"
+  },
+  {
+   "name": "`igv_session`",
+   "text": "one optional file `<prefix>_debug/mito_igv_custom/custom_igv_session.xml`"
+  },
+  {
+   "name": "`custom_ref_fa`",
+   "text": "one optional file `<prefix>_debug/mito_igv_custom/custom_reference.fa`"
+  },
+  {
+   "name": "`custom_ref_fai`",
+   "text": "one optional file `<prefix>_debug/mito_igv_custom/custom_reference.fa.fai`"
+  },
+  {
+   "name": "`custom_regions`",
+   "text": "one optional file `<prefix>_debug/mito_igv_custom/custom_regions.bed`"
+  }
+ ],
+ "command": "`mitorsaw haplotype <extra args> --reference <fasta> --bam <bam> --output-vcf <prefix>.vcf.gz --output-hap-stats <prefix>.json --output-debug <prefix>_debug`, with `--output-hap-stats` only when `include_hap_stats` is true and `--output-debug` only when `include_debug_output` is true.",
+ "facts": [
+  "The eight debug outputs exist only when `include_debug_output` is true."
+ ]
+}

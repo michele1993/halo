@@ -35,7 +35,7 @@ def url() -> str:
     return "https://huggingface.co/datasets/%s/resolve/%s/%s" % (PIN["hf_dataset"], PIN["hf_revision"], PIN["file"])
 
 
-class _DropAuthOnRedirect(urllib.request.HTTPRedirectHandler):
+class DropAuthOnRedirect(urllib.request.HTTPRedirectHandler):
     """HF redirects to a CDN with a signed URL: the token goes to huggingface.co only (as curl and huggingface_hub do)."""
 
     def redirect_request(self, req, fp, code, msg, headers, newurl):
@@ -51,7 +51,7 @@ def download(dest: Path) -> None:
     if os.environ.get("HF_TOKEN"):
         req.add_header("Authorization", "Bearer " + os.environ["HF_TOKEN"])
     h = hashlib.sha256()
-    opener = urllib.request.build_opener(_DropAuthOnRedirect)
+    opener = urllib.request.build_opener(DropAuthOnRedirect)
     with opener.open(req, timeout=300) as r, open(dest, "wb") as f:
         while chunk := r.read(1 << 16):
             h.update(chunk)

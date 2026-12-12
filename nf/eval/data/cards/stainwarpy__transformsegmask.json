@@ -1,0 +1,44 @@
+{
+ "item": "stainwarpy/transformsegmask",
+ "kind": "module",
+ "exclude": null,
+ "tool": "`stainwarpy transform-seg-mask`",
+ "pin": "`bioconda::stainwarpy=0.2.4`",
+ "summary": "Apply a registration transform between an H&E stained image and a multiplexed tissue image to a segmentation mask with stainwarpy transform-seg-mask, writing the transformed mask as OME-TIFF.",
+ "inputs": [
+  {
+   "name": "`hne_img`",
+   "text": "the H&E stained image"
+  },
+  {
+   "name": "`multiplx_img`",
+   "text": "the multiplexed image"
+  },
+  {
+   "name": "`seg_mask`",
+   "text": "the segmentation mask to transform"
+  },
+  {
+   "name": "`tform_map`",
+   "text": "the transformation map from the registration"
+  },
+  {
+   "name": "`fixed_img`",
+   "text": "which image was fixed in the registration: `hne` or `multiplexed`"
+  },
+  {
+   "name": "`final_sz`",
+   "text": "which image's pixel size the output uses: `hne` or `multiplexed`"
+  }
+ ],
+ "outputs": [
+  {
+   "name": "`transformed_seg_mask`",
+   "text": "one file `*_transformed_segmentation_mask.ome.tif`"
+  }
+ ],
+ "command": "`stainwarpy transform-seg-mask <seg_mask> <multiplx_img> <hne_img> . <tform_map> <fixed_img> <final_sz> <extra args>`, writing into the working folder, then rename its `transformed_segmentation_mask.ome.tif` to `<prefix>_transformed_segmentation_mask.ome.tif`.",
+ "facts": [
+  "The positional arguments go in this order: mask, multiplexed image, H&E image, output folder, transformation map, fixed image, output pixel size."
+ ]
+}

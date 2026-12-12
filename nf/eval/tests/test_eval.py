@@ -32,7 +32,7 @@ from backends import (  # noqa: E402
     with_ids,
 )
 from replay_build import gold_for, row  # noqa: E402
-from tasks import EvalTask, val_tasks  # noqa: E402
+from tasks import EvalTask, load_split, val_tasks  # noqa: E402
 
 HAVE_NF = bool(os.environ.get("NF_26107"))
 WF = "workflow:fasta_bgzip_index_dict_samtools:k2+htslib/bgziptabix+samtools/dict"
@@ -186,8 +186,6 @@ class TestOpenAIBackend(unittest.TestCase):
 
 class TestTasks(unittest.TestCase):
     def test_default_val_tasks(self):
-        from tasks import load_split
-
         split = load_split()
         ts = val_tasks(allow_placeholder=True)
         for w in split["workflows"]["val"]:
@@ -198,13 +196,15 @@ class TestTasks(unittest.TestCase):
         self.assertEqual(len({t.task_id for t in ts}), len(ts))
 
     def test_requests_dir(self):
+        split = load_split()
+        mod, wf = split["modules"]["val"][0], split["workflows"]["val"][0]
         with tempfile.TemporaryDirectory() as d:
-            Path(d, "module__bwameme__index.txt").write_text("REQ module")
-            Path(d, "pipeline_hidden__snpclustering__k1.txt").write_text("REQ pipe")
+            Path(d, "module__%s.txt" % mod.replace("/", "__")).write_text("REQ module")
+            Path(d, "pipeline_hidden__%s__k1.txt" % wf).write_text("REQ pipe")
             ts = val_tasks(requests=Path(d), allow_placeholder=True)
             by = {t.task_id: t for t in ts}
-            self.assertEqual(by[MOD].request, "REQ module")
-            self.assertEqual(by["pipeline_hidden:snpclustering:k1+beagle5/beagle"].request, "REQ pipe")
+            self.assertEqual(by["module:%s:k0" % mod].request, "REQ module")
+            self.assertEqual(by["pipeline_hidden:%s:k1+%s" % (wf, split["hideable"][wf][0])].request, "REQ pipe")
 
 
 class TestParsers(unittest.TestCase):

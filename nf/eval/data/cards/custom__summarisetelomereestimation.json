@@ -1,0 +1,37 @@
+{
+ "item": "custom/summarisetelomereestimation",
+ "kind": "module",
+ "exclude": null,
+ "tool": "the bundled Python script `summarisetelomereestimation.py`, shipped in the module's `scripts/` folder",
+ "pin": "`conda-forge::pandas=2.2.3`, with `conda-forge::python=3.12`",
+ "summary": "Combine one sample's telomere length table from telseq or telogator2 and, when given, its telomerehunter content table into a one-row summary with the length in kilobases and the telomere content.",
+ "inputs": [
+  {
+   "name": "`length_tsv`",
+   "text": "the telomere length table made by telseq or telogator2"
+  },
+  {
+   "name": "`content_tsv`",
+   "text": "optional: the telomerehunter summary table with the telomere content"
+  },
+  {
+   "name": "`length_tool`",
+   "text": "optional: the name of the tool that made the length table, `telseq` or `telogator2`"
+  }
+ ],
+ "outputs": [
+  {
+   "name": "`summary`",
+   "text": "one file `<prefix>_telomere_summary.tsv` (pattern `*_telomere_summary.tsv`)"
+  }
+ ],
+ "command": "`./summarisetelomereestimation.py '<prefix>' '<length_tool>' '<length table>' '<content table name>'`: four positional arguments, each in single quotes; an absent tool name or content table is passed as an empty string. There is no extra-arguments field.",
+ "facts": [
+  "Ship the script as `scripts/summarisetelomereestimation.py` in the module folder and stage it into the task as `summarisetelomereestimation.py`, failing if it is missing.",
+  "The script reads the length table as tab-separated; an empty tool name counts as `unknown`.",
+  "For `telseq`, the length is the mean of the numeric values in column `LENGTH_ESTIMATE`; for `telogator2`, the length is the median of the numeric values in column `TL_p75` divided by `1000` (base pairs to kilobases); for either tool, the measurement count is the number of numeric values used.",
+  "When the tool is neither, the column is missing or it holds no numeric value, the length is `NA` and the count `0`.",
+  "When a content table is given, exists and is not empty, the content is the first numeric value of its column `tel_content` (`NA` when there is none or the file can't be read) and the content tool is `telomerehunter`; otherwise both are `NA`.",
+  "The output is tab-separated with no row index: a header and one row with the columns `sample_id` (the prefix), `length_tool`, `telomere_length_kb`, `n_length_measurements`, `content_tool` and `telomere_content`."
+ ]
+}
