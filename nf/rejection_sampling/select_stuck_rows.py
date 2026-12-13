@@ -105,6 +105,8 @@ def main(argv: list[str] | None = None) -> int:
             meta = {
                 "source": "stuck_ckpt66",
                 "run": run_dir.name,
+                "episode_dir": str(run_dir.resolve() / "episodes"),
+                "seed": m["seed"],
                 "temperature": temp,
                 "task_id": m["task_id"],
                 "kind": m["kind"],

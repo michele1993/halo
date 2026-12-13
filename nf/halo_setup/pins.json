@@ -72,7 +72,8 @@
     "step1": null,
     "final": null,
     "bf16": null,
-    "full": "30aab272ca9764004a4bd9496aac240328bf71b0"
+    "full": "30aab272ca9764004a4bd9496aac240328bf71b0",
+    "phase2b": "0b1c49faef654e09de91688a9d7b963ff057f100"
   },
   "bake": {
     "max_length": 32768,
