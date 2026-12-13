@@ -127,6 +127,19 @@ class TestJudgeServing(unittest.TestCase):
         args = J.vllm_serve_args(r, port=8000, tensor_parallel=1)
         self.assertEqual(args[args.index("--revision") + 1], J.BASE_REVISION)
 
+    def test_bf16_base_hub_id_pins_its_revision(self):
+        files = ["model.safetensors", "params.json", "tekken.json"]
+        params = self.tmp / "hub-params.json"
+        params.write_text(json.dumps({"dim": 5120}))
+        with (
+            mock.patch.object(J, "_hub_files", return_value=files) as hub,
+            mock.patch.object(J, "_hub_file", return_value=params) as get,
+        ):
+            r = J.resolve_model(J.BASE_BF16_MODEL, None, self.cache)
+        hub.assert_called_once_with(J.BASE_BF16_MODEL, J.BASE_BF16_REVISION)
+        self.assertEqual(get.call_args.args[1], J.BASE_BF16_REVISION)
+        self.assertEqual((r["load_format"], r["revision"]), ("safetensors", J.BASE_BF16_REVISION))
+
     def test_hub_repo_without_params_is_refused(self):
         with (
             mock.patch.object(J, "_hub_files", return_value=["config.json", "model.safetensors"]),

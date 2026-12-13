@@ -5,8 +5,8 @@ Fetches the pinned Java + Nextflow toolchain and the pinned eval corpus (public 
 model with vLLM, runs the episodes for every seed, scores them and writes the five-score summary, then stops the
 server. Outputs go to --out, outside the repository.
 
-    # base: the Hub release Mistral publishes, at the pinned revision
-    python3 nf/eval/judge.py --model mistralai/Devstral-Small-2-24B-Instruct-2512 --out /tmp/nf-eval/base
+    # base: the BF16 conversion of Mistral's release that the tuned model was merged into, at the pinned revision
+    python3 nf/eval/judge.py --model halo-nf-org/devstral-small-2-24b-instruct-2512-bf16 --out /tmp/nf-eval/base
     # tuned, compared with the base run (paired bootstrap CIs per score)
     python3 nf/eval/judge.py --model <tuned repo or dir> --out /tmp/nf-eval/tuned --compare-to /tmp/nf-eval/base
     # fresh items (fresh.py) instead of the 109 eval tasks
@@ -43,6 +43,10 @@ import fetch_toolchain  # noqa: E402
 
 BASE_MODEL = "mistralai/Devstral-Small-2-24B-Instruct-2512"
 BASE_REVISION = "d9ff3a2e073c5593f4d4fef4513eb067e862839f"  # the release the tuned model was converted from
+# the base the eval reports: BASE_MODEL at BASE_REVISION converted to BF16, the weights the tuned model was merged into
+BASE_BF16_MODEL = "halo-nf-org/devstral-small-2-24b-instruct-2512-bf16"
+BASE_BF16_REVISION = "4ac780376f4a5e79aeffcf6e8adc318a76b681a7"
+PINNED_REVISIONS = {BASE_MODEL: BASE_REVISION, BASE_BF16_MODEL: BASE_BF16_REVISION}
 VLLM_IMAGE = "public.ecr.aws/whitecircle/halo:vllm-0.32.0-1.3.0"  # Halo's vLLM image for base_commit's release
 SERVED_NAME = "devstral"
 CONTAINER_PORT = 8000
@@ -148,8 +152,8 @@ def resolve_model(model: str, revision: str | None, cache: Path) -> dict:
         served = model_dir_with_params(local, pdir, cache / ("served-" + key))
         mounts = [local, *links, pdir, served]
         return {"model": str(served), "load_format": "safetensors", "revision": None, "mounts": mounts}
-    if revision is None and model == BASE_MODEL:
-        revision = BASE_REVISION
+    if revision is None:
+        revision = PINNED_REVISIONS.get(model)
     files = _hub_files(model, revision)
     if _has_consolidated(files):
         return {"model": model, "load_format": "mistral", "revision": revision, "mounts": []}
@@ -296,7 +300,7 @@ def _exit_on_signal(signum, frame) -> None:
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("--model", help="HF Hub id or local folder of the model to score (not needed with --base-url)")
-    ap.add_argument("--revision", help="Hub revision (default: pinned for the base release, else main)")
+    ap.add_argument("--revision", help="Hub revision (default: pinned for the two base repos, else main)")
     ap.add_argument("--out", type=Path, required=True, help="run folder (put it outside the repository)")
     ap.add_argument("--seeds", type=int, nargs="+", default=[0, 1, 2])
     ap.add_argument("--tasks", type=Path, help="JSONL of tasks, e.g. fresh.py's output (default: the 109 eval tasks)")
