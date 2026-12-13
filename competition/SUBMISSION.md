@@ -7,36 +7,59 @@ update this file in the same commit as the manifest, and state no number here th
 
 - Track: ft-mistral
 - Model: mistralai/Devstral-Small-2-24B-Instruct-2512
-- Category (optimization tracks): <!-- data-processing | tokenization | sft-step-time | async-rl | weight-sync | other -->
-- Reference row (optimization tracks): <!-- the row ID, the same value as extra.reference_row in submission.yaml -->
-- Best-use tracks: <!-- modal, baseten, nebius, openrouter, firecrawl, lovable, white-circle, or none -->
-- Team lead: <!-- @github-handle -->
-- Branch of the public fork that holds the final code: <!-- for example work -->
+- Category (optimization tracks): n/a
+- Reference row (optimization tracks): n/a
+- Best-use tracks: none
+- Team lead: @michele1993
+- Branch of the public fork that holds the final code: work
 
 ## What changed and why
 
-<!-- Three to six sentences: what you changed, where in Halo, and why it is better. -->
+We post-trained Devstral Small 2 with Halo to work as a coding agent for typed Nextflow (DSL2): from a request it
+searches a module registry, writes modules, workflows and pipelines, lints them and stub-runs them. Halo's LoRA SFT
+trained it on 1,683 agent trajectories (`halo-nf-org/nf-sft-full-phase2b`): gold trajectories rendered from typed
+nf-core ports, the model's own rejection-sampled episodes, and continuations sampled from points where an earlier
+checkpoint got stuck in a loop, with turns that wrote broken code masked from the loss. The LoRA is merged into BF16
+weights (`halo-nf-org/devstral-small-2-nextflow-agent`). The training code, data builders, configs and eval are
+under `nf/`.
 
 ## Result
 
-<!-- The headline number without and with your change, the unit, and the conditions that fix it: GPU type and
-count, model, sequence length, batch size, seed, repeats. Then one line per measured point, slowdowns included. -->
+Agentic eval on 109 held-out tasks, five scores out of 100, each the mean over tasks and over eval seeds 0-2;
+temperature 0.15, 24 turns, 32,768-token context, both models in BF16 on vLLM 0.32 on 1× H100. Training seed 42.
+Headline, the module score (45 tasks): 6.0 for the base model, 85.6 for ours.
+
+- module (45 tasks): 6.0 → 85.6
+- workflow_retrieve (16): 11.9 → 49.8
+- workflow_write (16): 0.0 → 30.4
+- pipeline_retrieve (16): 0.0 → 99.4
+- pipeline_write (16): 0.0 → 39.2
+
+Ours minus base, with paired bootstrap 95% CIs over tasks: module +79.7 [70.3, 87.9], workflow_retrieve +37.9
+[19.6, 57.0], workflow_write +30.4 [12.5, 50.9], pipeline_retrieve +99.4 [98.5, 100.0], pipeline_write +39.2
+[20.5, 59.2]. The base is `halo-nf-org/devstral-small-2-24b-instruct-2512-bf16`.
 
 ## How to reproduce
 
 ```bash
-# the one command from run.command in submission.yaml
+python3 nf/eval/judge.py --model halo-nf-org/devstral-small-2-nextflow-agent --out /tmp/nf-eval/tuned
 ```
 
-<!-- GPUs it needs, the GPU type you measured on, and how many minutes it takes. -->
+It fetches the pinned toolchain and eval corpus, serves the model with Halo's vLLM image on one GPU (we measured on
+H100), and runs and scores 3 seeds. The base model is scored the same way with
+`--model halo-nf-org/devstral-small-2-24b-instruct-2512-bf16`, the BF16 conversion of Mistral's release that our
+fine-tune was trained from and merged into. Training: the command in `finetune.command`, 4× H100.
 
 ## What it builds on
 
-<!-- Anyone else's published work you reused, with links, or "nothing". The same entries as builds_on. -->
+- nf-core/modules and nf-core/subworkflows (MIT): the gold modules and the eval corpus are typed ports of them.
+- mistralai/Devstral-Small-2-24B-Instruct-2512 (Apache-2.0): the base model.
 
 ## Limits
 
-<!-- Where it does not help, what it costs, what you did not test. -->
+Only typed Nextflow agent tasks in this harness. Workflow-writing scores stay low; most failures are channel wiring
+or loops on lint errors. The scorer runs stubs, so a wrong real command passes when its stub outputs match. We ran no
+general-capability regression check.
 
 ## Acknowledgment
 

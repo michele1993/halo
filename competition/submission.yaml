@@ -31,10 +31,10 @@ track: "ft-mistral"
 partner_tracks: []
 
 # One line naming what you did, for example "Fused MoE router removes two host syncs per layer".
-title: ""
+title: "Devstral Small 2 post-trained with Halo into a typed-Nextflow coding agent"
 
 # What you changed, where, and why it is better. Anyone can read it once you push this file to your public fork.
-description: ""
+description: "LoRA SFT of Devstral Small 2 (24B) with Halo on agent trajectories that write typed Nextflow (DSL2) modules, workflows and pipelines with tools (registry search, file edits, nextflow lint, stub runs). Data: gold trajectories rendered from typed nf-core ports, the model's own rejection-sampled episodes, and continuations sampled from points where an earlier checkpoint got stuck, with broken turns masked from the loss. Merged to BF16. Evaluated by an agentic eval on 109 held-out tasks with five scores (module, workflow retrieve/write, pipeline retrieve/write)."
 
 # The commit of whitecircle/halo's competition branch that your work starts from: 40 lowercase hex
 # characters. It has to be a Halo commit, not one of your own. setup.sh fills it in. Everything between it
@@ -54,10 +54,10 @@ base_commit: "db5cca3f2f529557a50dc9c76d116469dfbbdb32"
 # With a reference row, this is its `compare.py measure` command at one point, or the trainer's launch line of
 # an rl or weight-sync row (README, "Measuring an optimization").
 run:
-  command: ""       # ONE command that reproduces your result
+  command: "python3 nf/eval/judge.py --model halo-nf-org/devstral-small-2-nextflow-agent --out /tmp/nf-eval/tuned"       # ONE command that reproduces your result
   config: ""        # path of the configuration it uses, if any
   gpus: 1           # GPUs it needs, 1 to 8, on one node
-  hardware: ""      # GPU type you measured on: H100 | H200 | B200 | B300 | RTX 6000 PRO. You are ranked per type.
+  hardware: "H100"      # GPU type you measured on: H100 | H200 | B200 | B300 | RTX 6000 PRO. You are ranked per type.
   minutes: null     # how long the command takes on that hardware
 
 # ------------------------------------------------------------------------------------------------------------
@@ -68,18 +68,24 @@ run:
 # and the same data. With a reference row, python scripts/benchmarks/reference/compare.py run measures both,
 # and compare.py report prints the block for this section (README, "Measuring an optimization").
 result:
-  metric: ""        # what you measured, for example "tokens per second per GPU" or "task success"
-  unit: ""
-  baseline: null    # headline number WITHOUT your change (base commit, or the base model)
-  value: null       # the same WITH it
-  repeats: null     # how many times you measured each side. At least 3.
-  seed: null
-  conditions: ""    # anything else that fixes the measurement: batch size, context length, sampling settings
+  metric: "module score of the agentic eval: 45 held-out tasks where the agent writes one typed Nextflow module"        # what you measured, for example "tokens per second per GPU" or "task success"
+  unit: "points out of 100, mean over tasks and seeds"
+  baseline: 6.0    # headline number WITHOUT your change (base commit, or the base model)
+  value: 85.6       # the same WITH it
+  repeats: 3     # how many times you measured each side. At least 3.
+  seed: 42
+  conditions: "eval seeds 0-2 on each side; temperature 0.15, top_p 1.0, 24 turns, 32,768-token context, max_tokens 8192, prompt v10, tolerant output gate with glob names (work 9c7600be), corpus revision 81b9fc72; paired bootstrap 95% CIs over tasks for ours - base: module +79.7 [70.3, 87.9], workflow_retrieve +37.9 [19.6, 57.0], workflow_write +30.4 [12.5, 50.9], pipeline_retrieve +99.4 [98.5, 100.0], pipeline_write +39.2 [20.5, 59.2]; both models in BF16 on vLLM 0.32 (Mistral-format route), 1x H100; base = halo-nf-org/devstral-small-2-24b-instruct-2512-bf16, the BF16 conversion of the base release that the fine-tune was merged into. result.seed is the training seed"    # anything else that fixes the measurement: batch size, context length, sampling settings
   # Every point you measured, slowdowns included, and every point your category requires. A submission that
   # leaves one out isn't judged. For SFT step time the required points are sequence lengths 1k, 2k, 4k, 8k,
   # 16k and 32k, each at batch size 1 and at the largest batch that fits. Long-context work also needs 64k
   # and 128k.
-  points: []        # - {label: "seq 4k, batch 1", baseline: 41200, value: 48900}
+  points:
+    - {label: "module (45 tasks)", baseline: 6.0, value: 85.6}
+    - {label: "workflow_retrieve (16 tasks)", baseline: 11.9, value: 49.8}
+    - {label: "workflow_write (16 tasks)", baseline: 0.0, value: 30.4}
+    - {label: "pipeline_retrieve (16 tasks)", baseline: 0.0, value: 99.4}
+    - {label: "pipeline_write (16 tasks)", baseline: 0.0, value: 39.2}
+  # - {label: "seq 4k, batch 1", baseline: 41200, value: 48900}
 
 # ------------------------------------------------------------------------------------------------------------
 # 4. Optimization tracks                                                                         (opt-* only)
@@ -102,13 +108,13 @@ optimization:
 # 5. Post-training tracks                                                                         (ft-* only)
 # ------------------------------------------------------------------------------------------------------------
 finetune:
-  checkpoint: ""        # HuggingFace repo with your checkpoint or adapter. Private while you work;
+  checkpoint: "https://huggingface.co/halo-nf-org/devstral-small-2-nextflow-agent"        # HuggingFace repo with your checkpoint or adapter. Private while you work;
                         # make it public for your final submission.
-  recipe: ""            # path of the Halo config you trained with
-  command: ""           # the training command you ran. Its seed goes in result.seed.
-  dataset: ""           # where your FULL training dataset is, on HuggingFace
-  dataset_code: ""      # path of the code that generated it
-  generated_with: []    # models that generated the data, each as "<service>: <model>"
+  recipe: "nf/configs/devstral-full-phase2b-lora.yaml"            # path of the Halo config you trained with
+  command: "uv run --project nf nf train nf/configs/devstral-full-phase2b-lora.yaml --exp EXP-010 --desc full-phase2b --method sft --gpu H100 -n 4 -o overwrite_output_dir=true -o gradient_accumulation_steps=4 --timeout-h 3"           # the training command you ran. Its seed goes in result.seed.
+  dataset: "https://huggingface.co/datasets/halo-nf-org/nf-sft-full-phase2b"           # where your FULL training dataset is, on HuggingFace
+  dataset_code: "nf/rejection_sampling/build_mix.py"      # path of the code that generated it
+  generated_with: ["Claude Code: Claude Opus 5.5 (task cards and request rewordings)", "Modal, vLLM 0.32: our phase-1 Devstral Small 2 fine-tune, EXP-005 checkpoint-66 (rejection-sampled episodes and stuck-point continuations)"]    # models that generated the data, each as "<service>: <model>"
   eval_command: "python3 nf/eval/judge.py --model MODEL --out /tmp/nf-eval/RUN"      # ONE command that scores a model. We run it on the base model and on yours, 3 seeds.
   eval_data: "https://huggingface.co/datasets/halo-nf-org/nf-eval-corpus"  # where your eval data is. Scores for the base model and yours go in result.baseline/.value
   post: ""              # FOR YOUR FINAL SUBMISSION: address of your post on X (https://x.com/<you>/status/<number>)
@@ -149,16 +155,16 @@ final_review: false
 #      https://huggingface.co/ address here. An archive under 10 MB can be committed instead: list its path,
 #      for example trajectories.tar.gz.
 trajectories: []
-builds_on: []       # anyone else's published work you reused. You only get credit for what you add on top.
+builds_on: ["https://github.com/nf-core/modules (MIT): the eval corpus and the gold modules are typed ports of nf-core modules and subworkflows", "https://huggingface.co/mistralai/Devstral-Small-2-24B-Instruct-2512 (Apache-2.0): the base model"]       # anyone else's published work you reused. You only get credit for what you add on top.
 writeup: ""         # address of your writeup on your HuggingFace Space or on Lovable, open to anyone
                     # without signing in. Required with final_review: true. Keep it online until results
                     # are out. Cover: what you did and why, method, results, how to
                     # reproduce, third-party materials, your team lead (Team lead: @your-github-handle), and
                     # a "Platforms used" section.
-artifacts: []       # paths with logs, traces or profiles
-agents: []          # coding agents used: - {name: "Claude Code", model: "..."}
-notes: "eval_command needs no token. It serves the model with Halo's public vLLM image (public.ecr.aws/whitecircle/halo:vllm-0.32.0-1.3.0) through docker run --gpus. Where docker is not available (the Halo training image has neither vLLM nor docker), run the same command inside that vLLM image (judge.py then starts vLLM itself), or start that image with the vllm serve line judge.py --serve local --dry-run prints and add --base-url http://HOST:8000. Optional: --real-runs (needs docker) also runs five pipelines for real, reported apart from the five scores. Details: nf/eval/README.md, For judges."  # free form: anything else the judges should know
-limitations: ""     # free form: where it does not help, what it costs, what you did not test
+artifacts: ["nf/experiments/EXP-005.md", "nf/experiments/EXP-008.md", "nf/experiments/EXP-009.md", "nf/experiments/EXP-010.md"]       # paths with logs, traces or profiles
+agents: [{name: "Claude Code", model: "Claude Opus 5.5"}]          # coding agents used: - {name: "Claude Code", model: "..."}
+notes: "eval_command needs no token. It serves the model with Halo's public vLLM image (public.ecr.aws/whitecircle/halo:vllm-0.32.0-1.3.0) through docker run --gpus. Where docker is not available (the Halo training image has neither vLLM nor docker), run the same command inside that vLLM image (judge.py then starts vLLM itself), or start that image with the vllm serve line judge.py --serve local --dry-run prints and add --base-url http://HOST:8000. Optional: --real-runs (needs docker) also runs five pipelines for real, reported apart from the five scores. Details: nf/eval/README.md, For judges. The base model for result.baseline is halo-nf-org/devstral-small-2-24b-instruct-2512-bf16 (judge.py pins its revision): the BF16 conversion of Mistral's release that the fine-tune was trained from and merged into, not the FP8 release."  # free form: anything else the judges should know
+limitations: "Only typed Nextflow agent tasks in this harness. Workflow-writing scores stay low (most failures are channel wiring or loops on lint errors), and the checkpoint-106 vs phase-1 checkpoint-66 differences are within their 95% CIs. The scorer runs stubs, so a wrong real command passes when its stub outputs match. We ran no general-capability regression check."     # free form: where it does not help, what it costs, what you did not test
 # Name the exact model you worked on as `model` under `extra`, by its Hub ID: submissions are compared on the same
 # model and GPU type. If you measured with a reference row, also name it as `reference_row`.
 # Every value under `extra` is a quoted string.
