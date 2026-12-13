@@ -157,7 +157,7 @@ writeup: ""         # address of your writeup on your HuggingFace Space or on Lo
                     # a "Platforms used" section.
 artifacts: []       # paths with logs, traces or profiles
 agents: []          # coding agents used: - {name: "Claude Code", model: "..."}
-notes: ""           # free form: anything else the judges should know
+notes: "eval_command needs no token. It serves the model with Halo's public vLLM image (public.ecr.aws/whitecircle/halo:vllm-0.32.0-1.3.0) through docker run --gpus. Where docker is not available (the Halo training image has neither vLLM nor docker), run the same command inside that vLLM image (judge.py then starts vLLM itself), or start that image with the vllm serve line judge.py --serve local --dry-run prints and add --base-url http://HOST:8000. Optional: --real-runs (needs docker) also runs five pipelines for real, reported apart from the five scores. Details: nf/eval/README.md, For judges."  # free form: anything else the judges should know
 limitations: ""     # free form: where it does not help, what it costs, what you did not test
 # Name the exact model you worked on as `model` under `extra`, by its Hub ID: submissions are compared on the same
 # model and GPU type. If you measured with a reference row, also name it as `reference_row`.
