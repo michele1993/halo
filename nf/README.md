@@ -54,7 +54,7 @@ next to the checkpoint, logs to W&B, and records GPU-hours and estimated $ in th
 - **W&B:** entity `michele-garibbo-93-seqera-labs`, project `halo-nf`. Run name `<EXP>-<who>-<desc>`, group = EXP, tags = who,
   method, git sha, GPU. No checkpoints in W&B.
 - **Storage:** checkpoints on the Modal Volume `halo-runs` (`/checkpoints/<EXP>/<who>-<ts>-<desc>`); promoted
-  checkpoints and all datasets on the HF org (private until submission), pinned by revision in configs.
+  checkpoints and datasets on the HF org, pinned by revision in configs.
 - **Never commit** data, checkpoints, `.env` or keys. Keys live in the 1Password vault (`nf/secrets.op.env`).
 - **GPUs:** debug on 1×H100 with `-o max_steps=20`. Ask in the team channel before an 8-GPU run.
 - **Agents:** keep Claude Code sessions (don't set `cleanupPeriodDays: 0`); we submit them as trajectories.

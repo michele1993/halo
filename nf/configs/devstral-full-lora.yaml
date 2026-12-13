@@ -2,8 +2,9 @@
 # trained from base for one epoch on the clean full-run trajectories (prompt v10). Every value is the step-E mock
 # config's (devstral-stepE-mock-lora.yaml, plan section 14) except the dataset, num_train_epochs and the effective batch.
 #
-# Data: halo-nf-org/nf-sft-full on the HF Hub (revision 30aab272ca9764004a4bd9496aac240328bf71b0, private until
-# submission). train.jsonl: 1,351 rows, both rewordings of 689 tasks; test.jsonl: the 109 r1 val rows (eval loss).
+# Data: halo-nf-org/nf-sft-full on the HF Hub (revision 30aab272ca9764004a4bd9496aac240328bf71b0, private; its
+# train rows are in the public halo-nf-org/nf-sft-full-phase2b). train.jsonl: 1,351 rows, both rewordings of 689
+# tasks; test.jsonl: the 109 r1 val rows (eval loss).
 # No row has a masked turn, so Halo tokenizes the Hub rows itself; no offline bake is needed. Halo reads the Hub
 # repo's main branch (a dataset id takes no revision), so main must stay at the revision above.
 # Launch (team launcher only; anything over 1 GPU needs the user's OK):

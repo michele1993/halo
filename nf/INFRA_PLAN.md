@@ -139,7 +139,8 @@ serves both the eval harness (`nextflow lint`, `-stub-run`, small test runs) and
 
 ## 5. Data and models (HF Hub)
 
-- **HF organization** with all 4 of us as members. Repos stay private until the final submission:
+- **HF organization** with all 4 of us as members. Repos are private while we work; the
+  final model, its training mix (`nf-sft-full-phase2b`) and the eval corpus are public:
   - `<org>/nf-sft-vN`: training data
   - `<org>/nf-eval-vN`: eval set
   - `<org>/<base>-nf-<method>-vN`: models
