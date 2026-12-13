@@ -46,7 +46,8 @@ python3 nf/eval/judge.py --model halo-nf-org/devstral-small-2-nextflow-agent --o
 ```
 
 It fetches the pinned toolchain and eval corpus, serves the model with Halo's vLLM image on one GPU (we measured on
-H100), and runs and scores 3 seeds. The base model is scored the same way with
+H100), and runs and scores 3 seeds: 76 minutes for our model on 1× H100, 214 for the base, plus the model download
+and vLLM start. The base model is scored the same way with
 `--model halo-nf-org/devstral-small-2-24b-instruct-2512-bf16`, the BF16 conversion of Mistral's release that our
 fine-tune was trained from and merged into. Training: the command in `finetune.command`, 4× H100.
 
