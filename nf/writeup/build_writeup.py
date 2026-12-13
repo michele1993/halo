@@ -251,7 +251,7 @@ HTML = f"""<!DOCTYPE html>
 </head>
 <body>
 <main>
-<!-- TODO before publishing: model and fork links, X post, base seeds 1-2. -->
+<!-- TODO before publishing: fork link, X post, base seeds 1-2. -->
 <h1>Teaching Devstral Small 2 to write typed Nextflow</h1>
 <div class="byline">Seqera · @michele1993, @bentsherman, @mathysgrapotte, @NicoDeVeaux · White Circle Halo Competition,
 track <code>ft-mistral</code> · December 2026<br>Team lead: @michele1993</div>
@@ -260,7 +260,8 @@ track <code>ft-mistral</code> · December 2026<br>Team lead: @michele1993</div>
 <code>Devstral-Small-2-24B-Instruct-2512</code> with Halo to work as a Nextflow coding agent that writes the new
 statically typed Nextflow, following nf-core's latest guidelines. On 109 tasks it never saw, the base model scores between 0 and 6 out of 100; ours scores between 30
 and 99, depending on the task. When we ran five of the pipelines it wrote on real nf-core test data, 23 of 30 runs
-produced the right files. The base model's runs: 0 of 10.</p>
+produced the right files. The base model's runs: 0 of 10. The model is public on Hugging Face as
+<a href="https://huggingface.co/halo-nf-org/devstral-small-2-nextflow-agent">halo-nf-org/devstral-small-2-nextflow-agent</a>.</p>
 
 <figure>
 {fig_scores()}
