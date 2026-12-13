@@ -4,11 +4,11 @@ import sys
 
 OUT = sys.argv[1]
 
-# Five scores, 0-100. Base: seed 0 only. Phase 1 = EXP-005 checkpoint-66, phase 2 = EXP-010 checkpoint-106,
+# Five scores, 0-100. Base: seeds 0-2 (competition/submission.yaml). Phase 1 = EXP-005 checkpoint-66, phase 2 = EXP-010 checkpoint-106,
 # both 3 seeds, re-scored with the fixed scorer (EXP-010.md, last table).
 SCORES = [
-    ("Write a module", "module", 45, 2.0, 83.2, 85.6),
-    ("Workflow from registry modules", "workflow_retrieve", 16, 5.9, 47.4, 49.8),
+    ("Write a module", "module", 45, 6.0, 83.2, 85.6),
+    ("Workflow from registry modules", "workflow_retrieve", 16, 11.9, 47.4, 49.8),
     ("Workflow that needs new modules", "workflow_write", 16, 0.0, 26.3, 30.4),
     ("Pipeline around a registry workflow", "pipeline_retrieve", 16, 0.0, 93.4, 99.4),
     ("Pipeline whose workflow is missing", "pipeline_write", 16, 0.0, 30.5, 39.2),
@@ -251,22 +251,22 @@ HTML = f"""<!DOCTYPE html>
 </head>
 <body>
 <main>
-<!-- TODO before publishing: fork link, X post, base seeds 1-2. -->
+<!-- TODO before publishing: fork link, X post. -->
 <h1>Teaching Devstral Small 2 to write typed Nextflow</h1>
 <div class="byline">Seqera · @michele1993, @bentsherman, @mathysgrapotte, @NicoDeVeaux · White Circle Halo Competition,
 track <code>ft-mistral</code> · December 2026<br>Team lead: @michele1993</div>
 
 <p class="tldr">We are a team at Seqera, the company that created Nextflow. We fine-tuned
 <code>Devstral-Small-2-24B-Instruct-2512</code> with Halo to work as a Nextflow coding agent that writes the new
-statically typed Nextflow, following nf-core's latest guidelines. On 109 tasks it never saw, the base model scores between 0 and 6 out of 100; ours scores between 30
+statically typed Nextflow, following nf-core's latest guidelines. On 109 tasks it never saw, the base model scores between 0 and 12 out of 100; ours scores between 30
 and 99, depending on the task. When we ran five of the pipelines it wrote on real nf-core test data, 23 of 30 runs
 produced the right files. The base model's runs: 0 of 10. The model is public on Hugging Face as
 <a href="https://huggingface.co/halo-nf-org/devstral-small-2-nextflow-agent">halo-nf-org/devstral-small-2-nextflow-agent</a>.</p>
 
 <figure>
 {fig_scores()}
-<figcaption><b>Figure 1.</b> Mean score per task kind, 0 to 100, on 109 held-out tasks. Phase 1 and phase 2 are
-averaged over 3 seeds; the base over seed 0. One task flipping moves a 16-task score by about 6 points.</figcaption>
+<figcaption><b>Figure 1.</b> Mean score per task kind, 0 to 100, on 109 held-out tasks. Every bar is averaged over 3
+seeds. One task flipping moves a 16-task score by about 6 points.</figcaption>
 </figure>
 
 <h2>Why Nextflow</h2>
@@ -276,7 +276,7 @@ modules, each wrapping one tool such as <code>samtools</code> or <code>bedtools<
 outputs, one record in and one record out per module, and static checks in <code>nextflow lint</code>. The syntax
 has been stable since Nextflow 26.04, in April 2026, four months after Devstral Small 2 was released, so the model
 has never seen it. The public nf-core modules are not migrated yet either, so there is almost no typed Nextflow to
-learn from anywhere. Base Devstral Small 2 scores 6 or less out of 100 on every kind of task in our eval.</p>
+learn from anywhere. Base Devstral Small 2 scores 12 or less out of 100 on every kind of task in our eval.</p>
 <p>We wanted a model that another agent can hand a request to, such as "write a module for this tool" or "build a
 pipeline that does these three steps", and get back code that lints, runs and follows nf-core's conventions. It
 should also reuse what already exists: most steps of a new pipeline are modules someone has already written.</p>
@@ -369,10 +369,9 @@ the reference. The reference solution scores 100 on all 109 tasks.</p>
 <tr><th>eval task</th><th>tasks</th><th class=n>base</th><th class=n>phase 1</th><th class=n>phase 2</th></tr>
 {score_rows}
 </table>
-<div class="tcap"><b>Table 2.</b> The numbers behind Figure 1. Temperature 0.15, three seeds for phase 1 and 2,
-seed 0 for the base.</div>
+<div class="tcap"><b>Table 2.</b> The numbers behind Figure 1. Temperature 0.15, three seeds for every model.</div>
 
-<p>The base model almost never finishes. It ran out of turns on 107 of 109 tasks. Ours scores 85.6 on modules and 99.4 on wrapping a registry
+<p>The base model almost never finishes: on seed 0 it ran out of turns on 107 of 109 tasks. Ours scores 85.6 on modules and 99.4 on wrapping a registry
 workflow into a pipeline.</p>
 <p>Phase 2 improved all five scores over phase 1, by 2 to 9 points. Each gain is inside its 95% confidence interval
 (paired bootstrap over tasks), so we read phase 2 as a small improvement, not a proven one. It cut repeated edits by
@@ -406,7 +405,6 @@ failure, the model called the same GATK process twice in one workflow without an
 <ul>
 <li>Most scores rest on 16 tasks and three seeds, so their confidence intervals are about ±10 points.</li>
 <li>Stub runs check structure, not the tool commands. The real runs cover five pipelines only.</li>
-<li>The base model's score is from one seed so far.</li>
 <li>nf-core is public, so Devstral may have seen the untyped originals of the 8 eval workflows added before its
 release. It cannot have seen their typed form.</li>
 </ul>
