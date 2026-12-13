@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Teaching Devstral Small 2 to write typed Nextflow</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Newsreader:opsz,wght@6..72,600&display=swap" rel="stylesheet">
+<style>
+:root { --ink:#191919; --ink2:#666666; --rule:#e2e2e2; --accent:#257de0; }
+* { box-sizing:border-box; }
+body { margin:0; background:#fff; color:var(--ink); font:17px/1.62 Inter, system-ui, -apple-system, "Segoe UI",
+  sans-serif; }
+main { max-width:740px; margin:0 auto; padding:56px 22px 90px; }
+h1, h2 { font-family:Newsreader, Georgia, "Times New Roman", serif; font-weight:600; letter-spacing:-0.01em; }
+h1 { font-size:36px; line-height:1.18; margin:0 0 14px; }
+h2 { font-size:25px; margin:48px 0 10px; counter-increment:sec; }
+h2::before { content:counter(sec) ". "; color:var(--ink2); }
+h2.nonum::before { content:none; }
+h3 { font-size:17px; margin:28px 0 6px; }
+.byline { color:var(--ink2); font-size:15px; margin-bottom:28px; }
+.tldr { border-left:3px solid var(--accent); padding:4px 0 4px 16px; margin:24px 0; }
+figure { margin:30px 0; }
+figure svg { width:100%; height:auto; display:block; }
+figcaption { font-size:14.5px; color:var(--ink2); margin-top:10px; line-height:1.5; }
+figcaption b { color:var(--ink); }
+table { border-collapse:collapse; width:100%; font-size:15px; margin:18px 0 6px; }
+th, td { text-align:left; padding:6px 10px 6px 0; border-bottom:1px solid var(--rule); vertical-align:top; }
+th { font-weight:600; border-bottom:1.5px solid var(--ink); }
+td.n, th.n { text-align:right; font-variant-numeric:tabular-nums; }
+.tcap { font-size:14.5px; color:var(--ink2); margin-bottom:24px; }
+code { font:14px/1.4 ui-monospace, "SF Mono", Menlo, monospace; background:#f4f4f4; padding:1px 4px;
+  border-radius:3px; }
+pre { background:#f6f6f6; padding:14px 16px; border-radius:6px; overflow-x:auto; font-size:13.5px; }
+pre code { background:none; padding:0; }
+a { color:var(--accent); }
+svg text { font-family:Inter, system-ui, -apple-system, sans-serif; fill:var(--ink); }
+svg .lg { font-size:12.5px; fill:var(--ink2); }
+svg .ax { font-size:11.5px; fill:var(--ink2); }
+svg .rl { font-size:13.5px; }
+svg .rs { font-size:12px; fill:var(--ink2); }
+svg .vl { font-size:12px; fill:var(--ink2); }
+svg .b { font-weight:600; fill:var(--ink); }
+svg .bt { font-size:14px; font-weight:600; }
+svg .bx { font-size:12px; fill:var(--ink2); }
+svg .num { font-size:12px; font-weight:700; fill:#fff; }
+svg .hero { font-size:30px; font-weight:600; }
+svg .mono { font-family:ui-monospace, "SF Mono", Menlo, monospace; font-size:11.5px; }
+</style>
+</head>
+<body>
+<main>
+<!-- TODO before publishing: model and fork links, X post, base seeds 1-2. -->
+<h1>Teaching Devstral Small 2 to write typed Nextflow</h1>
+<div class="byline">@michele1993, @bentsherman, @mathysgrapotte, @NicoDeVeaux · White Circle Halo Competition,
+track <code>ft-mistral</code> · December 2026</div>
+
+<p class="tldr">We fine-tuned <code>Devstral-Small-2-24B-Instruct-2512</code> with Halo to work as a Nextflow
+coding agent. On 109 tasks it never saw, the base model scores between 0 and 6 out of 100; ours scores between 30
+and 99, depending on the task. When we ran five of the pipelines it wrote on real nf-core test data, 23 of 30 runs
+produced the right files. The base model's runs: 0 of 10.</p>
+
+<figure>
+<svg viewBox="0 0 680 339" role="img" aria-label="Score per task kind: base, after phase 1, after phase 2"><rect x="250" y="6" width="10" height="10" rx="2" fill="#b8b8b8"/><text x="265" y="15" class="lg">Base</text><rect x="313.4" y="6" width="10" height="10" rx="2" fill="#9fc4ef"/><text x="328.4" y="15" class="lg">After phase 1</text><rect x="436.2" y="6" width="10" height="10" rx="2" fill="#257de0"/><text x="451.2" y="15" class="lg">After phase 2 (submitted)</text><line x1="250.0" y1="28" x2="250.0" y2="311" stroke="#e6e6e6"/><text x="250.0" y="325" class="ax" text-anchor="middle">0</text><line x1="345.0" y1="28" x2="345.0" y2="311" stroke="#e6e6e6"/><text x="345.0" y="325" class="ax" text-anchor="middle">25</text><line x1="440.0" y1="28" x2="440.0" y2="311" stroke="#e6e6e6"/><text x="440.0" y="325" class="ax" text-anchor="middle">50</text><line x1="535.0" y1="28" x2="535.0" y2="311" stroke="#e6e6e6"/><text x="535.0" y="325" class="ax" text-anchor="middle">75</text><line x1="630.0" y1="28" x2="630.0" y2="311" stroke="#e6e6e6"/><text x="630.0" y="325" class="ax" text-anchor="middle">100</text><text x="238" y="56.5" class="rl" text-anchor="end">Write a module</text><text x="238" y="71.5" class="rs" text-anchor="end">45 tasks</text><path d="M250,34 H253.8 Q257.6,34 257.6,37.8 V41.2 Q257.6,45 253.8,45 H250 Z" fill="#b8b8b8"><title>Write a module, base: 2.0</title></path><text x="263.6" y="43.5" class="vl">2.0</text><path d="M250,47 H562.1600000000001 Q566.1600000000001,47 566.1600000000001,51 V54 Q566.1600000000001,58 562.1600000000001,58 H250 Z" fill="#9fc4ef"><title>Write a module, phase 1: 83.2</title></path><path d="M250,60 H571.28 Q575.28,60 575.28,64 V67 Q575.28,71 571.28,71 H250 Z" fill="#257de0"><title>Write a module, phase 2: 85.6</title></path><text x="581.28" y="69.5" class="vl b">85.6</text><text x="238" y="115.5" class="rl" text-anchor="end">Workflow from registry modules</text><text x="238" y="130.5" class="rs" text-anchor="end">16 tasks</text><path d="M250,93 H268.42 Q272.42,93 272.42,97 V100 Q272.42,104 268.42,104 H250 Z" fill="#b8b8b8"><title>Workflow from registry modules, base: 5.9</title></path><text x="278.42" y="102.5" class="vl">5.9</text><path d="M250,106 H426.12 Q430.12,106 430.12,110 V113 Q430.12,117 426.12,117 H250 Z" fill="#9fc4ef"><title>Workflow from registry modules, phase 1: 47.4</title></path><path d="M250,119 H435.24 Q439.24,119 439.24,123 V126 Q439.24,130 435.24,130 H250 Z" fill="#257de0"><title>Workflow from registry modules, phase 2: 49.8</title></path><text x="445.24" y="128.5" class="vl b">49.8</text><text x="238" y="174.5" class="rl" text-anchor="end">Workflow that needs new modules</text><text x="238" y="189.5" class="rs" text-anchor="end">16 tasks</text><rect x="250" y="152" width="1.5" height="11" fill="#b8b8b8"><title>Workflow that needs new modules, base: 0.0</title></rect><text x="256.0" y="161.5" class="vl">0.0</text><path d="M250,165 H345.94 Q349.94,165 349.94,169 V172 Q349.94,176 345.94,176 H250 Z" fill="#9fc4ef"><title>Workflow that needs new modules, phase 1: 26.3</title></path><path d="M250,178 H361.52 Q365.52,178 365.52,182 V185 Q365.52,189 361.52,189 H250 Z" fill="#257de0"><title>Workflow that needs new modules, phase 2: 30.4</title></path><text x="371.52" y="187.5" class="vl b">30.4</text><text x="238" y="233.5" class="rl" text-anchor="end">Pipeline around a registry workflow</text><text x="238" y="248.5" class="rs" text-anchor="end">16 tasks</text><rect x="250" y="211" width="1.5" height="11" fill="#b8b8b8"><title>Pipeline around a registry workflow, base: 0.0</title></rect><text x="256.0" y="220.5" class="vl">0.0</text><path d="M250,224 H600.9200000000001 Q604.9200000000001,224 604.9200000000001,228 V231 Q604.9200000000001,235 600.9200000000001,235 H250 Z" fill="#9fc4ef"><title>Pipeline around a registry workflow, phase 1: 93.4</title></path><path d="M250,237 H623.72 Q627.72,237 627.72,241 V244 Q627.72,248 623.72,248 H250 Z" fill="#257de0"><title>Pipeline around a registry workflow, phase 2: 99.4</title></path><text x="633.72" y="246.5" class="vl b">99.4</text><text x="238" y="292.5" class="rl" text-anchor="end">Pipeline whose workflow is missing</text><text x="238" y="307.5" class="rs" text-anchor="end">16 tasks</text><rect x="250" y="270" width="1.5" height="11" fill="#b8b8b8"><title>Pipeline whose workflow is missing, base: 0.0</title></rect><text x="256.0" y="279.5" class="vl">0.0</text><path d="M250,283 H361.9 Q365.9,283 365.9,287 V290 Q365.9,294 361.9,294 H250 Z" fill="#9fc4ef"><title>Pipeline whose workflow is missing, phase 1: 30.5</title></path><path d="M250,296 H394.96000000000004 Q398.96000000000004,296 398.96000000000004,300 V303 Q398.96000000000004,307 394.96000000000004,307 H250 Z" fill="#257de0"><title>Pipeline whose workflow is missing, phase 2: 39.2</title></path><text x="404.96000000000004" y="305.5" class="vl b">39.2</text></svg>
+<figcaption><b>Figure 1.</b> Mean score per task kind, 0 to 100, on 109 held-out tasks. Phase 1 and phase 2 are
+averaged over 3 seeds; the base over seed 0. One task flipping moves a 16-task score by about 6 points.</figcaption>
+</figure>
+
+<h2>Why Nextflow</h2>
+<p>Nextflow is the workflow language behind much of bioinformatics, and nf-core is its community library of
+modules, each wrapping one tool such as <code>samtools</code> or <code>bedtools</code>. Nextflow recently gained a
+typed syntax: typed process inputs and outputs, records, and static checks in <code>nextflow lint</code>. Little typed
+code is public yet, so models have not learned it: base Devstral Small 2 scores 6 or less out of 100 on
+every kind of task in our eval.</p>
+<p>We wanted a model that another agent can hand a request to, such as "write a module for this tool" or "build a
+pipeline that does these three steps", and get back code that lints, runs and follows nf-core's conventions. It
+should also reuse what already exists: most steps of a new pipeline are modules someone has already written.</p>
+
+<h2>The task</h2>
+<p>The model works in a sandbox with 8 tools. It can read and write files, run shell commands, search a registry of
+2,040 typed nf-core modules, and call <code>nextflow lint</code> and <code>nextflow run</code>. Each episode starts
+from one request written the way an orchestrating agent would phrase it: the tool, its inputs and outputs, its
+options and the software version. The model has 24 turns.</p>
+<p>Each of the five scores in Figure 1 covers one kind of request:</p>
+<ul>
+<li>write a single module for a tool;</li>
+<li>build a reusable workflow out of registry modules;</li>
+<li>build the same workflow with one or two of its modules removed from the registry, so the model writes them;</li>
+<li>build a runnable pipeline around a workflow that is in the registry;</li>
+<li>build that pipeline when the workflow is missing, so the model writes it and sometimes a module too.</li>
+</ul>
+
+<h2>Training</h2>
+<figure>
+<svg viewBox="0 0 680 300" role="img" aria-label="Training pipeline"><defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#666666"/></marker></defs><rect x="2" y="10" width="214" height="100" rx="8" fill="#f4f8fd" stroke="#257de0" stroke-width="1.5"/><circle cx="20" cy="29" r="10" fill="#257de0"/><text x="20" y="33" class="num" text-anchor="middle">1</text><text x="36" y="34" class="bt">Curate the data</text><text x="14" y="54" class="bx">typed port of nf-core:</text><text x="14" y="70" class="bx">2,040 modules, 116 workflows</text><text x="14" y="86" class="bx">split by tool family</text><rect x="233" y="10" width="214" height="100" rx="8" fill="#f4f8fd" stroke="#257de0" stroke-width="1.5"/><circle cx="251" cy="29" r="10" fill="#257de0"/><text x="251" y="33" class="num" text-anchor="middle">2</text><text x="267" y="34" class="bt">Build gold episodes</text><text x="245" y="54" class="bx">reference code as agent episodes,</text><text x="245" y="70" class="bx">every tool really run</text><text x="245" y="86" class="bx">1,351 rows</text><rect x="464" y="10" width="214" height="100" rx="8" fill="#f4f8fd" stroke="#257de0" stroke-width="1.5"/><circle cx="482" cy="29" r="10" fill="#257de0"/><text x="482" y="33" class="num" text-anchor="middle">3</text><text x="498" y="34" class="bt">SFT phase 1</text><text x="476" y="54" class="bx">LoRA on Devstral Small 2</text><text x="476" y="70" class="bx">4×H100, under 1 h</text><line x1="216" y1="60" x2="229" y2="60" stroke="#666666" stroke-width="1.5" marker-end="url(#ah)"/><line x1="447" y1="60" x2="460" y2="60" stroke="#666666" stroke-width="1.5" marker-end="url(#ah)"/><rect x="464" y="170" width="214" height="100" rx="8" fill="#f4f8fd" stroke="#257de0" stroke-width="1.5"/><circle cx="482" cy="189" r="10" fill="#257de0"/><text x="482" y="193" class="num" text-anchor="middle">4</text><text x="498" y="194" class="bt">Sample its own episodes</text><text x="476" y="214" class="bx">124 held-out pool tasks,</text><text x="476" y="230" class="bx">keep only verified successes,</text><text x="476" y="246" class="bx">restart where it got stuck</text><rect x="233" y="170" width="214" height="100" rx="8" fill="#f4f8fd" stroke="#257de0" stroke-width="1.5"/><circle cx="251" cy="189" r="10" fill="#257de0"/><text x="251" y="193" class="num" text-anchor="middle">5</text><text x="267" y="194" class="bt">SFT phase 2</text><text x="245" y="214" class="bx">from base again, on 1,683 rows:</text><text x="245" y="230" class="bx">phase 1 + 332 new rows</text><rect x="2" y="170" width="214" height="100" rx="8" fill="#ffffff" stroke="#666666" stroke-width="1.5"/><text x="14" y="194" class="bt">Evaluate</text><text x="14" y="214" class="bx">109 tasks the model never saw,</text><text x="14" y="230" class="bx">stub runs and real runs</text><line x1="571.0" y1="110" x2="571.0" y2="166" stroke="#666666" stroke-width="1.5" marker-end="url(#ah)"/><line x1="464" y1="220" x2="451" y2="220" stroke="#666666" stroke-width="1.5" marker-end="url(#ah)"/><line x1="233" y1="220" x2="220" y2="220" stroke="#666666" stroke-width="1.5" marker-end="url(#ah)"/><path d="M42,110 V166" stroke="#666666" stroke-width="1.5" stroke-dasharray="4 4" fill="none" marker-end="url(#ah)"/><text x="52" y="144.0" class="bx">held-out split</text></svg>
+<figcaption><b>Figure 2.</b> The training pipeline. Steps 4 and 5 use the phase 1 model to make new training rows
+from tasks held out of phase 1, never from eval tasks.</figcaption>
+</figure>
+<p>Our team maintains a typed port of nf-core: 2,040 modules and 116 workflows, with stub tests. That port is
+the source of every answer the model trains on. No model wrote any of the training code. We split the corpus first:
+workflows that share a module, or look alike, always land on the same side, and modules are split by tool family,
+so no eval tool appears in training.</p>
+<p>From the training side we built 1,351 gold episodes: a request (written by Claude, from a card that lists the
+tool's facts), then the tool calls an agent would make to reach the reference solution, with every tool result
+coming from actually running the tool. Phase 1 trains Devstral on these with LoRA (rank 64), one epoch at 32k
+tokens, on 4 H100s in under an hour with Halo's FSDP2 SFT.</p>
+<p>The phase 1 model was good at clean tasks and bad at recovering. When its first fix to a lint error failed, it
+tended to repeat the same edit until it ran out of turns. So in phase 2 we let it teach itself. We sampled it many
+times on 124 tasks held out of phase 1 and kept 170 episodes that passed our scorer. We also took 245 points where
+it was stuck on a lint error it had already tried to fix, restarted it from there at higher temperature, and kept
+43 continuations that recovered and finished correctly. With 119 gold rows for the same tasks, that is 332 new
+rows. Phase 2 retrains from the base model on all 1,683 rows, with the same recipe.</p>
+
+<h2>How we score an episode</h2>
+<p>We don't use an LLM judge. After an episode we rebuild a clean workspace with only the files the model wrote,
+throw away any edits it made to the registry and any tests it wrote for itself, and run the code. A stub run
+executes each process's <code>stub:</code> block in place of the real command, which checks that the code parses,
+the channels are wired right and the outputs are named and published as the reference publishes them.</p>
+
+<figure>
+<svg viewBox="0 0 680 230" role="img" aria-label="Points per check in one task score"><path d="M120.0,15.0 A100,100 0 0 1 120.0,215.0 L120.0,175.0 A60,60 0 0 0 120.0,55.0 Z" fill="#257de0" stroke="#fff" stroke-width="2"><title>Outputs match the reference: 50 points</title></path><path d="M120.0,215.0 A100,100 0 0 1 39.1,173.8 L71.5,150.3 A60,60 0 0 0 120.0,175.0 Z" fill="#f47230" stroke="#fff" stroke-width="2"><title>Lint: 15 points</title></path><path d="M39.1,173.8 A100,100 0 0 1 24.9,84.1 L62.9,96.5 A60,60 0 0 0 71.5,150.3 Z" fill="#00b894" stroke="#fff" stroke-width="2"><title>Conventions: 15 points</title></path><path d="M24.9,84.1 A100,100 0 0 1 61.2,34.1 L84.7,66.5 A60,60 0 0 0 62.9,96.5 Z" fill="#f2a600" stroke="#fff" stroke-width="2"><title>Reuse: 10 points</title></path><path d="M61.2,34.1 A100,100 0 0 1 120.0,15.0 L120.0,55.0 A60,60 0 0 0 84.7,66.5 Z" fill="#ee7fac" stroke="#fff" stroke-width="2"><title>Interface: 10 points</title></path><text x="120" y="113" class="hero" text-anchor="middle">100</text><text x="120" y="131" class="ax" text-anchor="middle">points per task</text><rect x="260" y="19" width="12" height="12" rx="2" fill="#257de0"/><text x="282" y="30" class="rl">Outputs match the reference</text><text x="670" y="30" class="rl b" text-anchor="end">50</text><text x="282" y="46" class="rs">the gate: below it, the task scores 0</text><rect x="260" y="61" width="12" height="12" rx="2" fill="#f47230"/><text x="282" y="72" class="rl">Lint</text><text x="670" y="72" class="rl b" text-anchor="end">15</text><text x="282" y="88" class="rs">nextflow lint finds no errors (10) and no warnings (5)</text><rect x="260" y="103" width="12" height="12" rx="2" fill="#00b894"/><text x="282" y="114" class="rl">Conventions</text><text x="670" y="114" class="rl b" text-anchor="end">15</text><text x="282" y="130" class="rs">the corpus's own style and layout checkers</text><rect x="260" y="145" width="12" height="12" rx="2" fill="#f2a600"/><text x="282" y="156" class="rl">Reuse</text><text x="670" y="156" class="rl b" text-anchor="end">10</text><text x="282" y="172" class="rs">imports the registry modules it should, defines none it shouldn't</text><rect x="260" y="187" width="12" height="12" rx="2" fill="#ee7fac"/><text x="282" y="198" class="rl">Interface</text><text x="670" y="198" class="rl b" text-anchor="end">10</text><text x="282" y="214" class="rs">inputs and outputs of new modules match the reference</text></svg>
+<figcaption><b>Figure 3.</b> Points per check in one task's score. Half the points are for outputs that match the
+reference solution, and none of the other checks count unless the outputs match.</figcaption>
+</figure>
+
+<p>For a module or workflow, the corpus's own stub test runs against the model's code and every record it prints
+(ids, field names, file names) must equal the reference's. For a pipeline, every published file must match by path
+and content. Only then do the other 50 points count: lint, the corpus's convention checker, whether the model
+reused the registry modules it should have, and whether the modules it wrote expose the same inputs and outputs as
+the reference. The reference solution scores 100 on all 109 tasks.</p>
+
+<h2>Results</h2>
+<table>
+<tr><th>task</th><th>tasks</th><th class=n>base</th><th class=n>phase 1</th><th class=n>phase 2</th></tr>
+<tr><td>Write a module</td><td>45</td><td class=n>2.0</td><td class=n>83.2</td><td class=n><b>85.6</b></td></tr><tr><td>Workflow from registry modules</td><td>16</td><td class=n>5.9</td><td class=n>47.4</td><td class=n><b>49.8</b></td></tr><tr><td>Workflow that needs new modules</td><td>16</td><td class=n>0.0</td><td class=n>26.3</td><td class=n><b>30.4</b></td></tr><tr><td>Pipeline around a registry workflow</td><td>16</td><td class=n>0.0</td><td class=n>93.4</td><td class=n><b>99.4</b></td></tr><tr><td>Pipeline whose workflow is missing</td><td>16</td><td class=n>0.0</td><td class=n>30.5</td><td class=n><b>39.2</b></td></tr>
+</table>
+<div class="tcap"><b>Table 1.</b> The numbers behind Figure 1. Temperature 0.15, three seeds for phase 1 and 2,
+seed 0 for the base.</div>
+
+<p>The base model almost never finishes. It ran out of turns on 107 of 109 tasks. Ours scores 85.6 on modules and 99.4 on wrapping a registry
+workflow into a pipeline.</p>
+<p>Phase 2 improved all five scores over phase 1, by 2 to 9 points. Each gain is inside its 95% confidence interval
+(paired bootstrap over tasks), so we read phase 2 as a small improvement, not a proven one. It cut repeated edits by
+15% and context overflows by 28%, but hit the 24-turn limit twice as often (23 episodes against 11 of 327): episodes
+that used to overflow now run out of turns.</p>
+<p>The hard cases are the ones where the model has to write modules and wire them together in the same episode:
+30 and 39 points.</p>
+
+<h3>Real runs</h3>
+<p>A stub run never executes the tools, so we also ran five of the eval pipelines for real. Each process runs in
+the container that matches the software versions its module declares, pinned by digest, on small inputs from
+nf-core/test-datasets. A run passes when it exits cleanly and publishes the reference's files with the reference's
+content.</p>
+
+<figure>
+<svg viewBox="0 0 680 294" role="img" aria-label="Real runs passed per pipeline"><rect x="270" y="4" width="10" height="10" rx="2" fill="#b8b8b8"/><text x="285" y="13" class="lg">Base</text><rect x="333.4" y="4" width="10" height="10" rx="2" fill="#257de0"/><text x="348.4" y="13" class="lg">Ours</text><text x="258" y="43" class="rl mono" text-anchor="end">bam_methyldackel</text><rect x="270" y="30" width="360" height="11" rx="3" fill="#f2f2f2"/><rect x="270" y="30" width="1.5" height="11" fill="#b8b8b8"><title>bam_methyldackel, base, seed 0: 0 of 2 passed</title></rect><text x="638" y="39.5" class="vl">0 / 2</text><rect x="270" y="43" width="360" height="11" rx="3" fill="#f2f2f2"/><path d="M270,43 H626.0 Q630.0,43 630.0,47 V50 Q630.0,54 626.0,54 H270 Z" fill="#257de0"><title>bam_methyldackel, ours, seeds 0-2: 6 of 6 passed</title></path><text x="638" y="52.5" class="vl b">6 / 6</text><text x="258" y="93" class="rl mono" text-anchor="end">bedgraph_bedclip_bedgraphtobigwig</text><rect x="270" y="80" width="360" height="11" rx="3" fill="#f2f2f2"/><rect x="270" y="80" width="1.5" height="11" fill="#b8b8b8"><title>bedgraph_bedclip_bedgraphtobigwig, base, seed 0: 0 of 2 passed</title></rect><text x="638" y="89.5" class="vl">0 / 2</text><rect x="270" y="93" width="360" height="11" rx="3" fill="#f2f2f2"/><path d="M270,93 H626.0 Q630.0,93 630.0,97 V100 Q630.0,104 626.0,104 H270 Z" fill="#257de0"><title>bedgraph_bedclip_bedgraphtobigwig, ours, seeds 0-2: 6 of 6 passed</title></path><text x="638" y="102.5" class="vl b">6 / 6</text><text x="258" y="143" class="rl mono" text-anchor="end">bed_scatter_bedtools</text><rect x="270" y="130" width="360" height="11" rx="3" fill="#f2f2f2"/><rect x="270" y="130" width="1.5" height="11" fill="#b8b8b8"><title>bed_scatter_bedtools, base, seed 0: 0 of 2 passed</title></rect><text x="638" y="139.5" class="vl">0 / 2</text><rect x="270" y="143" width="360" height="11" rx="3" fill="#f2f2f2"/><path d="M270,143 H566.0 Q570.0,143 570.0,147 V150 Q570.0,154 566.0,154 H270 Z" fill="#257de0"><title>bed_scatter_bedtools, ours, seeds 0-2: 5 of 6 passed</title></path><text x="638" y="152.5" class="vl b">5 / 6</text><text x="258" y="193" class="rl mono" text-anchor="end">bam_applybqsr</text><rect x="270" y="180" width="360" height="11" rx="3" fill="#f2f2f2"/><rect x="270" y="180" width="1.5" height="11" fill="#b8b8b8"><title>bam_applybqsr, base, seed 0: 0 of 2 passed</title></rect><text x="638" y="189.5" class="vl">0 / 2</text><rect x="270" y="193" width="360" height="11" rx="3" fill="#f2f2f2"/><path d="M270,193 H446.0 Q450.0,193 450.0,197 V200 Q450.0,204 446.0,204 H270 Z" fill="#257de0"><title>bam_applybqsr, ours, seeds 0-2: 3 of 6 passed</title></path><text x="638" y="202.5" class="vl b">3 / 6</text><text x="258" y="243" class="rl mono" text-anchor="end">gtf_hybridmerge_gffcompare</text><rect x="270" y="230" width="360" height="11" rx="3" fill="#f2f2f2"/><rect x="270" y="230" width="1.5" height="11" fill="#b8b8b8"><title>gtf_hybridmerge_gffcompare, base, seed 0: 0 of 2 passed</title></rect><text x="638" y="239.5" class="vl">0 / 2</text><rect x="270" y="243" width="360" height="11" rx="3" fill="#f2f2f2"/><path d="M270,243 H446.0 Q450.0,243 450.0,247 V250 Q450.0,254 446.0,254 H270 Z" fill="#257de0"><title>gtf_hybridmerge_gffcompare, ours, seeds 0-2: 3 of 6 passed</title></path><text x="638" y="252.5" class="vl b">3 / 6</text></svg>
+<figcaption><b>Figure 4.</b> Real runs that produced the reference's files, per pipeline. Each pipeline is two
+tasks (workflow in the registry, workflow missing); ours ran 3 seeds, the base seed 0.</figcaption>
+</figure>
+
+<table>
+<tr><th>pipeline</th><th>what it does</th></tr>
+<tr><td><code>bam_methyldackel</code></td><td>methylation calls on a SARS-CoV-2 BAM (MethylDackel)</td></tr><tr><td><code>bedgraph_bedclip_bedgraphtobigwig</code></td><td>clip a bedGraph and convert it to bigWig (UCSC tools)</td></tr><tr><td><code>bed_scatter_bedtools</code></td><td>split a BED file into interval chunks (bedtools)</td></tr><tr><td><code>bam_applybqsr</code></td><td>base-quality recalibration of a human BAM (GATK4)</td></tr><tr><td><code>gtf_hybridmerge_gffcompare</code></td><td>merge GTF annotations and compare them to a reference (gffcompare)</td></tr>
+</table>
+<div class="tcap"><b>Table 2.</b> The five pipelines run for real.</div>
+
+<p>Ours passed 23 of 30: 14 of 15 when the workflow was in the registry, 9 of 15 when it had to write it. In one
+failure, the model called the same GATK process twice in one workflow without an alias, which Nextflow refuses.</p>
+
+<h2>Limits</h2>
+<ul>
+<li>Most scores rest on 16 tasks and three seeds, so their confidence intervals are about ±10 points.</li>
+<li>Stub runs check structure, not the tool commands. The real runs cover five pipelines only.</li>
+<li>The base model's score is from one seed so far.</li>
+<li>nf-core is public, so Devstral may have seen the untyped originals of some eval items. All 45 eval modules and
+8 of the 16 eval workflows were added to nf-core in or after the month Devstral Small 2 was released.</li>
+</ul>
+
+<h2 class="nonum">How to reproduce</h2>
+<p>The eval is one command per model. It needs one 80 GB GPU and docker, and no token.</p>
+<pre><code>python3 nf/eval/judge.py --model halo-nf-org/devstral-small-2-24b-instruct-2512-bf16 --out /tmp/nf-eval/base
+python3 nf/eval/judge.py --model halo-nf-org/devstral-small-2-nextflow-agent --out /tmp/nf-eval/tuned \
+    --compare-to /tmp/nf-eval/base --real-runs</code></pre>
+<p>Training uses the Halo config <code>nf/configs/devstral-full-phase2b-lora.yaml</code> on
+<code>halo-nf-org/nf-sft-full-phase2b</code>, seed 42. The scorer, task split and contamination checks are described
+in <code>nf/eval/README.md</code>, and each experiment in <code>nf/experiments/</code>.</p>
+
+<h2 class="nonum">Third-party materials</h2>
+<ul>
+<li><code>mistralai/Devstral-Small-2-24B-Instruct-2512</code> (Apache-2.0), the base model</li>
+<li>nf-core/modules (MIT), the source of our typed modules and workflows</li>
+<li>nf-core/test-datasets, the inputs for the real runs</li>
+<li>Nextflow 26.10.7, Halo 1.3.0, vLLM 0.32.0</li>
+<li>Claude Opus 5.5 (Claude Code), which wrote the task requests and helped build the project</li>
+</ul>
+
+<h2 class="nonum">Platforms used</h2>
+<table>
+<tr><th>platform</th><th>what we used it for</th></tr>
+<tr><td>Modal</td><td>All GPU work on H100s: training (about 3.5 GPU-hours per run), sampling the model's own
+episodes, and eval serving</td></tr>
+<tr><td>Hugging Face</td><td>Datasets, eval corpus, model and this writeup</td></tr>
+<tr><td>Weights &amp; Biases</td><td>Training and eval tracking</td></tr>
+<tr><td>Anthropic (Claude Code)</td><td>Coding agent and task-request writing</td></tr>
+</table>
+</main>
+</body>
+</html>
