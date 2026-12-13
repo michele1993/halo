@@ -5,7 +5,7 @@
 # gold rows + the 170 rejection-sampling rows of checkpoint-66 (EXP-008) + the stuck-point rows of EXP-009
 # (checkpoint-66's own fixes after its first fix of a lint error failed; the prefix up to that point is masked).
 # Turns that write a module whose real command a review judged broken are masked. Test: the 109 val r1 rows.
-# 1,683 train rows (1,351 + 119 + 170 + 43), pushed as halo-nf-org/nf-sft-full-phase2b@0b1c49fa.
+# 1,683 train rows (1,351 + 119 + 170 + 43), pushed as halo-nf-org/nf-sft-full-phase2b@da67cd8f.
 # Masked turns need the offline bake (halo_setup/modal/modal_bake.py volume --name nf-sft-full-phase2b --train/--test
 # for local files); Halo refuses a preprocessed dataset named by a Hub id, so `dataset:` is the bake's Volume path.
 # Launch (team launcher only; anything over 1 GPU needs the user's OK):

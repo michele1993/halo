@@ -73,7 +73,7 @@
     "final": null,
     "bf16": "4ac780376f4a5e79aeffcf6e8adc318a76b681a7",
     "full": "30aab272ca9764004a4bd9496aac240328bf71b0",
-    "phase2b": "0b1c49faef654e09de91688a9d7b963ff057f100"
+    "phase2b": "da67cd8f1db8d3b48ecd6cc0b11d400b2c78b337"
   },
   "bake": {
     "max_length": 32768,
