@@ -8,11 +8,9 @@ Read nf/README.md first. The repo root CLAUDE.md is Halo's and still applies to 
   or longer than 4 h without the user's explicit OK, and stop apps you started (`modal app stop`) when done.
 - Training recipes are plain Halo YAML in nf/configs/ (judges retrain from them). No wrapper config systems.
 - Never commit data, checkpoints, keys or files over 10 MB. Datasets and models go to the team HF org.
-- Before making `halo-nf-org/nf-eval-corpus` public, squash its history first
-  (`HfApi().super_squash_history(repo_id="halo-nf-org/nf-eval-corpus", repo_type="dataset")`, irreversible): its
-  first revisions (`820228e1`, `6cecfc6b`) hold internal files that must not be published. Do it only after no run
-  pins those revisions, then check that `nf/eval/corpus_pin.json` still resolves (squashing makes a new revision id:
-  re-pin it).
+- To drop a public HF repo's history, delete the repo and recreate it from its verified current files, then re-pin
+  every revision id that names it (`nf/eval/corpus_pin.json`, `nf/halo_setup/pins.json`). `super_squash_history`
+  is not enough: the old revisions stay downloadable by their full id.
 - Never print, echo or store keys. Keys come from 1Password via `op run --env-file=nf/secrets.op.env -- ...`.
 - Never push to the `public` remote. Push to `origin` only, on a `<name>/<topic>` branch, and open a PR into `work`.
 - Don't change what a training method, reward or eval computes without the user's approval.
