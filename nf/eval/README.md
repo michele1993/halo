@@ -122,6 +122,23 @@ Outputs land in `--out`, which must be a new folder: `summary.json` and `summary
 refuses a port that is already in use, and stops its server when it exits or is killed. Episodes are sampled at
 temperature 0.15, so the seeds differ.
 
+### Real runs
+
+The five scores come from stub runs: no tool ever executes. `--real-runs` adds a sixth number, reported apart in
+`real_runs.md`: the episodes of five pipelines (`bed_scatter_bedtools`, `bedgraph_bedclip_bedgraphtobigwig`,
+`gtf_hybridmerge_gffcompare`, `bam_methyldackel`, `bam_applybqsr`; 10 tasks per seed) run for real on small
+nf-core test inputs, after the server has stopped. `real_run.py` downloads the inputs from nf-core/test-datasets at a
+pinned commit (sha256-checked) and pulls eight docker images pinned by digest (`real_run_pin.json`).
+
+- Each process runs in the pinned image whose packages and versions are exactly the ones its `conda` line declares
+  (the channel is ignored); a process that declares anything else fails the run.
+- A task passes when the run exits 0 and publishes gold's files with gold's content. A BAM or CRAM is compared by
+  its decoded reads, its index by path, and a file whose content differs between two gold runs by path.
+- A task whose gold run fails is reported unscorable and not counted.
+
+The task work folders live under `--work`: a docker VM that shares only some host folders (Colima, Docker Desktop)
+must share that one, or `real_run.py` stops with the fix.
+
 ### Fresh items
 
 `fresh.py` writes tasks the eval does not use, drawn from the same held-out workflows: a workflow with one or two
@@ -179,6 +196,7 @@ eval against it in one command; see its docstring. Tests: `python3 -I -m unittes
 | `corpus_pin.json`, `fetch_corpus.py` | the corpus commit and its HF tarball; the fetch script (the corpus is not in git) |
 | `toolchain_pin.json`, `fetch_toolchain.py` | the pinned JDK and Nextflow downloads; the fetch script |
 | `judge.py`, `fresh.py` | the one-command eval; fresh tasks from the held-out workflows |
+| `real_run.py`, `real_run_pin.json` | real runs of five pipelines (`--real-runs`); their pinned inputs and images |
 
 ## Licences
 

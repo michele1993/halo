@@ -11,6 +11,8 @@ server. Outputs go to --out, outside the repository.
     python3 nf/eval/judge.py --model <tuned repo or dir> --out /tmp/nf-eval/tuned --compare-to /tmp/nf-eval/base
     # fresh items (fresh.py) instead of the 109 eval tasks
     python3 nf/eval/judge.py --model <...> --tasks fresh.jsonl --out /tmp/nf-eval/fresh
+    # plus real runs of five pipelines (real_run.py; docker), reported beside the five scores
+    python3 nf/eval/judge.py --model <...> --out /tmp/nf-eval/tuned --real-runs
 
 Serving (--serve): `docker` runs Halo's public vLLM image with `docker run --gpus`; `local` runs a `vllm` already on
 PATH (for example inside that image); `auto` takes local when `vllm` is on PATH, else docker. --base-url skips serving
@@ -269,6 +271,14 @@ def eval_command(a, base_url: str) -> list[str]:
     return cmd
 
 
+def real_run_commands(a, work: Path) -> tuple[list[str], list[str]]:
+    """(fetch the inputs and images, check the run's episodes) with real_run.py."""
+    base = [sys.executable, "-I", str(HERE / "real_run.py")]
+    inputs = ["--inputs", str(work / "real-inputs")]
+    scratch = work / "real-scratch"
+    return [*base, "fetch", *inputs], [*base, "check", "--run", str(a.out), *inputs, "--scratch", str(scratch)]
+
+
 def pick_serve(serve: str) -> str:
     if serve != "auto":
         return serve
@@ -306,6 +316,11 @@ def main(argv: list[str] | None = None) -> int:
         help="toolchain, corpus and model-folder cache",
     )
     ap.add_argument(
+        "--real-runs",
+        action="store_true",
+        help="also run five pipelines for real on nf-core test inputs (docker; real_run.py), reported apart",
+    )
+    ap.add_argument(
         "--dry-run",
         action="store_true",
         help="print the serve and eval commands; starts nothing (a local HF-format folder still gets its params folder)",
@@ -339,10 +354,14 @@ def main(argv: list[str] | None = None) -> int:
             )
         else:
             serve_cmd = ["vllm", "serve", *vllm_serve_args(resolved, port=a.port, tensor_parallel=a.tensor_parallel)]
+    real_fetch, real_check = real_run_commands(a, work)
     if a.dry_run:
         if serve:
             print("serve:", " ".join(serve_cmd))
         print("eval: ", " ".join(eval_command(a, base_url)))
+        if a.real_runs:
+            print("real: ", " ".join(real_fetch))
+            print("real: ", " ".join(real_check))
         return 0
     if (a.out / "scores.jsonl").exists() or (a.out / "trajectories.jsonl").exists():
         raise SystemExit("%s holds an earlier run (run_eval.py appends to it): pass a new --out" % a.out)
@@ -352,6 +371,11 @@ def main(argv: list[str] | None = None) -> int:
         signal.signal(sig, _exit_on_signal)
     ensure_toolchain(env, work / "toolchain")
     ensure_corpus(env, work / "corpus")
+    if a.real_runs:
+        if not shutil.which("docker"):
+            raise SystemExit("--real-runs needs `docker` on PATH")
+        (work / "real-scratch").mkdir(parents=True, exist_ok=True)
+        subprocess.run(real_fetch, env=env, cwd=HERE, check=True)
     a.out.mkdir(parents=True, exist_ok=True)
     log = a.out / "vllm.log"
     try:
@@ -371,7 +395,6 @@ def main(argv: list[str] | None = None) -> int:
         if rc == 0 and a.compare_to:
             summary = [sys.executable, "-I", str(HERE / "run_eval.py"), "summary", "--out", str(a.out)]
             rc = subprocess.run([*summary, "--base", str(a.compare_to.resolve())], env=env, cwd=HERE).returncode
-        return rc
     finally:
         if container:
             with open(log, "w") as fh:
@@ -384,6 +407,13 @@ def main(argv: list[str] | None = None) -> int:
             except subprocess.TimeoutExpired:
                 proc.kill()
                 proc.wait()
+    if rc == 0 and a.real_runs:  # after the server stopped: the real runs need no model
+        print("real:", " ".join(real_check), flush=True)
+        rc = subprocess.run(real_check, env=env, cwd=HERE).returncode
+        base_md = a.compare_to.resolve() / "real_runs.md" if a.compare_to else None
+        if base_md and base_md.is_file():
+            print("\nbase (%s):\n%s" % (a.compare_to, base_md.read_text()))
+    return rc
 
 
 if __name__ == "__main__":

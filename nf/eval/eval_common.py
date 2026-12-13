@@ -132,13 +132,37 @@ def _read_results(d: Path) -> dict[str, bytes]:
     return out
 
 
+def _docker_env() -> tuple[str, dict[str, str]]:
+    """(the directory holding `docker`, the docker client settings to keep): the run's HOME is a scratch dir, so
+    the client's config dir (contexts, e.g. Docker Desktop's socket) is named explicitly."""
+    docker = shutil.which("docker")
+    if not docker:
+        raise FileNotFoundError("a real run needs `docker` on PATH")
+    keep = {k: os.environ[k] for k in ("DOCKER_HOST", "DOCKER_CONTEXT", "DOCKER_CERT_PATH") if k in os.environ}
+    keep["DOCKER_CONFIG"] = os.environ.get("DOCKER_CONFIG") or os.path.expanduser("~/.docker")
+    return os.path.dirname(docker), keep
+
+
 def nextflow_run(
-    cwd: Path, args: list[str], *, scratch_parent: Path | None = None, timeout: int = RUN_TIMEOUT_S
+    cwd: Path,
+    args: list[str],
+    *,
+    scratch_parent: Path | None = None,
+    timeout: int = RUN_TIMEOUT_S,
+    real_config: Path | None = None,
 ) -> RunResult:
-    """`nextflow -q run main.nf -stub <args>` in `cwd`, with its own cache, work dir, log and output dir."""
+    """`nextflow -q run main.nf -stub <args>` in `cwd`, with its own cache, work dir, log and output dir.
+    With `real_config`: a real run instead (no `-stub`, that config added with `-c`, `docker` in place of the
+    stand-ins on PATH)."""
     scratch = Path(tempfile.mkdtemp(prefix="evalrun-", dir=str(scratch_parent) if scratch_parent else None))
     try:
-        env = nextflow_tools.nextflow_env(scratch, path_prefix=str(STANDINS))
+        if real_config is None:
+            env = nextflow_tools.nextflow_env(scratch, path_prefix=str(STANDINS))
+            mode = ["-stub"]
+        else:
+            docker_dir, docker_env = _docker_env()
+            env = {**nextflow_tools.nextflow_env(scratch, path_prefix=docker_dir), **docker_env}
+            mode = ["-c", str(real_config)]
         env["NXF_CACHE_DIR"] = str(scratch / "cache")
         cmd = [
             nextflow_tools.toolchain()["NF_26107"],
@@ -147,7 +171,7 @@ def nextflow_run(
             "-q",
             "run",
             "main.nf",
-            "-stub",
+            *mode,
             "-w",
             str(scratch / "work"),
             "-output-dir",

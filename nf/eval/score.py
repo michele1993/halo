@@ -61,6 +61,7 @@ import re
 import shutil
 import sys
 import tempfile
+from collections.abc import Callable
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -207,10 +208,22 @@ def _digest(rel: str, b: bytes) -> str:
 # ----------------------------------------------------------------------------- run targets
 
 
-def run_target(root: Path, target: str, scratch: Path) -> dict:
-    """`pipeline`: the launcher with params.yaml; `tests/<path>`: a harness entry, from its folder."""
+def run_target(
+    root: Path,
+    target: str,
+    scratch: Path,
+    *,
+    real_config: Path | None = None,
+    timeout: int = C.RUN_TIMEOUT_S,
+    normalize: Callable[[str, bytes], bytes] | None = None,
+) -> dict:
+    """`pipeline`: the launcher with params.yaml; `tests/<path>`: a harness entry, from its folder. `real_config`
+    makes the pipeline run real (`eval_common.nextflow_run`); `normalize(rel, bytes)` replaces a published file's
+    bytes before its digest."""
     if target == "pipeline":
-        r = C.nextflow_run(root, ["-params-file", "params.yaml"], scratch_parent=scratch)
+        r = C.nextflow_run(
+            root, ["-params-file", "params.yaml"], scratch_parent=scratch, real_config=real_config, timeout=timeout
+        )
     else:
         if not (root / target / "main.nf").is_file():
             return {"ok": False, "lines": [], "files": {}, "error": "no %s/main.nf" % target}
@@ -218,11 +231,14 @@ def run_target(root: Path, target: str, scratch: Path) -> dict:
     err = ""
     if not r.ok:
         tail = [ln for ln in (r.stdout + "\n" + r.stderr).splitlines() if ln.strip()]
+        if real_config is not None and "Command error:" in tail:  # a real run's cause: the task's stderr
+            i = tail.index("Command error:")
+            tail = tail[i + 1 : next((k for k in range(i, len(tail)) if tail[k].startswith("Work dir:")), len(tail))]
         err = " | ".join(C._ABS_DIRS.sub("", ln) for ln in tail[-6:])[:800]
     return {
         "ok": r.ok,
         "lines": C.view_lines(r.stdout),
-        "files": {rel: _digest(rel, b) for rel, b in sorted(r.results.items())},
+        "files": {rel: _digest(rel, normalize(rel, b) if normalize else b) for rel, b in sorted(r.results.items())},
         "error": err,
         "sources": dict(sorted(r.sources.items())),
     }
