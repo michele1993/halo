@@ -47,7 +47,10 @@ Nothing counts unless the outputs are right. `score.py` checks them in two steps
   reference's, by path and content. Optional outputs of the modules the model writes may be created or not (the
   system prompt leaves that to the model): the reference is also run with those optional outputs all removed and
   all created, and the model's run must publish everything the first publishes and nothing the second doesn't.
-  Required outputs stay strict.
+  Required outputs stay strict. In the test of a module the model writes, an output the reference declares with a
+  glob name (such as `files("*.pdf")`) may hold other file names that fit the glob, since the request gives outputs
+  only as globs. A `file` output holds one such name, a `files` output as many as the reference, or any number when
+  the request says "one or more".
 
 The score is 0 unless step B passes. Then:
 

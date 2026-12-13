@@ -419,6 +419,104 @@ class TestTolerantGateUnits(unittest.TestCase):
             self.assertFalse(S.compare_tolerant("pipeline", ref, {"ok": True, "files": files})["pass"], files)
 
 
+class TestGlobNames(unittest.TestCase):
+    """The tolerant gate's name rule: in the test of a module the model writes, a field gold declares with a glob
+    name takes other file names that fit it; ids, counts (unless "one or more"), shapes and other fields stay strict."""
+
+    MODULE = (
+        "process BAR {\n    input:\n    record(id: String)\n\n    output:\n    record(\n        id: id,\n"
+        '        report: file("${id}.report.txt"),\n        table: file("*.tsv"),\n'
+        '        plots: files("*.{pdf,png}"),\n        parts: files("${id}/*.part.gz"),\n'
+        '        dup: files("${id}/dupradar/*"),\n        any: file("*"),\n'
+        '        extra: file("${id}.bai", optional: true),\n    )\n\n    stub:\n    """\n    touch x\n    """\n}\n'
+    )
+    REQUEST = (
+        "Outputs\n- `table`: one `*.tsv`\n- `plots`: one or more `*.{pdf,png}` plots\n"
+        "- `parts`: two `<id>/*.part.gz` files\n- `dup`: everything under `<id>/dupradar/`\n"
+    )
+    GOLD = (
+        "id=a report=a.report.txt table=a_stats.tsv plots=[a.matrix.png, a.mbias.pdf] "
+        "parts=[a.1.part.gz, a.2.part.gz] dup=[a_dup.txt] any=a.out"
+    )
+    PASS = {
+        "file renamed": ("table=a_stats.tsv", "table=t.tsv"),
+        "files fewer, one or more": ("plots=[a.matrix.png, a.mbias.pdf]", "plots=[a.pdf]"),
+        "files more, one or more": ("plots=[a.matrix.png, a.mbias.pdf]", "plots=[x.png, y.pdf, z.pdf]"),
+        "files renamed, same count": ("parts=[a.1.part.gz, a.2.part.gz]", "parts=[x.part.gz, y.part.gz]"),
+    }
+    FAIL = {
+        "wrong extension": ("table=a_stats.tsv", "table=a_stats.csv"),
+        "one name off": ("plots=[a.matrix.png, a.mbias.pdf]", "plots=[a.pdf, a.txt]"),
+        "files empty": ("plots=[a.matrix.png, a.mbias.pdf]", "plots=[]"),
+        "files null": ("plots=[a.matrix.png, a.mbias.pdf]", "plots=null"),
+        "files count without one or more": ("parts=[a.1.part.gz, a.2.part.gz]", "parts=[x.part.gz]"),
+        "bare wildcard in a folder": ("dup=[a_dup.txt]", "dup=[other.txt]"),
+        "bare wildcard": ("any=a.out", "any=b.out"),
+        "list in a file field": ("table=a_stats.tsv", "table=[t.tsv]"),
+        "two names in a file field": ("table=a_stats.tsv", "table=[s.tsv, t.tsv]"),
+        "one name in a files field": ("plots=[a.matrix.png, a.mbias.pdf]", "plots=a.pdf"),
+        "file absent": ("table=a_stats.tsv", "table=null"),
+        "id changed": ("id=a", "id=b"),
+        "non-glob name changed": ("report=a.report.txt", "report=b.report.txt"),
+        "field renamed": ("table=a_stats.tsv", "tsv=t.tsv"),
+    }
+
+    def ref(self):
+        return {"ok": True, "lines": [self.GOLD], "variants": {}, "glob_outputs": S.glob_outputs(self.MODULE)}
+
+    def run_of(self, old, new):
+        assert old in self.GOLD, old
+        return {"ok": True, "lines": [self.GOLD.replace(old, new)], "files": {}}
+
+    def test_glob_fields_from_the_declaration(self):
+        self.assertEqual(
+            S.glob_outputs(self.MODULE),
+            {"table": ["file", "*.tsv"], "plots": ["files", "*.{pdf,png}"], "parts": ["files", "*.part.gz"]},
+        )
+        pats = S.name_patterns({"r": ["files", "${prefix}.{cds,pep}*.gz"]}, "- `r`: one or more files")["r"]
+        self.assertEqual(pats, {"kind": "files", "patterns": ["*.cds*.gz", "*.pep*.gz"], "one_or_more": True})
+
+    def test_names_that_fit_pass_and_are_reported(self):
+        ref = self.ref()
+        r = S.compare_tolerant("tests/bar", ref, self.run_of("id=a", "id=a"), self.REQUEST)
+        self.assertTrue(r["pass"])
+        self.assertEqual(r["matched_by_pattern"], [])
+        for label, (old, new) in self.PASS.items():
+            r = S.compare_tolerant("tests/bar", ref, self.run_of(old, new), self.REQUEST)
+            self.assertTrue(r["pass"], (label, r["why"]))
+            self.assertEqual(r["matched_by_pattern"], [old.split("=")[0]], label)
+
+    def test_unused_when_the_match_holds_without_it(self):
+        # two records with one id: the first-fit matching would cross-pair gold's own lines by pattern
+        ref = {**self.ref(), "lines": ["id=a table=a_x.tsv", "id=a table=a_y.tsv"]}
+        r = S.compare_tolerant("tests/bar", ref, {"ok": True, "lines": list(ref["lines"]), "files": {}}, self.REQUEST)
+        self.assertTrue(r["pass"])
+        self.assertEqual((r["matched_by_pattern"], r["tolerated"]), ([], []))
+
+    def test_everything_else_stays_strict(self):
+        ref = self.ref()
+        for label, (old, new) in self.FAIL.items():
+            r = S.compare_tolerant("tests/bar", ref, self.run_of(old, new), self.REQUEST)
+            self.assertFalse(r["pass"], label)
+
+    def test_count_is_free_only_when_the_request_says_one_or_more(self):
+        old, new = self.PASS["files fewer, one or more"]
+        r = S.compare_tolerant(
+            "tests/bar", self.ref(), self.run_of(old, new), self.REQUEST.replace("one or more", "two")
+        )
+        self.assertFalse(r["pass"])
+
+    def test_only_in_module_tests(self):
+        ref = {k: v for k, v in self.ref().items() if k != "glob_outputs"}  # a workflow test: no glob fields
+        for label, (old, new) in self.PASS.items():
+            self.assertFalse(S.compare_tolerant("tests/bar", ref, self.run_of(old, new), self.REQUEST)["pass"], label)
+
+    def test_strict_gate_fails_every_renamed_name(self):
+        for label, (old, new) in {**self.PASS, **self.FAIL}.items():
+            r = S.compare("tests/bar", self.ref(), self.run_of(old, new), "strict", self.REQUEST)
+            self.assertFalse(r["pass"], label)
+
+
 # ----------------------------------------------------------------------------- replay tests (real tools)
 
 
@@ -660,7 +758,8 @@ def tolerant_cases() -> list[tuple[str, str, dict, bool]]:
             True,
         ),
         (FASTDUP, "required_dropped", _sub(fd, fdf, "    touch ${prefix}.metrics.txt\n", ""), False),
-        (FASTDUP, "required_renamed", _sub(fd, fdf, "    touch ${prefix}.bam\n", "    touch other.bam\n"), False),
+        # gold declares `bam: file("*.bam")`: a required name renamed within its glob passes
+        (FASTDUP, "required_renamed", _sub(fd, fdf, "    touch ${prefix}.bam\n", "    touch other.bam\n"), True),
         (VCLUST, "gold", vc, True),
         (VCLUST, "optional_dropped", _sub(vc, vcf, "    touch ${prefix}.aln.tsv\n", ""), True),
         (
@@ -687,8 +786,9 @@ def tolerant_cases() -> list[tuple[str, str, dict, bool]]:
 
 @unittest.skipUnless(HAVE_NF, "set NF_26107, JAVA_HOME and NXF_HOME (or AGENT_ENV_SH) first")
 class TestTolerantGateReplay(unittest.TestCase):
-    """The v10 gate on real stub runs: optional placeholders dropped or added pass, required ones dropped or
-    renamed fail. Each case is also scored by the strict gate, which fails every optional edit."""
+    """The v10 gate on real stub runs: optional placeholders dropped or added pass, required ones dropped fail, and
+    a required one renamed within gold's glob passes. Each case is also scored by the strict gate, which fails every
+    edit."""
 
     results: dict = {}
 
@@ -742,6 +842,8 @@ class TestTolerantGateReplay(unittest.TestCase):
         )
         got, _ = self.results[(VCLUST, "placeholder_content")]
         self.assertIn("clusters/test/test.ids.tsv", got["tolerant"]["runs"]["pipeline"]["content_not_compared"])
+        got, _ = self.results[(FASTDUP, "required_renamed")]
+        self.assertEqual(got["tolerant"]["runs"]["tests/fastdup"]["matched_by_pattern"], ["bam"])
 
 
 class TestPromptRules(unittest.TestCase):
