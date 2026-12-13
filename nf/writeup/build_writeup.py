@@ -410,8 +410,7 @@ release. It cannot have seen their typed form.</li>
 </ul>
 
 <h2 class="nonum">Acknowledgments</h2>
-<p>This work was done at <a href="https://seqera.io">Seqera</a>. The typed nf-core
-corpus that the training data and the eval are built on is Seqera's. We thank the nf-core community, whose modules
+<p>This work was done at <a href="https://seqera.io">Seqera</a>. We thank the nf-core community, whose modules
 and test data the corpus and the real runs come from.</p>
 
 <h2 class="nonum">How to reproduce</h2>
