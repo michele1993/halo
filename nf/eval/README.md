@@ -169,17 +169,21 @@ release month (`data/nfcore_first_added.tsv`). `summary.md` reports post-release
 request is median 0.07, max 0.33. The maximum pairs two unrelated pipelines that share the request template's wording.
 
 **Training rows.** Halo's own `scripts/before_training/deduplicate_dataset.py`, unmodified in the Halo 1.3.0 image
-(`all-MiniLM-L6-v2`, threshold 0.95), compared phase 1's 1,351 training rows with the 217 eval gold rows (both
-rewordings of the 109 tasks): eval rows first, one block (`--dedup_batch_size 2000`, `--dedup_steps 1`), on every
-message except the shared system prompt.
-- No training row reaches 0.95 against an eval row. The highest is 0.903 (`flash` vs `fastdup`, two FASTQ tools), one
-  row is above 0.90, and the median of each training row's best match is 0.793.
+(`all-MiniLM-L6-v2`, threshold 0.95), compared all 1,683 rows the submitted model trained on with the 217 eval gold
+rows (both rewordings of the 109 tasks): eval rows first, one block (`--dedup_batch_size 2000`, `--dedup_steps 1`), on
+every message except the shared system prompt. No training row reaches 0.95 against an eval row:
+
+| training rows | rows | highest match | median best match | above 0.90 |
+|---|---|---|---|---|
+| phase 1 | 1,351 | 0.903 (`flash` vs `fastdup`, two FASTQ tools) | 0.793 | 1 |
+| pool gold | 119 | 0.869 | 0.785 | 0 |
+| rejection-sampled | 170 | 0.848 | 0.778 | 0 |
+| stuck-point continuations | 43 | 0.848 | 0.785 | 0 |
+
 - Two rewordings of the same item score up to 0.993, so the threshold does catch a copy.
 - The model reads 512 tokens, mostly the request, so this compares requests, not code.
 
 **Not covered.**
-- The embedding check ran on phase 1's rows only. Phase 2 added 332 rows (119 pool gold, 170 rejection-sampled, 43
-  stuck-point continuations), all from pool tasks, so only the item rules above separate them from eval.
 - The similarity checks are textual: a module with the same structure under other tool names and flags passes them.
 - Fresh items (above) test held-out workflows the eval does not use.
 
