@@ -251,7 +251,6 @@ HTML = f"""<!DOCTYPE html>
 </head>
 <body>
 <main>
-<!-- TODO before publishing: fork link, X post. -->
 <h1>Teaching Devstral Small 2 to write typed Nextflow</h1>
 <div class="byline">Seqera · @michele1993, @bentsherman, @mathysgrapotte, @NicoDeVeaux · White Circle Halo Competition,
 track <code>ft-mistral</code> · December 2026<br>Team lead: @michele1993</div>
