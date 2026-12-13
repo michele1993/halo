@@ -9,7 +9,7 @@ update this file in the same commit as the manifest, and state no number here th
 - Model: mistralai/Devstral-Small-2-24B-Instruct-2512
 - Category (optimization tracks): n/a
 - Reference row (optimization tracks): n/a
-- Best-use tracks: none
+- Best-use tracks: modal (all GPU work ran on Modal H100s: training, sampling the model's own episodes, eval serving)
 - Team lead: @michele1993
 - Branch of the public fork that holds the final code: work
 
