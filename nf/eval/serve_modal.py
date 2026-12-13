@@ -218,29 +218,35 @@ def wait_ready(url: str, timeout_s: int = 45 * 60) -> None:
 
 
 def main(argv: list[str]) -> int:
-    """`--run-eval -- <run_eval.py run args>`: start the app, wait for vLLM, run the eval locally, stop."""
+    """`--run-eval -- <run_eval.py run args>`: start the app, wait for vLLM, run the eval locally, stop.
+    `--run-eval --runner SCRIPT -- <args>` runs `SCRIPT --base-url URL --model NAME <args>` instead."""
     if "--run-eval" not in argv:
         print(__doc__)
         return 2
+    head = argv[: argv.index("--")] if "--" in argv else argv
     rest = argv[argv.index("--") + 1 :] if "--" in argv else []
+    runner = head[head.index("--runner") + 1] if "--runner" in head[:-1] else None
     here = Path(__file__).resolve().parent
     with modal.enable_output(), app.run():
         url = serve.get_web_url().rstrip("/")
         print("serving", SERVED_NAME, "at", url, flush=True)
         wait_ready(url)
-        cmd = [
-            "python3",
-            "-I",
-            str(here / "run_eval.py"),
-            "run",
-            "--backend",
-            "openai",
-            "--base-url",
-            url,
-            "--model",
-            SERVED_NAME,
-            *rest,
-        ]
+        if runner:
+            cmd = ["python3", "-I", runner, "--base-url", url, "--model", SERVED_NAME, *rest]
+        else:
+            cmd = [
+                "python3",
+                "-I",
+                str(here / "run_eval.py"),
+                "run",
+                "--backend",
+                "openai",
+                "--base-url",
+                url,
+                "--model",
+                SERVED_NAME,
+                *rest,
+            ]
         print("eval:", " ".join(cmd), flush=True)
         return subprocess.run(cmd).returncode
 

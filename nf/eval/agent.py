@@ -83,6 +83,37 @@ def snapshot(root: Path, before: dict[str, str], dest: Path) -> dict:
 # ----------------------------------------------------------------------------- the loop
 
 
+class PrefixMismatch(Exception):
+    """A replayed prefix call returned something other than the recorded episode saw."""
+
+
+def _same_result(name: str, got: str, want: str) -> bool:
+    if name == "nextflow_run":  # run output holds run names and timings: compare the exit status line
+        return got.splitlines()[:1] == want.splitlines()[:1]
+    return got == want
+
+
+def replay_prefix(prefix: list[dict], ws: agent_ws.Workspace) -> int:
+    """Run the tool calls of a recorded episode's opening turns (`prefix`, after the system and user messages) in
+    `ws` and return its assistant-turn count. Raises PrefixMismatch when a result differs from the recorded one."""
+    n, i = 0, 0
+    while i < len(prefix):
+        m = prefix[i]
+        i += 1
+        if m["role"] != "assistant":
+            continue
+        n += 1
+        for tc in m.get("tool_calls") or []:
+            if i >= len(prefix) or prefix[i]["role"] != "tool":
+                raise PrefixMismatch("turn %d: a call without its recorded result" % (n - 1))
+            name = tc["function"]["name"]
+            got = agent_tools.run_tool(name, tc["function"]["arguments"], ws)
+            if not _same_result(name, got, prefix[i]["content"]):
+                raise PrefixMismatch("turn %d: %s returned a different result" % (n - 1, name))
+            i += 1
+    return n
+
+
 @dataclass
 class Episode:
     row: dict
@@ -109,7 +140,11 @@ def run_episode(
     scratch: Path,
     turn_budget: int = C.TURN_BUDGET,
     keep_workspace: bool = False,
+    prefix: list[dict] | None = None,
 ) -> Episode:
+    """One episode. With `prefix` (a recorded episode's messages up to a turn boundary, opening with this task's
+    system prompt and request), its tool calls are replayed first and the model continues from there; the turn
+    budget counts the prefix's turns. Raises PrefixMismatch if the replay differs from the recording."""
     eid = episode_id(run_name, task, seed)
     ep_dir = Path(out_dir) / "episodes" / ("%s__s%d" % (task.safe_id, seed))
     ep_dir.mkdir(parents=True, exist_ok=True)
@@ -133,6 +168,17 @@ def run_episode(
         "prompt_tokens_last": 0,
     }
     n_turns = 0
+    if prefix is not None:
+        if prefix[:2] != messages:
+            shutil.rmtree(ws_parent, ignore_errors=True)
+            raise ValueError("the prefix must open with this task's system prompt and request")
+        try:
+            n_turns = replay_prefix(prefix[2:], ws)
+        except PrefixMismatch:
+            shutil.rmtree(ws_parent, ignore_errors=True)
+            raise
+        messages = [dict(m) for m in prefix]
+    n_prefix = n_turns
     s_seed = sample_seed(seed, task)
     try:
         while n_turns < turn_budget:
@@ -194,6 +240,7 @@ def run_episode(
             "status": status,
             "error": error,
             "assistant_turns": n_turns,
+            **({"prefix_assistant_turns": n_prefix} if prefix is not None else {}),
             "turn_budget": turn_budget,
             "final_message_chars": len(final),
             "final_has_tool_call_text": "[TOOL_CALLS]" in final,

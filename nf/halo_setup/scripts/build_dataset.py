@@ -125,7 +125,11 @@ def main() -> None:
     import datasets
     from datasets import load_dataset
 
-    dd = load_dataset("json", data_files={s: os.path.join(stage, f"{s}.jsonl") for s in kept})
+    files = {s: os.path.join(stage, f"{s}.jsonl") for s in kept}
+    # One chunk per file: the builder takes column types and mixed-struct paths from its first chunk, so a column
+    # that is only empty lists there (masked_assistant_turns before the first masked row) is typed null and fails.
+    chunk = max(os.path.getsize(p) for p in files.values()) + 1
+    dd = load_dataset("json", data_files=files, chunksize=chunk)
     for split, rows in kept.items():
         if len(dd[split]) != len(rows):
             raise SystemExit(f"{split}: loaded {len(dd[split])} rows, wrote {len(rows)}")
