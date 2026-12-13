@@ -52,11 +52,12 @@ svg .mono { font-family:ui-monospace, "SF Mono", Menlo, monospace; font-size:11.
 <main>
 <!-- TODO before publishing: model and fork links, X post, base seeds 1-2. -->
 <h1>Teaching Devstral Small 2 to write typed Nextflow</h1>
-<div class="byline">@michele1993, @bentsherman, @mathysgrapotte, @NicoDeVeaux · White Circle Halo Competition,
-track <code>ft-mistral</code> · December 2026</div>
+<div class="byline">Seqera · @michele1993, @bentsherman, @mathysgrapotte, @NicoDeVeaux · White Circle Halo Competition,
+track <code>ft-mistral</code> · December 2026<br>Team lead: @michele1993</div>
 
-<p class="tldr">We fine-tuned <code>Devstral-Small-2-24B-Instruct-2512</code> with Halo to work as a Nextflow
-coding agent. On 109 tasks it never saw, the base model scores between 0 and 6 out of 100; ours scores between 30
+<p class="tldr">We are a team at Seqera, the company that created Nextflow. We fine-tuned
+<code>Devstral-Small-2-24B-Instruct-2512</code> with Halo to work as a Nextflow coding agent that writes the new
+statically typed Nextflow, following nf-core's latest guidelines. On 109 tasks it never saw, the base model scores between 0 and 6 out of 100; ours scores between 30
 and 99, depending on the task. When we ran five of the pipelines it wrote on real nf-core test data, 23 of 30 runs
 produced the right files. The base model's runs: 0 of 10.</p>
 
@@ -68,10 +69,12 @@ averaged over 3 seeds; the base over seed 0. One task flipping moves a 16-task s
 
 <h2>Why Nextflow</h2>
 <p>Nextflow is the workflow language behind much of bioinformatics, and nf-core is its community library of
-modules, each wrapping one tool such as <code>samtools</code> or <code>bedtools</code>. Nextflow recently gained a
-typed syntax: typed process inputs and outputs, records, and static checks in <code>nextflow lint</code>. Little typed
-code is public yet, so models have not learned it: base Devstral Small 2 scores 6 or less out of 100 on
-every kind of task in our eval.</p>
+modules, each wrapping one tool such as <code>samtools</code> or <code>bedtools</code>. Nextflow now has
+<a href="https://nf-co.re/blog/2026/types-and-records">static types and records</a>: typed process inputs and
+outputs, one record in and one record out per module, and static checks in <code>nextflow lint</code>. The syntax
+has been stable since Nextflow 26.04, in April 2026, four months after Devstral Small 2 was released, so the model
+has never seen it. The public nf-core modules are not migrated yet either, so there is almost no typed Nextflow to
+learn from anywhere. Base Devstral Small 2 scores 6 or less out of 100 on every kind of task in our eval.</p>
 <p>We wanted a model that another agent can hand a request to, such as "write a module for this tool" or "build a
 pipeline that does these three steps", and get back code that lints, runs and follows nf-core's conventions. It
 should also reuse what already exists: most steps of a new pipeline are modules someone has already written.</p>
@@ -92,14 +95,44 @@ options and the software version. The model has 24 turns.</p>
 
 <h2>Training</h2>
 <figure>
-<svg viewBox="0 0 680 300" role="img" aria-label="Training pipeline"><defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#666666"/></marker></defs><rect x="2" y="10" width="214" height="100" rx="8" fill="#f4f8fd" stroke="#257de0" stroke-width="1.5"/><circle cx="20" cy="29" r="10" fill="#257de0"/><text x="20" y="33" class="num" text-anchor="middle">1</text><text x="36" y="34" class="bt">Curate the data</text><text x="14" y="54" class="bx">typed port of nf-core:</text><text x="14" y="70" class="bx">2,040 modules, 116 workflows</text><text x="14" y="86" class="bx">split by tool family</text><rect x="233" y="10" width="214" height="100" rx="8" fill="#f4f8fd" stroke="#257de0" stroke-width="1.5"/><circle cx="251" cy="29" r="10" fill="#257de0"/><text x="251" y="33" class="num" text-anchor="middle">2</text><text x="267" y="34" class="bt">Build gold episodes</text><text x="245" y="54" class="bx">reference code as agent episodes,</text><text x="245" y="70" class="bx">every tool really run</text><text x="245" y="86" class="bx">1,351 rows</text><rect x="464" y="10" width="214" height="100" rx="8" fill="#f4f8fd" stroke="#257de0" stroke-width="1.5"/><circle cx="482" cy="29" r="10" fill="#257de0"/><text x="482" y="33" class="num" text-anchor="middle">3</text><text x="498" y="34" class="bt">SFT phase 1</text><text x="476" y="54" class="bx">LoRA on Devstral Small 2</text><text x="476" y="70" class="bx">4×H100, under 1 h</text><line x1="216" y1="60" x2="229" y2="60" stroke="#666666" stroke-width="1.5" marker-end="url(#ah)"/><line x1="447" y1="60" x2="460" y2="60" stroke="#666666" stroke-width="1.5" marker-end="url(#ah)"/><rect x="464" y="170" width="214" height="100" rx="8" fill="#f4f8fd" stroke="#257de0" stroke-width="1.5"/><circle cx="482" cy="189" r="10" fill="#257de0"/><text x="482" y="193" class="num" text-anchor="middle">4</text><text x="498" y="194" class="bt">Sample its own episodes</text><text x="476" y="214" class="bx">124 held-out pool tasks,</text><text x="476" y="230" class="bx">keep only verified successes,</text><text x="476" y="246" class="bx">restart where it got stuck</text><rect x="233" y="170" width="214" height="100" rx="8" fill="#f4f8fd" stroke="#257de0" stroke-width="1.5"/><circle cx="251" cy="189" r="10" fill="#257de0"/><text x="251" y="193" class="num" text-anchor="middle">5</text><text x="267" y="194" class="bt">SFT phase 2</text><text x="245" y="214" class="bx">from base again, on 1,683 rows:</text><text x="245" y="230" class="bx">phase 1 + 332 new rows</text><rect x="2" y="170" width="214" height="100" rx="8" fill="#ffffff" stroke="#666666" stroke-width="1.5"/><text x="14" y="194" class="bt">Evaluate</text><text x="14" y="214" class="bx">109 tasks the model never saw,</text><text x="14" y="230" class="bx">stub runs and real runs</text><line x1="571.0" y1="110" x2="571.0" y2="166" stroke="#666666" stroke-width="1.5" marker-end="url(#ah)"/><line x1="464" y1="220" x2="451" y2="220" stroke="#666666" stroke-width="1.5" marker-end="url(#ah)"/><line x1="233" y1="220" x2="220" y2="220" stroke="#666666" stroke-width="1.5" marker-end="url(#ah)"/><path d="M42,110 V166" stroke="#666666" stroke-width="1.5" stroke-dasharray="4 4" fill="none" marker-end="url(#ah)"/><text x="52" y="144.0" class="bx">held-out split</text></svg>
+<svg viewBox="0 0 680 300" role="img" aria-label="Training pipeline"><defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#666666"/></marker></defs><rect x="2" y="10" width="214" height="100" rx="8" fill="#f4f8fd" stroke="#257de0" stroke-width="1.5"/><circle cx="20" cy="29" r="10" fill="#257de0"/><text x="20" y="33" class="num" text-anchor="middle">1</text><text x="36" y="34" class="bt">Migrate nf-core</text><text x="14" y="54" class="bx">to static types and records:</text><text x="14" y="70" class="bx">2,040 modules, 116 workflows,</text><text x="14" y="86" class="bx">then split by tool family</text><rect x="233" y="10" width="214" height="100" rx="8" fill="#f4f8fd" stroke="#257de0" stroke-width="1.5"/><circle cx="251" cy="29" r="10" fill="#257de0"/><text x="251" y="33" class="num" text-anchor="middle">2</text><text x="267" y="34" class="bt">Build gold episodes</text><text x="245" y="54" class="bx">reference code as agent episodes,</text><text x="245" y="70" class="bx">every tool really run</text><text x="245" y="86" class="bx">1,351 rows</text><rect x="464" y="10" width="214" height="100" rx="8" fill="#f4f8fd" stroke="#257de0" stroke-width="1.5"/><circle cx="482" cy="29" r="10" fill="#257de0"/><text x="482" y="33" class="num" text-anchor="middle">3</text><text x="498" y="34" class="bt">SFT phase 1</text><text x="476" y="54" class="bx">LoRA on Devstral Small 2</text><text x="476" y="70" class="bx">4×H100, under 1 h</text><line x1="216" y1="60" x2="229" y2="60" stroke="#666666" stroke-width="1.5" marker-end="url(#ah)"/><line x1="447" y1="60" x2="460" y2="60" stroke="#666666" stroke-width="1.5" marker-end="url(#ah)"/><rect x="464" y="170" width="214" height="100" rx="8" fill="#f4f8fd" stroke="#257de0" stroke-width="1.5"/><circle cx="482" cy="189" r="10" fill="#257de0"/><text x="482" y="193" class="num" text-anchor="middle">4</text><text x="498" y="194" class="bt">Sample its own episodes</text><text x="476" y="214" class="bx">124 held-out pool tasks,</text><text x="476" y="230" class="bx">keep only verified successes,</text><text x="476" y="246" class="bx">restart where it got stuck</text><rect x="233" y="170" width="214" height="100" rx="8" fill="#f4f8fd" stroke="#257de0" stroke-width="1.5"/><circle cx="251" cy="189" r="10" fill="#257de0"/><text x="251" y="193" class="num" text-anchor="middle">5</text><text x="267" y="194" class="bt">SFT phase 2</text><text x="245" y="214" class="bx">from base again, on 1,683 rows:</text><text x="245" y="230" class="bx">phase 1 + 332 new rows</text><rect x="2" y="170" width="214" height="100" rx="8" fill="#ffffff" stroke="#666666" stroke-width="1.5"/><text x="14" y="194" class="bt">Evaluate</text><text x="14" y="214" class="bx">109 tasks the model never saw,</text><text x="14" y="230" class="bx">stub runs and real runs</text><line x1="571.0" y1="110" x2="571.0" y2="166" stroke="#666666" stroke-width="1.5" marker-end="url(#ah)"/><line x1="464" y1="220" x2="451" y2="220" stroke="#666666" stroke-width="1.5" marker-end="url(#ah)"/><line x1="233" y1="220" x2="220" y2="220" stroke="#666666" stroke-width="1.5" marker-end="url(#ah)"/><path d="M42,110 V166" stroke="#666666" stroke-width="1.5" stroke-dasharray="4 4" fill="none" marker-end="url(#ah)"/><text x="52" y="144.0" class="bx">held-out split</text></svg>
 <figcaption><b>Figure 2.</b> The training pipeline. Steps 4 and 5 use the phase 1 model to make new training rows
 from tasks held out of phase 1, never from eval tasks.</figcaption>
 </figure>
-<p>Our team maintains a typed port of nf-core: 2,040 modules and 116 workflows, with stub tests. That port is
-the source of every answer the model trains on. No model wrote any of the training code. We split the corpus first:
-workflows that share a module, or look alike, always land on the same side, and modules are split by tool family,
-so no eval tool appears in training.</p>
+<p>The first step was making the data. We migrated 2,040 nf-core modules and 116 workflows, with their stub
+tests, to static types and records, following nf-core's current guidelines and Nextflow's current good practice.
+That migrated corpus is the source of every answer the model trains on, and no model wrote any of its code.</p>
+<p>Many nf-core modules are near-copies of each other, such as the many subcommands of one tool. Training on all of
+them would mostly repeat the same lesson, so we de-duplicated the modules and kept the 436 most diverse as
+standalone module tasks, beside the workflows, which bring their own modules.</p>
+
+<h3>Keeping train and eval apart</h3>
+<p>We split the corpus before building any training data, into a training side, a sampling pool for phase 2 and the
+eval:</p>
+<table>
+<tr><th></th><th class=n>train</th><th class=n>sampling pool</th><th class=n>eval</th></tr>
+<tr><td>workflows</td><td class=n>75</td><td class=n>16</td><td class=n>16</td></tr>
+<tr><td>standalone modules</td><td class=n>346</td><td class=n>45</td><td class=n>45</td></tr>
+</table>
+<div class="tcap"><b>Table 1.</b> The split. The pool is on the training side: phase 2 trains on episodes sampled
+from it.</div>
+<p>A held-out task is only useful if nothing like it is in training, so the split follows four rules, and its build
+fails if any is broken:</p>
+<ul>
+<li>Workflows that overlap (one nested in another, near-twin names, or half their modules shared) form a cluster,
+and a cluster never splits across sides.</li>
+<li>An eval workflow shares no module with any training workflow.</li>
+<li>Standalone modules are split by tool family, so no eval tool appears anywhere in training.</li>
+<li>No eval module's code is close to a training module's: the highest 5-gram overlap left is 0.60, under our 0.7
+limit.</li>
+</ul>
+<p>When we drew the eval split, we favoured items that are not in Devstral's pretraining data even in their untyped
+form: all 45 eval modules and 8 of the 16 eval workflows were first added to nf-core in or after December 2025, the
+month Devstral Small 2 was released.</p>
+<p>We also checked the text the model reads. The eval requests share a median 7% of their 8-word phrases with the
+closest training request. Halo's own <code>deduplicate_dataset.py</code> found no training row within 0.95
+similarity of an eval row; the closest was 0.90, two different FASTQ tools.</p>
+<h3>Two rounds of SFT</h3>
 <p>From the training side we built 1,351 gold episodes: a request (written by Claude, from a card that lists the
 tool's facts), then the tool calls an agent would make to reach the reference solution, with every tool result
 coming from actually running the tool. Phase 1 trains Devstral on these with LoRA (rank 64), one epoch at 32k
@@ -134,7 +167,7 @@ the reference. The reference solution scores 100 on all 109 tasks.</p>
 <tr><th>task</th><th>tasks</th><th class=n>base</th><th class=n>phase 1</th><th class=n>phase 2</th></tr>
 <tr><td>Write a module</td><td>45</td><td class=n>2.0</td><td class=n>83.2</td><td class=n><b>85.6</b></td></tr><tr><td>Workflow from registry modules</td><td>16</td><td class=n>5.9</td><td class=n>47.4</td><td class=n><b>49.8</b></td></tr><tr><td>Workflow that needs new modules</td><td>16</td><td class=n>0.0</td><td class=n>26.3</td><td class=n><b>30.4</b></td></tr><tr><td>Pipeline around a registry workflow</td><td>16</td><td class=n>0.0</td><td class=n>93.4</td><td class=n><b>99.4</b></td></tr><tr><td>Pipeline whose workflow is missing</td><td>16</td><td class=n>0.0</td><td class=n>30.5</td><td class=n><b>39.2</b></td></tr>
 </table>
-<div class="tcap"><b>Table 1.</b> The numbers behind Figure 1. Temperature 0.15, three seeds for phase 1 and 2,
+<div class="tcap"><b>Table 2.</b> The numbers behind Figure 1. Temperature 0.15, three seeds for phase 1 and 2,
 seed 0 for the base.</div>
 
 <p>The base model almost never finishes. It ran out of turns on 107 of 109 tasks. Ours scores 85.6 on modules and 99.4 on wrapping a registry
@@ -162,7 +195,7 @@ tasks (workflow in the registry, workflow missing); ours ran 3 seeds, the base s
 <tr><th>pipeline</th><th>what it does</th></tr>
 <tr><td><code>bam_methyldackel</code></td><td>methylation calls on a SARS-CoV-2 BAM (MethylDackel)</td></tr><tr><td><code>bedgraph_bedclip_bedgraphtobigwig</code></td><td>clip a bedGraph and convert it to bigWig (UCSC tools)</td></tr><tr><td><code>bed_scatter_bedtools</code></td><td>split a BED file into interval chunks (bedtools)</td></tr><tr><td><code>bam_applybqsr</code></td><td>base-quality recalibration of a human BAM (GATK4)</td></tr><tr><td><code>gtf_hybridmerge_gffcompare</code></td><td>merge GTF annotations and compare them to a reference (gffcompare)</td></tr>
 </table>
-<div class="tcap"><b>Table 2.</b> The five pipelines run for real.</div>
+<div class="tcap"><b>Table 3.</b> The five pipelines run for real.</div>
 
 <p>Ours passed 23 of 30: 14 of 15 when the workflow was in the registry, 9 of 15 when it had to write it. In one
 failure, the model called the same GATK process twice in one workflow without an alias, which Nextflow refuses.</p>
@@ -172,9 +205,14 @@ failure, the model called the same GATK process twice in one workflow without an
 <li>Most scores rest on 16 tasks and three seeds, so their confidence intervals are about ±10 points.</li>
 <li>Stub runs check structure, not the tool commands. The real runs cover five pipelines only.</li>
 <li>The base model's score is from one seed so far.</li>
-<li>nf-core is public, so Devstral may have seen the untyped originals of some eval items. All 45 eval modules and
-8 of the 16 eval workflows were added to nf-core in or after the month Devstral Small 2 was released.</li>
+<li>nf-core is public, so Devstral may have seen the untyped originals of the 8 eval workflows added before its
+release. It cannot have seen their typed form.</li>
 </ul>
+
+<h2 class="nonum">Acknowledgments</h2>
+<p>This work was done at <a href="https://seqera.io">Seqera</a>. The typed nf-core
+corpus that the training data and the eval are built on is Seqera's. We thank the nf-core community, whose modules
+and test data the corpus and the real runs come from.</p>
 
 <h2 class="nonum">How to reproduce</h2>
 <p>The eval is one command per model. It needs one 80 GB GPU and docker, and no token.</p>
@@ -191,7 +229,6 @@ in <code>nf/eval/README.md</code>, and each experiment in <code>nf/experiments/<
 <li>nf-core/modules (MIT), the source of our typed modules and workflows</li>
 <li>nf-core/test-datasets, the inputs for the real runs</li>
 <li>Nextflow 26.10.7, Halo 1.3.0, vLLM 0.32.0</li>
-<li>Claude Opus 5.5 (Claude Code), which wrote the task requests and helped build the project</li>
 </ul>
 
 <h2 class="nonum">Platforms used</h2>
