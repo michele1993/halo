@@ -1,0 +1,113 @@
+{
+ "test_datasets": {
+  "url": "https://raw.githubusercontent.com/nf-core/test-datasets/5c30c7272b4e3483236e6d5ab3afeb2d457ed0b0/data/",
+  "files": {
+   "genomics/homo_sapiens/genome/genome.multi_intervals.bed": "074797ca478a33a5df610c11916ad446a73e4e5b3dfe38de0d21726825c37820",
+   "genomics/sarscov2/illumina/bedgraph/test.bedgraph": "909496415d0347f02522540fbfdda5aa7510bbad6c69060ee5e8bf0e047aa501",
+   "genomics/sarscov2/genome/genome.sizes": "78a94b7ab7c5ff86c21e6e10527e484611f197f6913c780dd7b8b90df2862a4b",
+   "genomics/homo_sapiens/genome/genome.gtf": "82f312b8b13e98199f530ca611b5e9162a9142cc3484017d476de953ba509447",
+   "genomics/homo_sapiens/genome/chr21/sequence/chr21_gencode.gtf": "41372960a6f4d57bd41249f85051e16615ccb5f48dfe50a41aa9082d6f07c0a0",
+   "genomics/homo_sapiens/genome/genome.blacklist_intervals.bed": "3815fd751e7ccb788aac86c17ea521243b45eb0b0d34a32b5164cc0f141bdb56",
+   "genomics/sarscov2/illumina/bam/test.paired_end.sorted.bam": "2bebae3cb61c7cb900ef1afa58f6260887664501bc3cf38b4d1a73a9cf60b040",
+   "genomics/sarscov2/illumina/bam/test.paired_end.sorted.bam.bai": "4438a4d84b1dff6afbcdd6226988904650f2338f605aced12554b7d26a3b15ba",
+   "genomics/sarscov2/genome/genome.fasta": "1833c8720be7a62a4f132beefb68d2cbc32c3e20bd85a8939dba178850ba1ba4",
+   "genomics/sarscov2/genome/genome.fasta.fai": "7460341f2de1295e0b54f86ff8a39d33a4f3e11da8a2f3763194eeaad99694d4",
+   "genomics/homo_sapiens/illumina/bam/test.paired_end.sorted.bam": "1ab90e4d913e6078c5c5234322b3db4e0de1f5a09e923c21891b1f9e5a37cc77",
+   "genomics/homo_sapiens/illumina/bam/test.paired_end.sorted.bam.bai": "c7cc6e280bca92fd713cde8d317ce221b1e2280b73dbfef0aa241bbd9aa7f673",
+   "genomics/homo_sapiens/illumina/gatk/test.baserecalibrator.table": "a27ede1c12f9e089744a323eea76276e691c1c9d9114e5d3dad24ec844429a5e",
+   "genomics/homo_sapiens/genome/genome.fasta": "48d0bbb875d37e529640d43f2751ec2a25e0ba1144f1994773e9c643d3cf9d05",
+   "genomics/homo_sapiens/genome/genome.fasta.fai": "aa684078e5bc8ec77af619fb6c3e6e9e51e143d997d84ab213b47eff844757d1",
+   "genomics/homo_sapiens/genome/genome.dict": "06afa97cc34e3d5dada6919f8f6aa52490fb967717c7b1ebef46e1bc98b36a19",
+   "genomics/homo_sapiens/genome/genome.intervals1_multi.bed": "8462b8e2e33282d8686cbb7083e3ccb025c6fb9c41188ba2aa27dafa3a1c3c01",
+   "genomics/homo_sapiens/genome/genome.intervals2_multi.bed": "bfedbb12ea0942578edaf3aefcad77bef54681aa93c849c1966c1e03ee8174d8"
+  }
+ },
+ "containers_from": "nf-core/modules 262c6fba4b06b65bc0a77e0a8568ac5d167ad138 (each module's docker container line)",
+ "processes": {
+  "BEDTOOLS_INTERSECT": {
+   "module": "bedtools/intersect",
+   "conda": "bioconda::bedtools=2.31.1",
+   "container": "community.wave.seqera.io/library/bedtools:2.31.1--897920cd303d6413@sha256:2001773508b78b5bdec3b7f9d3c7766d394550bd78b895db901543fa71b39541"
+  },
+  "BEDTOOLS_SPLIT": {
+   "module": "bedtools/split",
+   "conda": "bioconda::bedtools=2.31.1",
+   "container": "community.wave.seqera.io/library/bedtools:2.31.1--897920cd303d6413@sha256:2001773508b78b5bdec3b7f9d3c7766d394550bd78b895db901543fa71b39541"
+  },
+  "GATK4_APPLYBQSR": {
+   "module": "gatk4/applybqsr",
+   "conda": "bioconda::gatk4-lite=4.7.0.0 bioconda::samtools=1.24",
+   "container": "community.wave.seqera.io/library/gatk4-lite_samtools:9b6806e26dd32afe@sha256:12b974ae5ac418bc22d953549aefc3893075da08104c6f1963de738172a0768b"
+  },
+  "GAWK": {
+   "module": "gawk",
+   "conda": "conda-forge::gawk=5.3.1",
+   "container": "community.wave.seqera.io/library/gawk:5.3.1--e09efb5dfc4b8156@sha256:3f253db588d0a3e9526734cda5f6c0e3cdd3038a7106d23a609c7a3fdc1205f2"
+  },
+  "GFFCOMPARE": {
+   "module": "gffcompare",
+   "conda": "bioconda::gffcompare=0.12.6",
+   "container": "quay.io/biocontainers/gffcompare:0.12.6--h9f5acd7_0@sha256:2bfdd5acf41876fd3d26809c5af7a5e4bd704699c92508409db821c7441475e0"
+  },
+  "METHYLDACKEL_EXTRACT": {
+   "module": "methyldackel/extract",
+   "conda": "bioconda::methyldackel=0.6.1",
+   "container": "community.wave.seqera.io/library/methyldackel:0.6.1--aaf947cb078b2f30@sha256:64dd827982aa6aeff8391c3f4dafeea6cd43eb9e59250d907acbab5baf9d78a6"
+  },
+  "METHYLDACKEL_MBIAS": {
+   "module": "methyldackel/mbias",
+   "conda": "bioconda::methyldackel=0.6.1",
+   "container": "community.wave.seqera.io/library/methyldackel:0.6.1--aaf947cb078b2f30@sha256:64dd827982aa6aeff8391c3f4dafeea6cd43eb9e59250d907acbab5baf9d78a6"
+  },
+  "SAMTOOLS_MERGE": {
+   "module": "samtools/merge",
+   "conda": "bioconda::htslib=1.25 bioconda::samtools=1.25",
+   "container": "community.wave.seqera.io/library/htslib_samtools:1.25--704fb80d75745bd4@sha256:58bb7138f8ce684713fe71c74066ffb17c79204bbbc73bc392827313fb91826a"
+  },
+  "UCSC_BEDCLIP": {
+   "module": "ucsc/bedclip",
+   "conda": "bioconda::ucsc-bedclip=482",
+   "container": "community.wave.seqera.io/library/ucsc-bedclip:482--c81ad102fb2a5968@sha256:1b5a1e1fd6d2011fe0ba3f3dc6d4512c1d631ae90f1dc921fd512529305f2e87"
+  },
+  "UCSC_BEDGRAPHTOBIGWIG": {
+   "module": "ucsc/bedgraphtobigwig",
+   "conda": "bioconda::ucsc-bedgraphtobigwig=482",
+   "container": "community.wave.seqera.io/library/ucsc-bedgraphtobigwig:482--2d280d39bedffa30@sha256:14df679c0095a01eaae9f28281c7fe445290330e1c0c9ae42804c960cf0940a7"
+  }
+ },
+ "pipelines": {
+  "bam_applybqsr": {
+   "in.bam": "genomics/homo_sapiens/illumina/bam/test.paired_end.sorted.bam",
+   "in.bam.bai": "genomics/homo_sapiens/illumina/bam/test.paired_end.sorted.bam.bai",
+   "t.table": "genomics/homo_sapiens/illumina/gatk/test.baserecalibrator.table",
+   "ref.fa": "genomics/homo_sapiens/genome/genome.fasta",
+   "ref.fa.fai": "genomics/homo_sapiens/genome/genome.fasta.fai",
+   "ref.dict": "genomics/homo_sapiens/genome/genome.dict",
+   "iv.bed": "genomics/homo_sapiens/genome/genome.intervals1_multi.bed",
+   "iv2.bed": "genomics/homo_sapiens/genome/genome.intervals2_multi.bed"
+  },
+  "bam_methyldackel": {
+   "t.bam": "genomics/sarscov2/illumina/bam/test.paired_end.sorted.bam",
+   "t.bam.bai": "genomics/sarscov2/illumina/bam/test.paired_end.sorted.bam.bai",
+   "g.fa": "genomics/sarscov2/genome/genome.fasta",
+   "g.fa.fai": "genomics/sarscov2/genome/genome.fasta.fai"
+  },
+  "bed_scatter_bedtools": {
+   "in.bed": "genomics/homo_sapiens/genome/genome.multi_intervals.bed"
+  },
+  "bedgraph_bedclip_bedgraphtobigwig": {
+   "in.bedGraph": "genomics/sarscov2/illumina/bedgraph/test.bedgraph",
+   "sizes.txt": "genomics/sarscov2/genome/genome.sizes"
+  },
+  "gtf_hybridmerge_gffcompare": {
+   "novel.gtf": "genomics/homo_sapiens/genome/genome.gtf",
+   "novel2.gtf": "genomics/homo_sapiens/genome/genome.gtf",
+   "ref.gtf": "genomics/homo_sapiens/genome/chr21/sequence/chr21_gencode.gtf",
+   "backbone.gtf": "genomics/homo_sapiens/genome/chr21/sequence/chr21_gencode.gtf",
+   "bl.bed": "genomics/homo_sapiens/genome/genome.blacklist_intervals.bed"
+  }
+ },
+ "cram_reference": {
+  "bam_applybqsr": "ref.fa"
+ }
+}
