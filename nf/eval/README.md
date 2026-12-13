@@ -123,6 +123,13 @@ Outputs land in `--out`, which must be a new folder: `summary.json` and `summary
 refuses a port that is already in use, and stops its server when it exits or is killed. Episodes are sampled at
 temperature 0.15, so the seeds differ.
 
+Where the command runs without `docker` (the Halo training image has neither vLLM nor docker), serve the model from
+Halo's vLLM image in one of two ways. Run the same command inside that image, where `vllm` is on `PATH` and judge.py
+starts it itself (`--serve local`). Or start the image as a server with the `vllm serve` line that
+`judge.py --model MODEL --out DIR --serve local --dry-run` prints, and add `--base-url http://HOST:8000` to the
+command. Both use the same flags as every reported number. A tuned model in HF format needs the `params.json` and
+`tekken.json` described above in its Hub repo for the second way: judge.py adds them only to a local folder it serves.
+
 ### Real runs
 
 The five scores come from stub runs: no tool ever executes. `--real-runs` adds a sixth number, reported apart in
