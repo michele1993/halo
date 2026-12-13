@@ -51,6 +51,10 @@ and vLLM start. The base model is scored the same way with
 `--model halo-nf-org/devstral-small-2-24b-instruct-2512-bf16`, the BF16 conversion of Mistral's release that our
 fine-tune was trained from and merged into. Training: the command in `finetune.command`, 4× H100.
 
+Stub runs never execute the tools. Add `--real-runs` (needs docker) to also run five of the eval pipelines for real,
+on nf-core test inputs in containers pinned by digest, after the server stops. They are reported apart from the five
+scores, in `real_runs.md`; the writeup has our results.
+
 ## What it builds on
 
 - nf-core/modules and nf-core/subworkflows (MIT): the gold modules and the eval corpus are typed ports of them.
