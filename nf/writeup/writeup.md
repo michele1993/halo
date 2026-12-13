@@ -16,9 +16,9 @@ missing, then checks its code with `nextflow lint` and a stub run and fixes what
 
 ## Method
 
-- Data from real code: The answers come from our team's typed port of nf-core (2,040 modules, 116 workflows), not
+- Data from real code: the answers come from our team's typed port of nf-core (2,040 modules, 116 workflows), not
   from a model. Each training example is a full agent episode, with tool results from really running the tools.
-- Two rounds of SFT: First on 1,351 gold episodes. Then we added 332 rows from the model's own behaviour: its
+- Two rounds of SFT: first on 1,351 gold episodes. Then we added 332 rows from the model's own behaviour: its
   successful episodes on held-out tasks, and recoveries from points where it got stuck fixing an error.
 - Halo: LoRA SFT (rank 64), one epoch, 32k-token sequences, on 4×H100 with FSDP2, in under an hour.
 
