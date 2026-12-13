@@ -416,10 +416,16 @@ corpus that the training data and the eval are built on is Seqera's. We thank th
 and test data the corpus and the real runs come from.</p>
 
 <h2 class="nonum">How to reproduce</h2>
-<p>The eval is one command per model. It needs one 80 GB GPU and docker, and no token.</p>
-<pre><code>python3 nf/eval/judge.py --model halo-nf-org/devstral-small-2-24b-instruct-2512-bf16 --out /tmp/nf-eval/base
-python3 nf/eval/judge.py --model halo-nf-org/devstral-small-2-nextflow-agent --out /tmp/nf-eval/tuned \\
-    --compare-to /tmp/nf-eval/base --real-runs</code></pre>
+<p>The eval is one command per model, on one 80 GB GPU, with no token. Each command serves the model with vLLM,
+runs the 109 tasks on 3 seeds and writes the five scores to its <code>--out</code> folder.</p>
+<p>This command scores our model:</p>
+<pre><code>python3 nf/eval/judge.py --model halo-nf-org/devstral-small-2-nextflow-agent --out /tmp/nf-eval/tuned</code></pre>
+<p>Add the flag <code>--real-runs</code> to also run the five pipelines for real. This flag needs docker on the
+host, because each process runs in its own pinned container.</p>
+<p><b>Run baseline.</b> The same command on the base model, Mistral's release converted to BF16:</p>
+<pre><code>python3 nf/eval/judge.py --model halo-nf-org/devstral-small-2-24b-instruct-2512-bf16 --out /tmp/nf-eval/base</code></pre>
+<p>Then this compares the two runs, with 95% confidence intervals on each difference:</p>
+<pre><code>python3 -I nf/eval/run_eval.py summary --out /tmp/nf-eval/tuned --base /tmp/nf-eval/base</code></pre>
 <p>Training uses the Halo config <code>nf/configs/devstral-full-phase2b-lora.yaml</code> on
 <code>halo-nf-org/nf-sft-full-phase2b</code>, seed 42. The scorer, task split and contamination checks are described
 in <code>nf/eval/README.md</code>, and each experiment in <code>nf/experiments/</code>.</p>
