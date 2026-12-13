@@ -117,7 +117,7 @@ finetune:
   generated_with: ["Claude Code: Claude Opus 5.5 (task cards and request rewordings)", "Modal, vLLM 0.32: our phase-1 Devstral Small 2 fine-tune, EXP-005 checkpoint-66 (rejection-sampled episodes and stuck-point continuations)"]    # models that generated the data, each as "<service>: <model>"
   eval_command: "python3 nf/eval/judge.py --model MODEL --out /tmp/nf-eval/RUN"      # ONE command that scores a model. We run it on the base model and on yours, 3 seeds.
   eval_data: "https://huggingface.co/datasets/halo-nf-org/nf-eval-corpus"  # where your eval data is. Scores for the base model and yours go in result.baseline/.value
-  post: ""              # FOR YOUR FINAL SUBMISSION: address of your post on X (https://x.com/<you>/status/<number>)
+  post: "https://x.com/infinitycrab2/status/2132151037129896408"              # FOR YOUR FINAL SUBMISSION: address of your post on X (https://x.com/<you>/status/<number>)
                         # about what you fine-tuned with Halo, with a link to your writeup
 
 # ------------------------------------------------------------------------------------------------------------
