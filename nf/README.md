@@ -57,7 +57,6 @@ next to the checkpoint, logs to W&B, and records GPU-hours and estimated $ in th
   checkpoints and datasets on the HF org, pinned by revision in configs.
 - **Never commit** data, checkpoints, `.env` or keys. Keys live in the 1Password vault (`nf/secrets.op.env`).
 - **GPUs:** debug on 1×H100 with `-o max_steps=20`. Ask in the team channel before an 8-GPU run.
-- **Agents:** keep Claude Code sessions (don't set `cleanupPeriodDays: 0`); we submit them as trajectories.
 
 ## Admin (lead only)
 
