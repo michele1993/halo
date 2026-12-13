@@ -163,9 +163,9 @@ and content. Only then do the other 50 points count: lint, the corpus's conventi
 reused the registry modules it should have, and whether the modules it wrote expose the same inputs and outputs as
 the reference. The reference solution scores 100 on all 109 tasks.</p>
 
-<h2>Results</h2>
+<h2>Eval results</h2>
 <table>
-<tr><th>task</th><th>tasks</th><th class=n>base</th><th class=n>phase 1</th><th class=n>phase 2</th></tr>
+<tr><th>eval task</th><th>tasks</th><th class=n>base</th><th class=n>phase 1</th><th class=n>phase 2</th></tr>
 <tr><td>Write a module</td><td>45</td><td class=n>2.0</td><td class=n>83.2</td><td class=n><b>85.6</b></td></tr><tr><td>Workflow from registry modules</td><td>16</td><td class=n>5.9</td><td class=n>47.4</td><td class=n><b>49.8</b></td></tr><tr><td>Workflow that needs new modules</td><td>16</td><td class=n>0.0</td><td class=n>26.3</td><td class=n><b>30.4</b></td></tr><tr><td>Pipeline around a registry workflow</td><td>16</td><td class=n>0.0</td><td class=n>93.4</td><td class=n><b>99.4</b></td></tr><tr><td>Pipeline whose workflow is missing</td><td>16</td><td class=n>0.0</td><td class=n>30.5</td><td class=n><b>39.2</b></td></tr>
 </table>
 <div class="tcap"><b>Table 2.</b> The numbers behind Figure 1. Temperature 0.15, three seeds for phase 1 and 2,
@@ -180,7 +180,7 @@ that used to overflow now run out of turns.</p>
 <p>The hard cases are the ones where the model has to write modules and wire them together in the same episode:
 30 and 39 points.</p>
 
-<h3>Real runs</h3>
+<h3>Real eval runs</h3>
 <p>A stub run never executes the tools, so we also ran five of the eval pipelines for real. Each process runs in
 the container that matches the software versions its module declares, pinned by digest, on small inputs from
 nf-core/test-datasets. A run passes when it exits cleanly and publishes the reference's files with the reference's
@@ -188,7 +188,7 @@ content.</p>
 
 <figure>
 <svg viewBox="0 0 680 294" role="img" aria-label="Real runs passed per pipeline"><rect x="270" y="4" width="10" height="10" rx="2" fill="#b8b8b8"/><text x="285" y="13" class="lg">Base</text><rect x="333.4" y="4" width="10" height="10" rx="2" fill="#257de0"/><text x="348.4" y="13" class="lg">Ours</text><text x="258" y="43" class="rl mono" text-anchor="end">bam_methyldackel</text><rect x="270" y="30" width="360" height="11" rx="3" fill="#f2f2f2"/><rect x="270" y="30" width="1.5" height="11" fill="#b8b8b8"><title>bam_methyldackel, base, seed 0: 0 of 2 passed</title></rect><text x="638" y="39.5" class="vl">0 / 2</text><rect x="270" y="43" width="360" height="11" rx="3" fill="#f2f2f2"/><path d="M270,43 H626.0 Q630.0,43 630.0,47 V50 Q630.0,54 626.0,54 H270 Z" fill="#257de0"><title>bam_methyldackel, ours, seeds 0-2: 6 of 6 passed</title></path><text x="638" y="52.5" class="vl b">6 / 6</text><text x="258" y="93" class="rl mono" text-anchor="end">bedgraph_bedclip_bedgraphtobigwig</text><rect x="270" y="80" width="360" height="11" rx="3" fill="#f2f2f2"/><rect x="270" y="80" width="1.5" height="11" fill="#b8b8b8"><title>bedgraph_bedclip_bedgraphtobigwig, base, seed 0: 0 of 2 passed</title></rect><text x="638" y="89.5" class="vl">0 / 2</text><rect x="270" y="93" width="360" height="11" rx="3" fill="#f2f2f2"/><path d="M270,93 H626.0 Q630.0,93 630.0,97 V100 Q630.0,104 626.0,104 H270 Z" fill="#257de0"><title>bedgraph_bedclip_bedgraphtobigwig, ours, seeds 0-2: 6 of 6 passed</title></path><text x="638" y="102.5" class="vl b">6 / 6</text><text x="258" y="143" class="rl mono" text-anchor="end">bed_scatter_bedtools</text><rect x="270" y="130" width="360" height="11" rx="3" fill="#f2f2f2"/><rect x="270" y="130" width="1.5" height="11" fill="#b8b8b8"><title>bed_scatter_bedtools, base, seed 0: 0 of 2 passed</title></rect><text x="638" y="139.5" class="vl">0 / 2</text><rect x="270" y="143" width="360" height="11" rx="3" fill="#f2f2f2"/><path d="M270,143 H566.0 Q570.0,143 570.0,147 V150 Q570.0,154 566.0,154 H270 Z" fill="#257de0"><title>bed_scatter_bedtools, ours, seeds 0-2: 5 of 6 passed</title></path><text x="638" y="152.5" class="vl b">5 / 6</text><text x="258" y="193" class="rl mono" text-anchor="end">bam_applybqsr</text><rect x="270" y="180" width="360" height="11" rx="3" fill="#f2f2f2"/><rect x="270" y="180" width="1.5" height="11" fill="#b8b8b8"><title>bam_applybqsr, base, seed 0: 0 of 2 passed</title></rect><text x="638" y="189.5" class="vl">0 / 2</text><rect x="270" y="193" width="360" height="11" rx="3" fill="#f2f2f2"/><path d="M270,193 H446.0 Q450.0,193 450.0,197 V200 Q450.0,204 446.0,204 H270 Z" fill="#257de0"><title>bam_applybqsr, ours, seeds 0-2: 3 of 6 passed</title></path><text x="638" y="202.5" class="vl b">3 / 6</text><text x="258" y="243" class="rl mono" text-anchor="end">gtf_hybridmerge_gffcompare</text><rect x="270" y="230" width="360" height="11" rx="3" fill="#f2f2f2"/><rect x="270" y="230" width="1.5" height="11" fill="#b8b8b8"><title>gtf_hybridmerge_gffcompare, base, seed 0: 0 of 2 passed</title></rect><text x="638" y="239.5" class="vl">0 / 2</text><rect x="270" y="243" width="360" height="11" rx="3" fill="#f2f2f2"/><path d="M270,243 H446.0 Q450.0,243 450.0,247 V250 Q450.0,254 446.0,254 H270 Z" fill="#257de0"><title>gtf_hybridmerge_gffcompare, ours, seeds 0-2: 3 of 6 passed</title></path><text x="638" y="252.5" class="vl b">3 / 6</text></svg>
-<figcaption><b>Figure 4.</b> Real runs that produced the reference's files, per pipeline. Each pipeline is two
+<figcaption><b>Figure 4.</b> Real eval runs that produced the reference's files, per pipeline. Each pipeline is two
 tasks (workflow in the registry, workflow missing); ours ran 3 seeds, the base seed 0.</figcaption>
 </figure>
 

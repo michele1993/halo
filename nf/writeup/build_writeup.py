@@ -364,9 +364,9 @@ and content. Only then do the other 50 points count: lint, the corpus's conventi
 reused the registry modules it should have, and whether the modules it wrote expose the same inputs and outputs as
 the reference. The reference solution scores 100 on all 109 tasks.</p>
 
-<h2>Results</h2>
+<h2>Eval results</h2>
 <table>
-<tr><th>task</th><th>tasks</th><th class=n>base</th><th class=n>phase 1</th><th class=n>phase 2</th></tr>
+<tr><th>eval task</th><th>tasks</th><th class=n>base</th><th class=n>phase 1</th><th class=n>phase 2</th></tr>
 {score_rows}
 </table>
 <div class="tcap"><b>Table 2.</b> The numbers behind Figure 1. Temperature 0.15, three seeds for phase 1 and 2,
@@ -381,7 +381,7 @@ that used to overflow now run out of turns.</p>
 <p>The hard cases are the ones where the model has to write modules and wire them together in the same episode:
 30 and 39 points.</p>
 
-<h3>Real runs</h3>
+<h3>Real eval runs</h3>
 <p>A stub run never executes the tools, so we also ran five of the eval pipelines for real. Each process runs in
 the container that matches the software versions its module declares, pinned by digest, on small inputs from
 nf-core/test-datasets. A run passes when it exits cleanly and publishes the reference's files with the reference's
@@ -389,7 +389,7 @@ content.</p>
 
 <figure>
 {fig_real()}
-<figcaption><b>Figure 4.</b> Real runs that produced the reference's files, per pipeline. Each pipeline is two
+<figcaption><b>Figure 4.</b> Real eval runs that produced the reference's files, per pipeline. Each pipeline is two
 tasks (workflow in the registry, workflow missing); ours ran 3 seeds, the base seed 0.</figcaption>
 </figure>
 
