@@ -106,8 +106,8 @@ def fig_pipeline():
 
     bw, bh = 214, 100
     xs = (2, 233, 464)
-    out.append(box(xs[0], 10, bw, bh, "Curate the data", ["typed port of nf-core:", "2,040 modules, 116 workflows",
-                                                          "split by tool family"], num=1))
+    out.append(box(xs[0], 10, bw, bh, "Migrate nf-core", ["to static types and records:", "2,040 modules, 116 workflows,",
+                                                          "then split by tool family"], num=1))
     out.append(box(xs[1], 10, bw, bh, "Build gold episodes", ["reference code as agent episodes,",
                                                               "every tool really run", "1,351 rows"], num=2))
     out.append(box(xs[2], 10, bw, bh, "SFT phase 1", ["LoRA on Devstral Small 2", "4×H100, under 1 h"], num=3))
@@ -253,11 +253,12 @@ HTML = f"""<!DOCTYPE html>
 <main>
 <!-- TODO before publishing: model and fork links, X post, base seeds 1-2. -->
 <h1>Teaching Devstral Small 2 to write typed Nextflow</h1>
-<div class="byline">@michele1993, @bentsherman, @mathysgrapotte, @NicoDeVeaux · White Circle Halo Competition,
-track <code>ft-mistral</code> · December 2026</div>
+<div class="byline">Seqera · @michele1993, @bentsherman, @mathysgrapotte, @NicoDeVeaux · White Circle Halo Competition,
+track <code>ft-mistral</code> · December 2026<br>Team lead: @michele1993</div>
 
-<p class="tldr">We fine-tuned <code>Devstral-Small-2-24B-Instruct-2512</code> with Halo to work as a Nextflow
-coding agent. On 109 tasks it never saw, the base model scores between 0 and 6 out of 100; ours scores between 30
+<p class="tldr">We are a team at Seqera, the company that created Nextflow. We fine-tuned
+<code>Devstral-Small-2-24B-Instruct-2512</code> with Halo to work as a Nextflow coding agent that writes the new
+statically typed Nextflow, following nf-core's latest guidelines. On 109 tasks it never saw, the base model scores between 0 and 6 out of 100; ours scores between 30
 and 99, depending on the task. When we ran five of the pipelines it wrote on real nf-core test data, 23 of 30 runs
 produced the right files. The base model's runs: 0 of 10.</p>
 
@@ -269,10 +270,12 @@ averaged over 3 seeds; the base over seed 0. One task flipping moves a 16-task s
 
 <h2>Why Nextflow</h2>
 <p>Nextflow is the workflow language behind much of bioinformatics, and nf-core is its community library of
-modules, each wrapping one tool such as <code>samtools</code> or <code>bedtools</code>. Nextflow recently gained a
-typed syntax: typed process inputs and outputs, records, and static checks in <code>nextflow lint</code>. Little typed
-code is public yet, so models have not learned it: base Devstral Small 2 scores 6 or less out of 100 on
-every kind of task in our eval.</p>
+modules, each wrapping one tool such as <code>samtools</code> or <code>bedtools</code>. Nextflow now has
+<a href="https://nf-co.re/blog/2026/types-and-records">static types and records</a>: typed process inputs and
+outputs, one record in and one record out per module, and static checks in <code>nextflow lint</code>. The syntax
+has been stable since Nextflow 26.04, in April 2026, four months after Devstral Small 2 was released, so the model
+has never seen it. The public nf-core modules are not migrated yet either, so there is almost no typed Nextflow to
+learn from anywhere. Base Devstral Small 2 scores 6 or less out of 100 on every kind of task in our eval.</p>
 <p>We wanted a model that another agent can hand a request to, such as "write a module for this tool" or "build a
 pipeline that does these three steps", and get back code that lints, runs and follows nf-core's conventions. It
 should also reuse what already exists: most steps of a new pipeline are modules someone has already written.</p>
@@ -297,10 +300,40 @@ options and the software version. The model has 24 turns.</p>
 <figcaption><b>Figure 2.</b> The training pipeline. Steps 4 and 5 use the phase 1 model to make new training rows
 from tasks held out of phase 1, never from eval tasks.</figcaption>
 </figure>
-<p>Our team maintains a typed port of nf-core: 2,040 modules and 116 workflows, with stub tests. That port is
-the source of every answer the model trains on. No model wrote any of the training code. We split the corpus first:
-workflows that share a module, or look alike, always land on the same side, and modules are split by tool family,
-so no eval tool appears in training.</p>
+<p>The first step was making the data. We migrated 2,040 nf-core modules and 116 workflows, with their stub
+tests, to static types and records, following nf-core's current guidelines and Nextflow's current good practice.
+That migrated corpus is the source of every answer the model trains on, and no model wrote any of its code.</p>
+<p>Many nf-core modules are near-copies of each other, such as the many subcommands of one tool. Training on all of
+them would mostly repeat the same lesson, so we de-duplicated the modules and kept the 436 most diverse as
+standalone module tasks, beside the workflows, which bring their own modules.</p>
+
+<h3>Keeping train and eval apart</h3>
+<p>We split the corpus before building any training data, into a training side, a sampling pool for phase 2 and the
+eval:</p>
+<table>
+<tr><th></th><th class=n>train</th><th class=n>sampling pool</th><th class=n>eval</th></tr>
+<tr><td>workflows</td><td class=n>75</td><td class=n>16</td><td class=n>16</td></tr>
+<tr><td>standalone modules</td><td class=n>346</td><td class=n>45</td><td class=n>45</td></tr>
+</table>
+<div class="tcap"><b>Table 1.</b> The split. The pool is on the training side: phase 2 trains on episodes sampled
+from it.</div>
+<p>A held-out task is only useful if nothing like it is in training, so the split follows four rules, and its build
+fails if any is broken:</p>
+<ul>
+<li>Workflows that overlap (one nested in another, near-twin names, or half their modules shared) form a cluster,
+and a cluster never splits across sides.</li>
+<li>An eval workflow shares no module with any training workflow.</li>
+<li>Standalone modules are split by tool family, so no eval tool appears anywhere in training.</li>
+<li>No eval module's code is close to a training module's: the highest 5-gram overlap left is 0.60, under our 0.7
+limit.</li>
+</ul>
+<p>When we drew the eval split, we favoured items that are not in Devstral's pretraining data even in their untyped
+form: all 45 eval modules and 8 of the 16 eval workflows were first added to nf-core in or after December 2025, the
+month Devstral Small 2 was released.</p>
+<p>We also checked the text the model reads. The eval requests share a median 7% of their 8-word phrases with the
+closest training request. Halo's own <code>deduplicate_dataset.py</code> found no training row within 0.95
+similarity of an eval row; the closest was 0.90, two different FASTQ tools.</p>
+<h3>Two rounds of SFT</h3>
 <p>From the training side we built 1,351 gold episodes: a request (written by Claude, from a card that lists the
 tool's facts), then the tool calls an agent would make to reach the reference solution, with every tool result
 coming from actually running the tool. Phase 1 trains Devstral on these with LoRA (rank 64), one epoch at 32k
@@ -335,7 +368,7 @@ the reference. The reference solution scores 100 on all 109 tasks.</p>
 <tr><th>task</th><th>tasks</th><th class=n>base</th><th class=n>phase 1</th><th class=n>phase 2</th></tr>
 {score_rows}
 </table>
-<div class="tcap"><b>Table 1.</b> The numbers behind Figure 1. Temperature 0.15, three seeds for phase 1 and 2,
+<div class="tcap"><b>Table 2.</b> The numbers behind Figure 1. Temperature 0.15, three seeds for phase 1 and 2,
 seed 0 for the base.</div>
 
 <p>The base model almost never finishes. It ran out of turns on 107 of 109 tasks. Ours scores 85.6 on modules and 99.4 on wrapping a registry
@@ -363,7 +396,7 @@ tasks (workflow in the registry, workflow missing); ours ran 3 seeds, the base s
 <tr><th>pipeline</th><th>what it does</th></tr>
 {"".join(f"<tr><td><code>{k}</code></td><td>{w}</td></tr>" for k, w, *_ in REAL)}
 </table>
-<div class="tcap"><b>Table 2.</b> The five pipelines run for real.</div>
+<div class="tcap"><b>Table 3.</b> The five pipelines run for real.</div>
 
 <p>Ours passed 23 of 30: 14 of 15 when the workflow was in the registry, 9 of 15 when it had to write it. In one
 failure, the model called the same GATK process twice in one workflow without an alias, which Nextflow refuses.</p>
@@ -373,9 +406,14 @@ failure, the model called the same GATK process twice in one workflow without an
 <li>Most scores rest on 16 tasks and three seeds, so their confidence intervals are about ±10 points.</li>
 <li>Stub runs check structure, not the tool commands. The real runs cover five pipelines only.</li>
 <li>The base model's score is from one seed so far.</li>
-<li>nf-core is public, so Devstral may have seen the untyped originals of some eval items. All 45 eval modules and
-8 of the 16 eval workflows were added to nf-core in or after the month Devstral Small 2 was released.</li>
+<li>nf-core is public, so Devstral may have seen the untyped originals of the 8 eval workflows added before its
+release. It cannot have seen their typed form.</li>
 </ul>
+
+<h2 class="nonum">Acknowledgments</h2>
+<p>This work was done at <a href="https://seqera.io">Seqera</a>. The typed nf-core
+corpus that the training data and the eval are built on is Seqera's. We thank the nf-core community, whose modules
+and test data the corpus and the real runs come from.</p>
 
 <h2 class="nonum">How to reproduce</h2>
 <p>The eval is one command per model. It needs one 80 GB GPU and docker, and no token.</p>
@@ -392,7 +430,6 @@ in <code>nf/eval/README.md</code>, and each experiment in <code>nf/experiments/<
 <li>nf-core/modules (MIT), the source of our typed modules and workflows</li>
 <li>nf-core/test-datasets, the inputs for the real runs</li>
 <li>Nextflow 26.10.7, Halo 1.3.0, vLLM 0.32.0</li>
-<li>Claude Opus 5.5 (Claude Code), which wrote the task requests and helped build the project</li>
 </ul>
 
 <h2 class="nonum">Platforms used</h2>
