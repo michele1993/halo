@@ -19,7 +19,8 @@ Models (NF_EVAL_MODEL). The reported base-vs-tuned comparison is BF16 vs BF16, b
              NF_EVAL_PARAMS_FROM=/mnt/halo/models/devstral-small-2-24b-instruct-2512-bf16
   tuned      NF_EVAL_MODEL=<merged checkpoint on the Volume> (LoRA merged into the BF16 conversion with Halo's
              merge_peft_adapters.py), NF_EVAL_PARAMS_FROM=<the BF16 conversion, as above>
-  base-fp8   the default: mistralai/Devstral-Small-2-24B-Instruct-2512 (the Hub release; what judges may call base)
+  base-fp8   the default: mistralai/Devstral-Small-2-24B-Instruct-2512 (the FP8 Hub release; the reported base is base-bf16,
+             on the Hub as halo-nf-org/devstral-small-2-24b-instruct-2512-bf16)
   Never `--config-format hf` for these: vLLM 0.32 then applies no >8k query scale (Halo's
   agent-docs/infrastructure/rollout-servers.md, "Dense mistral3 towers"), and with --tokenizer-mode mistral it
   does not even start (multimodal placeholder error, seen 12-10).

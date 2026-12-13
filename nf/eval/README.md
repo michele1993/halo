@@ -102,7 +102,7 @@ paired bootstrap over tasks: 10,000 resamples, seed 0.
 model with vLLM, runs the 109 tasks for seeds 0, 1 and 2, writes the five scores, and stops the server:
 
 ```bash
-python3 nf/eval/judge.py --model mistralai/Devstral-Small-2-24B-Instruct-2512 --out /tmp/nf-eval/base
+python3 nf/eval/judge.py --model halo-nf-org/devstral-small-2-24b-instruct-2512-bf16 --out /tmp/nf-eval/base
 python3 nf/eval/judge.py --model <tuned repo> --out /tmp/nf-eval/tuned --compare-to /tmp/nf-eval/base
 ```
 
@@ -112,11 +112,12 @@ It needs Python 3.12+, one 80 GB+ GPU and `docker` with `--gpus` on the host: it
 image, it starts vLLM itself (`--serve local`). `--base-url URL` scores a server that is already running. With
 `--dry-run` it prints the serve and eval commands and starts nothing.
 
-The base model loads its Mistral release at the pinned revision: the FP8 weights Mistral publishes. Our own base runs
-served a BF16 conversion of it, which matched the FP8 release within 0.03 nats/token past 8k tokens. A tuned model in
-HF format (a merged fine-tune) loads with the base release's `params.json`, minus its FP8 `quantization` key, and
-`tekken.json` beside its weights: a Hub repo must ship both, and a local folder gets them added in a folder of
-symlinks without being written.
+The reported base is `halo-nf-org/devstral-small-2-24b-instruct-2512-bf16` at its pinned revision: Mistral's release
+converted to BF16 (Halo's `convert_mistral4_bf16.py`), the weights the tuned model was merged into. Mistral's own FP8
+release also loads, at its pinned revision, and matched the BF16 conversion within 0.03 nats/token past 8k tokens. A
+tuned model in HF format (a merged fine-tune) loads with the base release's `params.json`, minus its FP8
+`quantization` key, and `tekken.json` beside its weights: a Hub repo must ship both, and a local folder gets them
+added in a folder of symlinks without being written.
 
 Outputs land in `--out`, which must be a new folder: `summary.json` and `summary.md` hold the five scores. judge.py
 refuses a port that is already in use, and stops its server when it exits or is killed. Episodes are sampled at
