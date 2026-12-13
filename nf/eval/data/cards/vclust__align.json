@@ -1,0 +1,38 @@
+{
+ "item": "vclust/align",
+ "kind": "module",
+ "exclude": null,
+ "tool": "`vclust align`",
+ "pin": "`bioconda::vclust=1.3.1`",
+ "summary": "Align the genome sequences of a FASTA file pairwise with vclust align and report their similarity (ANI and alignment fraction), optionally restricted to the pairs a prefilter kept.",
+ "inputs": [
+  {
+   "name": "`fasta`",
+   "text": "the FASTA file of genome sequences"
+  },
+  {
+   "name": "`filter`",
+   "text": "optional prefilter file of sequence pairs to align (made by `vclust prefilter`)"
+  },
+  {
+   "name": "`save_alignment`",
+   "text": "required yes/no switch: also write the alignments"
+  }
+ ],
+ "outputs": [
+  {
+   "name": "`tsv`",
+   "text": "one file `<prefix>.tsv`, the pairwise similarity table"
+  },
+  {
+   "name": "`ids`",
+   "text": "one file `*.ids.tsv`, the sequence IDs table vclust writes next to it"
+  },
+  {
+   "name": "`aln`",
+   "text": "one optional file `*.aln.tsv`, the alignments (only when `save_alignment` is on)"
+  }
+ ],
+ "command": "`vclust align <extra args> --filter <filter> --out-aln <prefix>.aln.tsv -t <cpus> -i <fasta> -o <prefix>.tsv`, with `--filter` only when a prefilter file is given and `--out-aln` only when `save_alignment` is on.",
+ "facts": []
+}

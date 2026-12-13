@@ -1,0 +1,76 @@
+{
+ "item": "mgnifam/generatefamilies",
+ "kind": "module",
+ "exclude": null,
+ "tool": "`mgnifam generate_families`",
+ "pin": "`bioconda::mgnifam=4.1.0`",
+ "summary": "Build protein families (seed and full alignments, HMMs and family tables) from one chunk of sequence clusters and their sequences with MGnifam generate_families.",
+ "inputs": [
+  {
+   "name": "`clustering`",
+   "text": "the chunk of sequence clusters to turn into families"
+  },
+  {
+   "name": "`fasta_file`",
+   "text": "the FASTA file of the clustered sequences"
+  },
+  {
+   "name": "`fasta_index`",
+   "text": "optional index of that FASTA file"
+  }
+ ],
+ "outputs": [
+  {
+   "name": "`seed_msa`",
+   "text": "one or more optional `<prefix>/seed_msa/*.sto.gz` (seed alignments, Stockholm)"
+  },
+  {
+   "name": "`full_msa`",
+   "text": "one or more optional `<prefix>/full_msa/*.sto.gz` (full alignments, Stockholm)"
+  },
+  {
+   "name": "`hmm`",
+   "text": "one or more optional `<prefix>/hmm/*.hmm.gz` (family HMMs)"
+  },
+  {
+   "name": "`rf`",
+   "text": "one or more optional `<prefix>/rf/*.txt`"
+  },
+  {
+   "name": "`tsv`",
+   "text": "one optional file `<prefix>/<prefix>_families.tsv`"
+  },
+  {
+   "name": "`csv`",
+   "text": "one optional file `<prefix>/<prefix>_metadata.csv`"
+  },
+  {
+   "name": "`log`",
+   "text": "one optional file `<prefix>/<prefix>.log`"
+  },
+  {
+   "name": "`reps_fasta`",
+   "text": "one optional file `<prefix>/<prefix>_reps.fasta.gz` (representative sequences)"
+  },
+  {
+   "name": "`successful`",
+   "text": "one optional file `<prefix>/<prefix>_successful.txt`"
+  },
+  {
+   "name": "`discarded`",
+   "text": "one optional file `<prefix>/<prefix>_discarded.csv`"
+  },
+  {
+   "name": "`converged`",
+   "text": "one optional file `<prefix>/<prefix>_converged.txt`"
+  },
+  {
+   "name": "`stats`",
+   "text": "one optional file `<prefix>/<prefix>_mgnifam_stats.json`"
+  }
+ ],
+ "command": "`mgnifam generate_families --clusters_chunk <clustering> --fasta_file <fasta_file> --output_dir <prefix> --cpus <cpus> --chunk_id <prefix> --fasta_index <fasta_index> <extra args>`, with `--fasta_index` only when an index is given.",
+ "facts": [
+  "Everything is written to the output folder named `<prefix>`, which is also the chunk id."
+ ]
+}

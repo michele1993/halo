@@ -1,0 +1,48 @@
+{
+ "item": "methylsieve",
+ "kind": "module",
+ "exclude": null,
+ "tool": "`methylsieve`",
+ "pin": "`bioconda::methylsieve=0.3.0`",
+ "summary": "Tag or filter unconverted reads, optionally mask M-bias, and collect conversion metrics from an aligned methylation-sequencing BAM with methylsieve.",
+ "inputs": [
+  {
+   "name": "`bam`",
+   "text": "the aligned SAM or BAM from a methylation aligner, in the aligner's order (not coordinate-sorted)"
+  },
+  {
+   "name": "`fasta`",
+   "text": "the reference genome FASTA, required"
+  },
+  {
+   "name": "`fai`",
+   "text": "the index of the reference, required"
+  }
+ ],
+ "outputs": [
+  {
+   "name": "`bam`",
+   "text": "one file `<prefix>.bam`"
+  },
+  {
+   "name": "`summary`",
+   "text": "one file `*.summary.tsv`"
+  },
+  {
+   "name": "`mbias`",
+   "text": "one file `*.mbias.tsv`"
+  },
+  {
+   "name": "`conversion_matrix`",
+   "text": "one optional file `*.conversion-matrix.tsv`"
+  },
+  {
+   "name": "`pdf`",
+   "text": "one or more plots `*.pdf`"
+  }
+ ],
+ "command": "`methylsieve --reference <fasta> --input <bam> --output <prefix>.bam --metrics-prefix <prefix> <extra args>`",
+ "facts": [
+  "Stop with an error if the input BAM's name equals `<prefix>.bam`, telling the user to set `output_prefix`."
+ ]
+}

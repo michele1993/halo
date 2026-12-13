@@ -1,0 +1,52 @@
+{
+ "item": "fasta_gtf_bam_rpbp",
+ "kind": "workflow",
+ "exclude": null,
+ "summary": "Prepare the Rp-Bp ORF annotation once from a genome and its GTF, then for each aligned Ribo-seq sample find the periodic read lengths and P-site offsets, score every ORF with Rp-Bp's Bayesian model and select the final set of translated ORFs.",
+ "inputs": [
+  {
+   "name": "`ch_bam`",
+   "text": "one entry per sample: `id`, `bam` (aligned Ribo-seq reads) and `bai` (its index)"
+  },
+  {
+   "name": "`fasta_gtf`",
+   "text": "required: one genome for all samples: `id` (genome name), `fasta` and `gtf`"
+  },
+  {
+   "name": "`args`",
+   "text": "extra command-line arguments per step, each optional: `rpbp_preparegenome_args`, `rpbp_extractmetageneprofiles_args`, `rpbp_estimatemetagenebayesfactors_args`, `rpbp_selectperiodicoffsets_args`, `rpbp_getperiodiclengthsoffsets_args`, `rpbp_extractorfprofiles_args`, `rpbp_estimateorfbayesfactors_args`, `rpbp_selectfinalpredictionset_args`"
+  }
+ ],
+ "outputs": [
+  {
+   "name": "`genome`",
+   "text": "one entry for the genome: `id`, `transcript_bed` (annotated transcripts), `orfs_genomic_bed` (ORFs), `orfs_exons_bed` (ORF exons), `orfs_labels` (ORF labels)"
+  },
+  {
+   "name": "`samples`",
+   "text": "one entry per sample: `id`, `metagene` (metagene profiles), `metagene_bf` (their Bayes factors), `periodic` (selected periodic offsets), `lengths_offsets` (periodic lengths and offsets), `orf_profiles` (ORF profiles), `orf_bayes` (ORF Bayes factors), `predicted` (predicted ORFs), `dna_fasta` and `protein_fasta` (their sequences)"
+  }
+ ],
+ "facts": [
+  "Name each sample's files: `<id>.metagene.csv.gz`, `<id>.metagene-bayes.csv.gz`, `<id>.offsets.csv.gz`, `<id>.lengths-offsets.tsv`, `<id>.profiles.mtx.gz`, `<id>.bayes-factors.bed.gz`, and `<id>.predicted-orfs.bed.gz`, `<id>.predicted-orfs.dna.fa`, `<id>.predicted-orfs.protein.fa`.",
+  "The genome is prepared once and shared by every sample.",
+  "Each sample gives exactly one output entry."
+ ],
+ "steps": [
+  "Prepare the genome once with Rp-Bp's genome preparation: transcript, ORF and ORF-exon annotation files",
+  "For each sample, `extract-metagene-profiles` from the BAM and the annotated transcripts",
+  "`estimate-metagene-profile-bayes-factors` on the metagene profiles",
+  "`select-periodic-offsets` from those Bayes factors",
+  "Get the periodic read lengths and offsets from the selected offsets",
+  "`extract-orf-profiles` from the sample's BAM, its lengths and offsets, the ORF annotation and the ORF exons",
+  "`estimate-orf-bayes-factors` on the ORF profiles and the ORF annotation",
+  "`select-final-prediction-set` from the ORF Bayes factors and the genome FASTA"
+ ],
+ "pipeline": {
+  "published": [
+   "Publish the genome files to `genome/` in the output directory.",
+   "Publish each sample's files to `samples/<id>/` in the output directory."
+  ],
+  "facts": []
+ }
+}

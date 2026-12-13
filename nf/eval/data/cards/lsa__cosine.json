@@ -1,0 +1,34 @@
+{
+ "item": "lsa/cosine",
+ "kind": "module",
+ "exclude": null,
+ "tool": "an R script using the `lsa` and `pheatmap` packages",
+ "pin": "`conda-forge::r-base=4.5.2`, `conda-forge::r-lsa=0.73.4`, `conda-forge::r-optparse=1.7.5`, `conda-forge::r-pheatmap=1.0.13` and `conda-forge::r-readr=2.1.6`",
+ "summary": "Compute the cosine (or Pearson or Spearman) similarity between every pair of samples of a gene expression matrix with an R script using lsa, and draw it as a heatmap with pheatmap.",
+ "inputs": [
+  {
+   "name": "`expression_matrix`",
+   "text": "a CSV expression matrix, genes in rows and samples in columns"
+  }
+ ],
+ "outputs": [
+  {
+   "name": "`matrix`",
+   "text": "one file `<prefix>_matrix.csv`, the square similarity matrix (glob `*_matrix.csv`)"
+  },
+  {
+   "name": "`heatmap`",
+   "text": "one file `<prefix>_heatmap.png`, the heatmap (glob `*_heatmap.png`)"
+  }
+ ],
+ "command": "`./cosine.R '<expression matrix file name>' '<prefix>' '<extra args>'`, with the extra arguments passed as one quoted string (empty when not set).",
+ "facts": [
+  "Ship the script as `scripts/cosine.R` in the module folder, executable, and stage it into the task as `cosine.R`, failing if it is missing.",
+  "The script reads its own options from the third argument, split on whitespace: `--method` (`-m`; `cosine`, `pearson` or `spearman`; default `cosine`) and `--min_gene_mean` (`-g`; a decimal, default `0.0`).",
+  "It reads the CSV with readr, guessing column types; when the first column is text, it becomes the row names and is dropped; only the numeric columns form the matrix.",
+  "When `--min_gene_mean` is above `0`, it keeps only genes whose mean across samples (ignoring missing values) is at least that value.",
+  "With `cosine` it computes `lsa::cosine` of the matrix; with any other method it computes `cor` with that method and `use = \"pairwise.complete.obs\"`; rows and columns are named after the samples.",
+  "It writes the matrix with `write.csv` to `<prefix>_matrix.csv`, unquoted and with row names.",
+  "It draws the heatmap to `<prefix>_heatmap.png`, `900` by `700` pixels, with pheatmap showing the numbers and no row or column clustering."
+ ]
+}

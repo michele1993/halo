@@ -1,0 +1,32 @@
+{
+ "item": "strdrop/call",
+ "kind": "module",
+ "exclude": null,
+ "tool": "`strdrop call`",
+ "pin": "`strdrop==0.3.1` from pip, with `conda-forge::pip=25.3`, `conda-forge::python=3.13`, `conda-forge::typing_extensions=4.16.0` and `conda-forge::numpy=2.3.5`",
+ "summary": "Annotate a long-read STR call VCF with coverage drops using strdrop call, against a training set given either as a JSON file or as a set of VCF files.",
+ "inputs": [
+  {
+   "name": "`vcf`",
+   "text": "the sample's STR call VCF"
+  },
+  {
+   "name": "`training_set_json`",
+   "text": "optional training set as one JSON file"
+  },
+  {
+   "name": "`training_set_vcfs`",
+   "text": "optional training set as one or more VCF files, staged into the task in a folder `input`"
+  }
+ ],
+ "outputs": [
+  {
+   "name": "`vcf`",
+   "text": "one file `*.vcf.gz`, the annotated VCF"
+  }
+ ],
+ "command": "`strdrop call <extra args> --training-set <training set> <vcf> <prefix>.vcf.gz`, where the training set is the JSON file when given, else `./input` (the folder of training VCFs).",
+ "facts": [
+  "Stop with an error when both a training JSON and training VCFs are given."
+ ]
+}

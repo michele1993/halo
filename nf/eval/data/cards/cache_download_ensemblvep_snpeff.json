@@ -1,0 +1,48 @@
+{
+ "item": "cache_download_ensemblvep_snpeff",
+ "kind": "workflow",
+ "exclude": null,
+ "summary": "Download the Ensembl VEP annotation cache for each requested species and assembly, and the snpEff database for each requested genome, so they can be used for offline variant annotation.",
+ "inputs": [
+  {
+   "name": "`ensemblvep_info`",
+   "text": "one entry per VEP cache to download: `id`, `assembly` (for example `GRCh38`), `species` (for example `homo_sapiens`) and `cache_version` (for example `115`)"
+  },
+  {
+   "name": "`snpeff_info`",
+   "text": "one entry per snpEff database to download: `id` and `snpeff_db` (for example `GRCh38.99`)"
+  },
+  {
+   "name": "`ensemblvep_preflight_check`",
+   "text": "true or false, for all VEP downloads: whether to first check that the expected cache file is listed in Ensembl's checksums before downloading"
+  },
+  {
+   "name": "`args`",
+   "text": "extra command-line arguments per tool, each optional: `ensemblvep_download_args` (VEP cache download) and `snpeff_download_args` (snpEff download)"
+  }
+ ],
+ "outputs": [
+  {
+   "name": "`ensemblvep_cache`",
+   "text": "one entry per VEP cache requested: `id` (as given) and `cache` (the downloaded cache folder)"
+  },
+  {
+   "name": "`snpeff_cache`",
+   "text": "one entry per snpEff database requested: `id` (as given) and `cache` (the downloaded cache folder)"
+  }
+ ],
+ "facts": [
+  "Name each downloaded VEP cache folder `<cache_version>_<assembly>` (for example `115_GRCh38`), whatever the entry's `id`.",
+  "Each requested VEP cache and each requested snpEff database gives exactly one output entry; the two downloads are independent."
+ ],
+ "steps": [
+  "Ensembl VEP cache download (`vep_install`) for each requested VEP cache",
+  "`snpEff download` for each requested snpEff database"
+ ],
+ "pipeline": {
+  "published": [
+   "Publish each VEP cache to `ensemblvep_cache/<id>/` and each snpEff cache to `snpeff_cache/<id>/` in the output directory."
+  ],
+  "facts": []
+ }
+}

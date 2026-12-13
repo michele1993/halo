@@ -1,0 +1,28 @@
+{
+ "item": "custom/sratoolsncbisettings",
+ "kind": "module",
+ "exclude": null,
+ "tool": "a shell script using the SRA Toolkit's `vdb-config`, `prefetch` and `fasterq-dump`",
+ "pin": "`bioconda::sra-tools=3.2.1`",
+ "summary": "Make sure the SRA Toolkit has usable NCBI user settings for prefetch and fasterq-dump: copy the existing settings file when it is suitable, or create a new one, with a short shell script.",
+ "inputs": [
+  {
+   "name": "`ids`",
+   "text": "required text: the SRA accessions the settings are for; the script doesn't read it"
+  }
+ ],
+ "outputs": [
+  {
+   "name": "`ncbi_settings`",
+   "text": "one file `*.mkfg`: the NCBI user settings"
+  }
+ ],
+ "command": "Run the script as `./detect_ncbi_settings.sh`, with no arguments.",
+ "facts": [
+  "Ship the script as `scripts/detect_ncbi_settings.sh` in the module folder and stage it into the task as `detect_ncbi_settings.sh`, failing if it is missing.",
+  "The module takes no extra command-line arguments and no output prefix.",
+  "The script runs with `set -u`, and gets the settings path `NCBI_SETTINGS` from `vdb-config -o n NCBI_SETTINGS` (quotes and spaces removed).",
+  "When that file doesn't exist, it writes `user-settings.mkfg` with two lines: `/LIBS/GUID = \"<a new random UUID>\"` and `/libs/cloud/report_instance_identity = \"true\"`.",
+  "When it exists, the script stops with exit status `1` and a message showing those two lines if `prefetch --help` or `fasterq-dump --help` exits with status `78`, or if the file name doesn't end in `.mkfg`; otherwise it copies the file into the task folder."
+ ]
+}

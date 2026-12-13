@@ -1,0 +1,59 @@
+{
+ "item": "gatk4/applybqsr",
+ "kind": "module",
+ "exclude": null,
+ "tool": "`gatk ApplyBQSR`, piped into `samtools view`",
+ "pin": "`bioconda::gatk4-lite=4.7.0.0`, with `bioconda::samtools=1.24`",
+ "summary": "Apply a base quality recalibration table to an aligned BAM or CRAM file with GATK ApplyBQSR, and write the recalibrated reads as an indexed BAM or CRAM through samtools.",
+ "inputs": [
+  {
+   "name": "`input`",
+   "text": "the aligned BAM or CRAM file"
+  },
+  {
+   "name": "`input_index`",
+   "text": "its index (BAI, CSI or CRAI)"
+  },
+  {
+   "name": "`bqsr_table`",
+   "text": "the recalibration table from GATK BaseRecalibrator"
+  },
+  {
+   "name": "`intervals`",
+   "text": "optional file of genomic intervals to restrict recalibration to"
+  },
+  {
+   "name": "`fasta`",
+   "text": "the reference FASTA"
+  },
+  {
+   "name": "`fai`",
+   "text": "the reference FASTA index"
+  },
+  {
+   "name": "`dict`",
+   "text": "the GATK sequence dictionary of the reference"
+  },
+  {
+   "name": "`output_format`",
+   "text": "optional pair of output type and index type, e.g. `['bam', 'bai']`"
+  }
+ ],
+ "outputs": [
+  {
+   "name": "`reads`",
+   "text": "one file `*.{bam,cram}`, the recalibrated reads"
+  },
+  {
+   "name": "`index`",
+   "text": "one file `*.{bai,csi,crai}`, its index"
+  }
+ ],
+ "command": "`gatk --java-options \"-Xmx<heap>M -XX:-UsePerfData\" ApplyBQSR --input <input> --output /dev/stdout --reference <fasta> --bqsr-recal-file <bqsr_table> --intervals <intervals> -OBI false --tmp-dir . <extra args> | samtools view --write-index <format flags> -o <prefix>.<type>##idx##<prefix>.<type>.<index type> <samtools args> -`, with `--intervals` only when an intervals file is given; the format flags are `--reference <fasta> -C` for CRAM and `-b` for BAM.",
+ "facts": [
+  "The output type and index type come from `output_format` (first `bam` or `cram`, then `bai`, `csi` or `crai`); without it, write `cram` with a `crai` index.",
+  "Stop with an error for an index type that doesn't fit the output type: `crai` with `bam`, or `bai` or `csi` with `cram`.",
+  "Java heap: 80% (`0.8`) of the available memory in MB; when no memory is set, `3072` MB and a log message saying so.",
+  "GATK streams BAM to standard output, and samtools writes the final file and its index (`<prefix>.<type>` and `<prefix>.<type>.<index type>`) in one go."
+ ]
+}

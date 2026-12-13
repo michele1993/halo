@@ -1,0 +1,26 @@
+{
+ "item": "bedtools/split",
+ "kind": "module",
+ "exclude": null,
+ "tool": "`bedtools split`",
+ "pin": "`bioconda::bedtools=2.31.1`",
+ "summary": "Split one BED file into a given number of smaller BED files with bedtools split.",
+ "inputs": [
+  {
+   "name": "`bed`",
+   "text": "the BED file to split"
+  },
+  {
+   "name": "`count`",
+   "text": "the number of files to split it into (a whole number)"
+  }
+ ],
+ "outputs": [
+  {
+   "name": "`beds`",
+   "text": "one or more split BED files `*.bed`"
+  }
+ ],
+ "command": "`bedtools split <extra args> -n <count> -i <bed> -p <prefix>`, with the extra arguments first.",
+ "facts": []
+}

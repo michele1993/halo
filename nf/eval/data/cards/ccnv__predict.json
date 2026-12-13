@@ -1,0 +1,85 @@
+{
+ "item": "ccnv/predict",
+ "kind": "module",
+ "exclude": null,
+ "tool": "`ccnv predict`",
+ "pin": "`bioconda::ccnv=1.2.0`",
+ "summary": "Predict copy number variants for a sample with CCNV predict, from its aligned reads or a pre-computed CCNV coverage file, against a CCNV reference, and write bins, segments and calls as indexed BED and VCF files.",
+ "inputs": [
+  {
+   "name": "`reads`",
+   "text": "optional aligned BAM, CRAM or SAM file"
+  },
+  {
+   "name": "`reads_index`",
+   "text": "optional index of the reads"
+  },
+  {
+   "name": "`ccnv`",
+   "text": "optional pre-computed CCNV coverage file of the sample, used instead of the reads when given"
+  },
+  {
+   "name": "`ccnv_reference`",
+   "text": "the CCNV reference file (required)"
+  },
+  {
+   "name": "`fasta`",
+   "text": "optional reference FASTA"
+  },
+  {
+   "name": "`fai`",
+   "text": "optional index of the reference"
+  },
+  {
+   "name": "`mappability`",
+   "text": "optional mappability track"
+  },
+  {
+   "name": "`gc_content`",
+   "text": "optional GC content file"
+  },
+  {
+   "name": "`gc_content_index`",
+   "text": "optional index of the GC content file"
+  }
+ ],
+ "outputs": [
+  {
+   "name": "`qc_json`",
+   "text": "one file `*_qc.json`"
+  },
+  {
+   "name": "`plot_html`",
+   "text": "one optional file `*_plot.html`"
+  },
+  {
+   "name": "`bins_bed`",
+   "text": "a pair: one file `*_bins.bed.gz` and one or more index files `*_bins.bed.gz.{tbi,csi}`"
+  },
+  {
+   "name": "`segments_bed`",
+   "text": "a pair: one file `*_segments.bed.gz` and one or more index files `*_segments.bed.gz.{tbi,csi}`"
+  },
+  {
+   "name": "`calls_bed`",
+   "text": "a pair: one file `*_calls.bed.gz` and one or more index files `*_calls.bed.gz.{tbi,csi}`"
+  },
+  {
+   "name": "`bins_vcf`",
+   "text": "a pair: one optional file `*_bins.vcf.gz` and its optional index files `*_bins.vcf.gz.{tbi,csi}`"
+  },
+  {
+   "name": "`segments_vcf`",
+   "text": "a pair: one optional file `*_segments.vcf.gz` and its optional index files `*_segments.vcf.gz.{tbi,csi}`"
+  },
+  {
+   "name": "`calls_vcf`",
+   "text": "a pair: one optional file `*_calls.vcf.gz` and its optional index files `*_calls.vcf.gz.{tbi,csi}`"
+  }
+ ],
+ "command": "`ccnv predict <extra args> --prefix <prefix> --threads <cpus> --gc <gc_content> --mappability <mappability> --fasta <fasta> <ccnv file or reads> <ccnv_reference>`, where `--gc`, `--mappability` and `--fasta` each appear only when their file is given.",
+ "facts": [
+  "The sample input is the CCNV coverage file when given, else the reads.",
+  "Stop with an error when neither a reads index nor a CCNV coverage file is given."
+ ]
+}

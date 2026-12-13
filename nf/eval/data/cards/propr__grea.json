@@ -1,0 +1,34 @@
+{
+ "item": "propr/grea",
+ "kind": "module",
+ "exclude": "the module's behaviour lives in a 282-line bundled R script (`scripts/grea.R`) that the model can neither find nor be told in a request",
+ "tool": "the bundled R script `grea.R`, shipped in the module's `scripts/` folder, using the propr R package",
+ "pin": "`conda-forge::r-propr=5.1.5`, with `bioconda::bioconductor-limma=3.58.1`",
+ "summary": "Test gene sets for enrichment in a gene-gene adjacency matrix (for example from propr or propd) with propr's Gene Ratio Enrichment Analysis, using a bundled R script.",
+ "inputs": [
+  {
+   "name": "`adjacency`",
+   "text": "the adjacency matrix of the gene graph (`1` for an edge, `0` otherwise), as CSV or TSV"
+  },
+  {
+   "name": "`gmt`",
+   "text": "the gene sets in GMT format"
+  }
+ ],
+ "outputs": [
+  {
+   "name": "`results`",
+   "text": "one file `*.grea.tsv`, the enrichment statistics per gene set"
+  },
+  {
+   "name": "`session_info`",
+   "text": "one file `*.R_sessionInfo.log`, the R session information"
+  }
+ ],
+ "command": "`./grea.R '<prefix>' '<adjacency file name>' '<gmt file name>' '<cpus>' '<extra args>'`: five positional arguments, each in single quotes, with all extra arguments passed together as the last one.",
+ "facts": [
+  "Stage the script from the module's `scripts/grea.R` into the task folder as `grea.R`, failing if it is missing.",
+  "Resource label `process_high`: the script's thread count is taken from the task's CPUs.",
+  "The script writes `<prefix>.grea.tsv` and `<prefix>.R_sessionInfo.log`."
+ ]
+}

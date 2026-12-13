@@ -1,0 +1,40 @@
+{
+ "item": "bam_methyldackel",
+ "kind": "workflow",
+ "exclude": null,
+ "summary": "For each sample's aligned bisulfite-sequencing reads, extract per-base methylation metrics and measure the methylation bias along reads with MethylDackel.",
+ "inputs": [
+  {
+   "name": "`ch_bam`",
+   "text": "one entry per sample: `id` (sample name), `bam` (an aligned BAM or CRAM file) and `bai` (its index)"
+  },
+  {
+   "name": "`fasta`",
+   "text": "required: one reference for all samples, with `fasta` (the genome FASTA) and `fai` (its index)"
+  },
+  {
+   "name": "`args`",
+   "text": "extra command-line arguments per tool, each optional: `methyldackel_extract_args`, `methyldackel_mbias_args`"
+  }
+ ],
+ "outputs": [
+  {
+   "name": "`methylation`",
+   "text": "one entry per sample: `id`, `bedgraph` (the per-base methylation bedGraph; optional, absent when `--methylKit` is asked for), `methylkit` (the methylKit file; optional, only when `--methylKit` is asked for) and `mbias` (the methylation-bias text table)"
+  }
+ ],
+ "facts": [
+  "Both MethylDackel steps read each sample's original BAM, not each other's output.",
+  "Each sample gives exactly one output entry, holding the results of both steps."
+ ],
+ "steps": [
+  "`MethylDackel extract` on each sample's indexed BAM against the reference",
+  "`MethylDackel mbias` on the same indexed BAM against the reference, in parallel with the extraction"
+ ],
+ "pipeline": {
+  "published": [
+   "Publish each sample's files to `methylation/<id>/` in the output directory."
+  ],
+  "facts": []
+ }
+}

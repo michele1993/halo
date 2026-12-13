@@ -1,0 +1,57 @@
+{
+ "item": "kraken2/kraken2",
+ "kind": "module",
+ "exclude": null,
+ "tool": "`kraken2`, then `pigz` to compress the saved reads",
+ "pin": "`bioconda::kraken2=2.17.2`, with `conda-forge::coreutils=9.5` and `conda-forge::pigz=2.8`",
+ "summary": "Assign single-end or paired-end reads to taxa against a Kraken2 database, write the Kraken2 report, and optionally save the per-read assignments and the classified and unclassified reads as compressed FASTQ.",
+ "inputs": [
+  {
+   "name": "`single_end`",
+   "text": "true for single-end reads, false for paired-end"
+  },
+  {
+   "name": "`reads`",
+   "text": "the sample's FASTQ files: one for single-end, two for paired-end"
+  },
+  {
+   "name": "`db`",
+   "text": "the Kraken2 database folder"
+  },
+  {
+   "name": "`save_output_fastqs`",
+   "text": "required true or false: whether to save the classified and unclassified reads"
+  },
+  {
+   "name": "`save_reads_assignment`",
+   "text": "required true or false: whether to save the per-read classification"
+  },
+  {
+   "name": "`pigz_args`",
+   "text": "optional extra arguments for `pigz`"
+  }
+ ],
+ "outputs": [
+  {
+   "name": "`classified_reads_fastq`",
+   "text": "one or more optional files `<prefix>.classified*.fastq.gz` (when `save_output_fastqs` is true)"
+  },
+  {
+   "name": "`unclassified_reads_fastq`",
+   "text": "one or more optional files `<prefix>.unclassified*.fastq.gz` (when `save_output_fastqs` is true)"
+  },
+  {
+   "name": "`classified_reads_assignment`",
+   "text": "one optional file `<prefix>.kraken2.classifiedreads.txt` (when `save_reads_assignment` is true)"
+  },
+  {
+   "name": "`report`",
+   "text": "one file `<prefix>.kraken2.report.txt`"
+  }
+ ],
+ "command": "`kraken2 --db <db> --threads <cpus> --report <prefix>.kraken2.report.txt --unclassified-out <unclassified> --classified-out <classified> --output <assignments> --paired <extra args> <reads>`, then `pigz -n -p <cpus> <pigz args> <saved fastqs>`. `--paired` only for paired-end reads. `--classified-out` and `--unclassified-out` and the `pigz` step only when `save_output_fastqs` is true. `--output` is `<prefix>.kraken2.classifiedreads.txt` when `save_reads_assignment` is true, else `/dev/null`. Each read file and output name is double-quoted.",
+ "facts": [
+  "Saved reads are named `<prefix>.classified.fastq` and `<prefix>.unclassified.fastq` for single-end input; for paired-end input kraken2 is given `<prefix>.classified#.fastq` and `<prefix>.unclassified#.fastq`, giving `_1` and `_2` files; pigz then compresses them in place to `.fastq.gz`.",
+  "When `save_output_fastqs` is true, stop with an error if any input read file name starts with `<prefix>.classified` or `<prefix>.unclassified`, telling the user to set `output_prefix`."
+ ]
+}

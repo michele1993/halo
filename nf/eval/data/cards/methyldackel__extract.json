@@ -1,0 +1,40 @@
+{
+ "item": "methyldackel/extract",
+ "kind": "module",
+ "exclude": null,
+ "tool": "`MethylDackel extract`",
+ "pin": "`bioconda::methyldackel=0.6.1`",
+ "summary": "Extract per-base CpG methylation metrics from an aligned bisulfite-sequencing BAM or CRAM file with MethylDackel extract, as a bedGraph or, on request, a methylKit file.",
+ "inputs": [
+  {
+   "name": "`bam`",
+   "text": "the aligned BAM or CRAM file"
+  },
+  {
+   "name": "`bai`",
+   "text": "its index"
+  },
+  {
+   "name": "`fasta`",
+   "text": "the reference genome FASTA"
+  },
+  {
+   "name": "`fai`",
+   "text": "the reference's index"
+  }
+ ],
+ "outputs": [
+  {
+   "name": "`bedgraph`",
+   "text": "one optional file `*.bedGraph` (the default output)"
+  },
+  {
+   "name": "`methylkit`",
+   "text": "one optional file `*.methylKit` (only when the extra arguments contain `--methylKit`)"
+  }
+ ],
+ "command": "`MethylDackel extract <extra args> <fasta> <bam>`",
+ "facts": [
+  "The module has no output prefix: MethylDackel names its output after the BAM file, e.g. `<bam name without extension>_CpG.bedGraph`."
+ ]
+}

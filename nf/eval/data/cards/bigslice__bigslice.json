@@ -1,0 +1,42 @@
+{
+ "item": "bigslice/bigslice",
+ "kind": "module",
+ "exclude": null,
+ "tool": "`bigslice`",
+ "pin": "`bioconda::bigslice=2.0.2`",
+ "summary": "Run BiG-SLiCE on a set of biosynthetic gene cluster regions in GenBank format with its HMM database, producing its result database, and optionally export the results as TSV tables.",
+ "inputs": [
+  {
+   "name": "`bgc`",
+   "text": "one or more GenBank region files (`.gbk`)"
+  },
+  {
+   "name": "`hmmdb`",
+   "text": "the BiG-SLiCE HMM database folder"
+  },
+  {
+   "name": "`export_tsv`",
+   "text": "true or false: whether to export the results as TSV tables in a second BiG-SLiCE run"
+  },
+  {
+   "name": "`bigslice_bigslice_args2`",
+   "text": "optional extra arguments for the TSV export run only"
+  }
+ ],
+ "outputs": [
+  {
+   "name": "`output`",
+   "text": "one folder `<prefix>/result`, BiG-SLiCE's result folder"
+  },
+  {
+   "name": "`tsv`",
+   "text": "one optional folder `<prefix>/result/tsv_export`, present only when `export_tsv` is true"
+  }
+ ],
+ "command": "Build the input folder, then `bigslice <extra args> --num_threads <cpus> -i input --program_db_folder <hmmdb> <prefix>`; when `export_tsv` is true, then `bigslice --export-tsv <prefix>/result/tsv_export --program_db_folder <hmmdb> <export extra args> <prefix>`.",
+ "facts": [
+  "Stage each GenBank file in its own numbered subfolder under `bgc_files/`, so files with the same name don't clash.",
+  "The input folder: copy every `.gbk` file found under `bgc_files` into `input/dataset/<id>/` (the id, even when a prefix is set), write `input/datasets.tsv` with the header line `# dataset_name`, `dataset_path`, `taxonomy_path`, `description` and one line `dataset`, `dataset`, `taxonomy/taxonomy.tsv`, `BGC dataset` (tab-separated), and create an empty `input/taxonomy/taxonomy.tsv`.",
+  "The export run's extra arguments come from their own field `bigslice_bigslice_args2`, defaulting to empty."
+ ]
+}

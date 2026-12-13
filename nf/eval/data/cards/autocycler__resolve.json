@@ -1,0 +1,32 @@
+{
+ "item": "autocycler/resolve",
+ "kind": "module",
+ "exclude": null,
+ "tool": "`autocycler resolve`",
+ "pin": "`bioconda::autocycler=0.5.2`",
+ "summary": "Resolve one cluster's trimmed assembly graph into its bridged, merged and final graphs with Autocycler resolve, and file them under a folder named after the sample.",
+ "inputs": [
+  {
+   "name": "`gfa`",
+   "text": "the cluster's trimmed assembly graph (GFA), staged under its own name into the task's working folder and not named on the command line"
+  }
+ ],
+ "outputs": [
+  {
+   "name": "`bridged`",
+   "text": "one file `resolve/<prefix>/<prefix>_3_bridged.gfa`, the graph with bridges applied"
+  },
+  {
+   "name": "`merged`",
+   "text": "one file `resolve/<prefix>/<prefix>_4_merged.gfa`, the merged graph"
+  },
+  {
+   "name": "`resolved`",
+   "text": "one file `resolve/<prefix>/<prefix>_5_final.gfa`, the final resolved graph"
+  }
+ ],
+ "command": "`autocycler resolve <extra args> -c .`, using the task's working folder (where the graph is staged) as the cluster directory.",
+ "facts": [
+  "After Autocycler, create `resolve/<prefix>/` and move `3_bridged.gfa`, `4_merged.gfa` and `5_final.gfa` into it, renamed to `<prefix>_3_bridged.gfa`, `<prefix>_4_merged.gfa` and `<prefix>_5_final.gfa`."
+ ]
+}

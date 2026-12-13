@@ -1,0 +1,29 @@
+{
+ "item": "rpbp/estimateorfbayesfactors",
+ "kind": "module",
+ "exclude": null,
+ "tool": "`estimate-orf-bayes-factors` from Rp-Bp",
+ "pin": "`bioconda::rpbp=4.0.1`",
+ "summary": "Score every candidate open reading frame for evidence of active translation with Rp-Bp, comparing translated and untranslated Bayesian models on each ORF's P-site profile and writing the Bayes factors as a compressed BED table.",
+ "inputs": [
+  {
+   "name": "`profiles`",
+   "text": "the per-ORF P-site profile matrix (from Rp-Bp's ORF profile extraction)"
+  },
+  {
+   "name": "`orfs_genomic_bed`",
+   "text": "the candidate ORFs in genomic coordinates, as BED"
+  }
+ ],
+ "outputs": [
+  {
+   "name": "`bayes_factors`",
+   "text": "one file `<prefix>.bed.gz`, one row per ORF with its Bayes factor statistics"
+  }
+ ],
+ "command": "`estimate-orf-bayes-factors <profiles> <orfs_genomic_bed> <prefix>.bed.gz --translated-models <translated models> --untranslated-models <untranslated models> --num-cpus <cpus> <extra args>`, with the extra arguments last.",
+ "facts": [
+  "Use the Stan models shipped inside the installed rpbp Python package: find the package's `models` folder with `python3` (the folder next to the package's own file), then pass every `translated/*.stan` file in it to `--translated-models` and every `untranslated/*.stan` file to `--untranslated-models`.",
+  "The output prefix is `output_prefix` when given, otherwise `<id>.bayes-factors`."
+ ]
+}

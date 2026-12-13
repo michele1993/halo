@@ -1,0 +1,65 @@
+{
+ "item": "differential_functional_enrichment",
+ "kind": "workflow",
+ "exclude": null,
+ "summary": "Run functional enrichment on differential analysis results with one of four methods per analysis: g:Profiler, GSEA, decoupler or GREA.",
+ "inputs": [
+  {
+   "name": "`ch_input`",
+   "text": "one entry per analysis: `id`, `input` (the table to analyse: differential results, an expression matrix or an adjacency matrix, depending on the method), `genesets` (gene sets, optional), `background` (background gene list, optional) and `method` (`gprofiler2`, `gsea`, `decoupler` or `grea`)"
+  },
+  {
+   "name": "`ch_contrasts`",
+   "text": "one entry per analysis id, with parallel lists holding one item per contrast: `id`, `contrasts` (each with its own `id`), `variable`, `reference`, `target`, `formula` and `comparison` (the last two unused)"
+  },
+  {
+   "name": "`ch_samplesheet`",
+   "text": "one entry per analysis id: `id` and `samplesheet` (the sample sheet, used by GSEA)"
+  },
+  {
+   "name": "`ch_featuresheet`",
+   "text": "one entry per analysis id: `id`, `features_sheet` (the feature annotation table), `features_id` (its gene id column) and `features_symbol` (its gene symbol column)"
+  },
+  {
+   "name": "`args`",
+   "text": "extra arguments, each optional: `gprofiler2_gost_args`, `custom_tabulartogseagct_args` (a map of option names to values), `tabulartogseacls_separator` (the sample sheet's separator), `gsea_gsea_args`, `decoupler_decoupler_args`, `propr_grea_args`"
+  }
+ ],
+ "outputs": [
+  {
+   "name": "`gprofiler2`",
+   "text": "one entry per g:Profiler analysis: `id`, `all_enrich`, `rds` (optional), `plot_png` (optional), `plot_html` (optional), `sub_enrich` and `sub_plot` (sets of files), `filtered_gmt` (optional), `session_info`"
+  },
+  {
+   "name": "`gsea`",
+   "text": "one entry per GSEA analysis and contrast: `id`, `input_id` (the analysis id), `contrast_id`, `variable`, `reference`, `target`, then GSEA's files `report_tsv_ref`, `report_tsv_target`, `report_html_ref`, `report_html_target`, `index_html`, `heat_map_corr_plot`, `ranked_gene_list`, `gene_set_sizes`, `histogram`, `heatmap`, `pvalues_vs_nes_plot`, `ranked_list_corr`, `butterfly_plot` (optional), `gene_set_tsv`, `gene_set_html`, `gene_set_heatmap`, `gene_set_enplot`, `gene_set_dist`, `snapshot` (sets of files), `archive` (optional) and `rpt`"
+  },
+  {
+   "name": "`decoupler`",
+   "text": "one entry per decoupler analysis: `id`, `dc_estimate`, `dc_pvals` and `png` (sets of files)"
+  },
+  {
+   "name": "`grea`",
+   "text": "one entry per GREA analysis: `id` and `results` (the GREA table only)"
+  }
+ ],
+ "facts": [
+  "Each analysis runs only the method named in its `method`: g:Profiler gets `input` as the differential table with `genesets` and `background`; decoupler gets `input` as the matrix, `genesets` as the network and the feature sheet as annotation; GREA gets `input` as the adjacency matrix and `genesets`.",
+  "Every analysis, whatever its method, runs only if there is a feature sheet with the same `id`; otherwise it is silently dropped.",
+  "GSEA runs once per contrast of the analysis's id, reading the parallel lists position by position, and only when a sample sheet and a feature sheet with that id exist; contrasts whose `variable` is empty or blank are skipped.",
+  "Each GSEA run, and its output entry, is identified as `<contrast id>_<analysis id>`, or just the analysis id when the contrast id equals it.",
+  "For GSEA, the class file is built from the sample sheet using the contrast's `variable` and the `tabulartogseacls_separator`, the CHIP file from the feature sheet's id and symbol columns, and the run compares the contrast's `reference` against its `target` with `genesets` as its only gene set file."
+ ],
+ "steps": [
+  "`gprofiler2` gost enrichment for each `gprofiler2` analysis",
+  "For each `gsea` analysis and contrast: convert the expression table to GCT, the sample sheet to a CLS class file and the feature sheet to a CHIP file, then run `gsea` GSEA",
+  "`decoupler` for each `decoupler` analysis",
+  "`propr` GREA (gene ratio enrichment analysis) for each `grea` analysis"
+ ],
+ "pipeline": {
+  "published": [
+   "Publish each output's results to a folder named after the output, then the entry's `id` (`<output>/<id>/`), in the output directory."
+  ],
+  "facts": []
+ }
+}

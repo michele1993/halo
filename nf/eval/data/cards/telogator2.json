@@ -1,0 +1,60 @@
+{
+ "item": "telogator2",
+ "kind": "module",
+ "exclude": null,
+ "tool": "`telogator2`",
+ "pin": "`bioconda::telogator2=2.2.3`",
+ "summary": "Measure allele-specific telomere lengths and characterise telomere variant repeats from aligned PacBio or Nanopore long reads with Telogator2, writing the length table, plots and QC files.",
+ "inputs": [
+  {
+   "name": "`reads`",
+   "text": "the aligned long reads, a BAM or CRAM file"
+  },
+  {
+   "name": "`reads_index`",
+   "text": "its index"
+  },
+  {
+   "name": "`fasta`",
+   "text": "optional reference genome FASTA"
+  },
+  {
+   "name": "`fai`",
+   "text": "optional index of the reference"
+  }
+ ],
+ "outputs": [
+  {
+   "name": "`tlens`",
+   "text": "one file `<prefix>/tlens_by_allele.tsv`, the telomere lengths per allele"
+  },
+  {
+   "name": "`plots`",
+   "text": "one or more plots `<prefix>/*.png` in the top of the output folder"
+  },
+  {
+   "name": "`cmd`",
+   "text": "one file `<prefix>/qc/cmd.txt`, the command that was run"
+  },
+  {
+   "name": "`stats`",
+   "text": "one file `<prefix>/qc/stats.txt`"
+  },
+  {
+   "name": "`qc_readlens`",
+   "text": "one file `<prefix>/qc/qc_readlens.png`"
+  },
+  {
+   "name": "`readlens`",
+   "text": "one file `<prefix>/qc/readlens.npz`"
+  },
+  {
+   "name": "`rng`",
+   "text": "one file `<prefix>/qc/rng.txt`"
+  }
+ ],
+ "command": "`telogator2 -i <reads> -o <prefix> -p <cpus> --ref <fasta> <extra args>`, with `--ref` only when a reference is given; the reference index is never on the command line.",
+ "facts": [
+  "Telogator2 writes everything into an output folder named after the prefix."
+ ]
+}

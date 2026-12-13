@@ -1,0 +1,64 @@
+{
+ "item": "regenie/runl1",
+ "kind": "module",
+ "exclude": null,
+ "tool": "`regenie --step 1 --run-l1`",
+ "pin": "`bioconda::regenie=4.1.2`",
+ "summary": "Run the level-1 part of a chunked REGENIE step 1: read the split level-0 master file and the level-0 prediction files it references, and write the per-chromosome (LOCO) predictions, their list and the log.",
+ "inputs": [
+  {
+   "name": "`plink_genotype_file`",
+   "text": "the PLINK genotype file, BED or PGEN; its base name is the PLINK prefix passed to regenie"
+  },
+  {
+   "name": "`plink_variant_file`",
+   "text": "the matching BIM or PVAR file, same base name, not named on the command line"
+  },
+  {
+   "name": "`plink_sample_file`",
+   "text": "the matching FAM or PSAM file, same base name, not named on the command line"
+  },
+  {
+   "name": "`master`",
+   "text": "the split level-0 master file"
+  },
+  {
+   "name": "`snplists`",
+   "text": "one or more per-job variant lists referenced by the master file, not named on the command line"
+  },
+  {
+   "name": "`l0_predictions`",
+   "text": "one or more level-0 prediction files referenced by the master file, not named on the command line"
+  },
+  {
+   "name": "`pheno`",
+   "text": "the phenotype file"
+  },
+  {
+   "name": "`covar`",
+   "text": "optional covariate file"
+  },
+  {
+   "name": "`bsize`",
+   "text": "optional whole-number block size, default `1000`"
+  }
+ ],
+ "outputs": [
+  {
+   "name": "`predictions`",
+   "text": "one file `<prefix>_pred.list` (pattern `*_pred.list`)"
+  },
+  {
+   "name": "`loco`",
+   "text": "one or more files `*.loco.gz`"
+  },
+  {
+   "name": "`log`",
+   "text": "one file `<prefix>.log` (pattern `*.log`)"
+  }
+ ],
+ "command": "`regenie --step 1 <--pgen or --bed> <genotype base name> --phenoFile <pheno> --covarFile <covar> --bsize <bsize> --gz --threads <cpus> <extra args> --out <prefix> --run-l1 <master>`, with `--pgen` when the genotype file name ends in `.pgen`, else `--bed`, and `--covarFile` only when a covariate file is given.",
+ "facts": [
+  "The output prefix is `output_prefix` when given, otherwise the genotype file's base name (its name without the extension), not the id."
+ ]
+}

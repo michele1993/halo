@@ -1,0 +1,24 @@
+{
+ "item": "rpbp/estimatemetagenebayesfactors",
+ "kind": "module",
+ "exclude": null,
+ "tool": "`estimate-metagene-profile-bayes-factors` (Rp-Bp)",
+ "pin": "`bioconda::rpbp=4.0.1`",
+ "summary": "Score how strongly each read-length metagene profile of a Ribo-seq sample shows 3-nucleotide periodicity, with Rp-Bp's estimate-metagene-profile-bayes-factors and the Stan models bundled in the rpbp package.",
+ "inputs": [
+  {
+   "name": "`profile_csv`",
+   "text": "the sample's metagene profile CSV, from Rp-Bp's metagene profile extraction"
+  }
+ ],
+ "outputs": [
+  {
+   "name": "`bayes_factors`",
+   "text": "one file `<prefix>.csv.gz`: the per-read-length, per-offset Bayes factors"
+  }
+ ],
+ "command": "First find the Stan models bundled in the installed rpbp Python package: `RPBP_MODELS_BASE` is the `models` folder next to the package's own file (asked from `python3`), and `PERIODIC` and `NONPERIODIC` are the `*.stan` files in its `periodic` and `nonperiodic` subfolders. Then `estimate-metagene-profile-bayes-factors <profile_csv> <prefix>.csv.gz --periodic-models <periodic models> --nonperiodic-models <nonperiodic models> --num-cpus <cpus> <extra args>`.",
+ "facts": [
+  "When no output prefix is given, it is `<id>.metagene-bayes`, not the id."
+ ]
+}

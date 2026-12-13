@@ -1,0 +1,42 @@
+{
+ "item": "spoligotyper",
+ "kind": "module",
+ "exclude": null,
+ "tool": "`spoligotyper`",
+ "pin": "`bioconda::spoligotyper=0.9.0`",
+ "summary": "Determine the spoligotype of a Mycobacterium tuberculosis complex sample from its reads or assembly with spoligotyper, writing text, JSON, MultiQC and PDF reports.",
+ "inputs": [
+  {
+   "name": "`reads`",
+   "text": "the sample's files: one FASTQ (single-end), two FASTQ files (paired-end) or one assembly; spoligotyper detects the type"
+  },
+  {
+   "name": "`db`",
+   "text": "optional spoligotype database; without it, spoligotyper uses its bundled Mbovis.org database"
+  },
+  {
+   "name": "`sit_db`",
+   "text": "optional SIT database; none by default"
+  }
+ ],
+ "outputs": [
+  {
+   "name": "`tsv`",
+   "text": "one file `<prefix>_spoligotyping.txt`"
+  },
+  {
+   "name": "`json`",
+   "text": "one file `<prefix>_spoligotyping.json`"
+  },
+  {
+   "name": "`pdf`",
+   "text": "one optional file `<prefix>_spoligotyping.pdf` (absent when the extra arguments turn the PDF off)"
+  },
+  {
+   "name": "`multiqc`",
+   "text": "one file `<prefix>_spoligotyping_mqc.json`"
+  }
+ ],
+ "command": "`spoligotyper <extra args> <input> --db \"<db>\" --sit-db \"<sit_db>\" --sample \"<prefix>\" --output . --threads <cpus>`, where `<input>` is `-r1 \"<first file>\" -r2 \"<second file>\"` for exactly two files and otherwise `-r1 \"<the files joined by spaces>\"`; `--db` only when a database is given and `--sit-db` only when a SIT database is given.",
+ "facts": []
+}

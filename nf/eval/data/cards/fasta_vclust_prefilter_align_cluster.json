@@ -1,0 +1,59 @@
+{
+ "item": "fasta_vclust_prefilter_align_cluster",
+ "kind": "workflow",
+ "exclude": null,
+ "summary": "For each FASTA of genomes, prefilter candidate genome pairs, align them to compute ANI-type similarities, and cluster the genomes by a similarity threshold with vclust.",
+ "inputs": [
+  {
+   "name": "`ch_fasta`",
+   "text": "one entry per genome set: `id` (its name) and `fasta` (a FASTA file holding the genomes)"
+  },
+  {
+   "name": "`save_alignment`",
+   "text": "true or false: whether `vclust align` also writes the pairwise alignments"
+  },
+  {
+   "name": "`metric`",
+   "text": "optional similarity metric for clustering: `tani`, `gani` or `ani`"
+  },
+  {
+   "name": "`tani`",
+   "text": "optional minimum total ANI threshold"
+  },
+  {
+   "name": "`gani`",
+   "text": "optional minimum global ANI threshold"
+  },
+  {
+   "name": "`ani`",
+   "text": "optional minimum ANI threshold"
+  },
+  {
+   "name": "`args`",
+   "text": "extra command-line arguments per tool, each optional: `vclust_prefilter_args`, `vclust_align_args`, `vclust_cluster_args`"
+  }
+ ],
+ "outputs": [
+  {
+   "name": "`clusters`",
+   "text": "one entry per genome set: `id`, `fasta` (the input FASTA), `clusters` (the cluster assignments), `alignment` (the pairwise alignments; absent unless `save_alignment` is true) and `ids` (the genome identifier table from the align step)"
+  }
+ ],
+ "facts": [
+  "Each genome set gives exactly one output entry.",
+  "The metric and the three thresholds are the same for every genome set."
+ ],
+ "steps": [
+  "`vclust prefilter` on each FASTA, to keep only genome pairs worth aligning",
+  "`vclust align` on the same FASTA, restricted to the prefiltered pairs, saving the pairwise alignments when asked",
+  "`vclust cluster` on the alignment results, with the chosen metric and thresholds"
+ ],
+ "pipeline": {
+  "published": [
+   "Publish each genome set's files to `clusters/<id>/` in the output directory."
+  ],
+  "facts": [
+   "Besides `tani`, the pipeline also takes the optional thresholds `gani` and `ani` (decimals), which this params file doesn't set."
+  ]
+ }
+}

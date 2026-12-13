@@ -1,0 +1,50 @@
+{
+ "item": "baysor/run",
+ "kind": "module",
+ "exclude": null,
+ "tool": "`baysor run`",
+ "pin": "`bioconda::baysor=0.7.1`",
+ "summary": "Segment cells from one spatial transcriptomics molecule table with Baysor run, optionally guided by a prior segmentation, and write the cell assignment table and the cell polygons.",
+ "inputs": [
+  {
+   "name": "`transcripts`",
+   "text": "the molecule (transcript) table, e.g. a CSV or Parquet file"
+  },
+  {
+   "name": "`prior_segmentation`",
+   "text": "optional prior segmentation file (e.g. a label image)"
+  },
+  {
+   "name": "`config`",
+   "text": "optional Baysor TOML configuration file"
+  },
+  {
+   "name": "`scale`",
+   "text": "optional text: the expected cell radius"
+  },
+  {
+   "name": "`prior_confidence`",
+   "text": "optional text: confidence in the prior segmentation, between `0` and `1`"
+  },
+  {
+   "name": "`prior_column`",
+   "text": "optional text: the column of the transcript table that holds a prior segmentation (e.g. `cell_id`)"
+  },
+  {
+   "name": "`polygon_format`",
+   "text": "optional text: the output polygon format, one of `GeometryCollectionLegacy`, `GeometryCollection` or `FeatureCollection`; default `FeatureCollection`"
+  }
+ ],
+ "outputs": [
+  {
+   "name": "`segmentation`",
+   "text": "one pair of files, in this order: `<prefix>_segmentation.csv` (the molecule-to-cell assignment) and `<prefix>_segmentation_polygons_2d.json` (the cell polygons)"
+  }
+ ],
+ "command": "`baysor run <transcripts> <prior> --scale=<scale> --prior-segmentation-confidence=<prior_confidence> --output <prefix>_segmentation.csv --config=<config> --polygon-format=<format> <extra args>`, where `<prior>` is `:<prior_column>` when a prior column is given, else the prior segmentation file's name when that file is given, else nothing; `--scale=`, `--prior-segmentation-confidence=` and `--config=` appear only when their input is given; `--polygon-format=` is always set, to `FeatureCollection` when no format is given.",
+ "facts": [
+  "Set `JULIA_NUM_THREADS` to the number of CPUs before running Baysor.",
+  "When both a prior column and a prior segmentation file are given, only the column is used on the command line; the file is still staged.",
+  "The polygon format is passed on as given, without being checked against the three valid formats."
+ ]
+}

@@ -1,0 +1,52 @@
+{
+ "item": "bppsuite/bppml",
+ "kind": "module",
+ "exclude": null,
+ "tool": "Bio++ `bppml`",
+ "pin": "`bioconda::bppsuite=3.0.0`",
+ "summary": "Estimate the parameters of a sequence substitution model, and optionally the branch lengths of a tree, by maximum likelihood on an alignment with Bio++'s bppml, driven by a bppml options file.",
+ "inputs": [
+  {
+   "name": "`alignment`",
+   "text": "the aligned sequences, a FASTA file"
+  },
+  {
+   "name": "`tree`",
+   "text": "the starting phylogenetic tree (for example Newick)"
+  },
+  {
+   "name": "`parameters`",
+   "text": "the bppml options file holding the model and output settings"
+  }
+ ],
+ "outputs": [
+  {
+   "name": "`parameters`",
+   "text": "one file matching `*.params*` (the optimised parameters)"
+  },
+  {
+   "name": "`tree`",
+   "text": "one optional file matching `*.{nwk,tree,dnd}*` (the optimised tree)"
+  },
+  {
+   "name": "`backup`",
+   "text": "one optional file matching `*.backup*`"
+  },
+  {
+   "name": "`infos`",
+   "text": "one optional file matching `*.infos*` (per-site information)"
+  },
+  {
+   "name": "`messages`",
+   "text": "one optional file matching `*.messages*`"
+  },
+  {
+   "name": "`profile`",
+   "text": "one optional file matching `*.profile*`"
+  }
+ ],
+ "command": "`bppml NUMBER_OF_THREADS=<cpus> ALIGNMENT=<alignment> TREE=<tree> DATA=<prefix> param=<parameters> <extra args>`; the extra arguments are further `key=value` options.",
+ "facts": [
+  "The output file names come from the options file, which can use the variable `DATA`, set to the prefix."
+ ]
+}

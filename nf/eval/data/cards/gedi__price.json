@@ -1,0 +1,61 @@
+{
+ "item": "gedi/price",
+ "kind": "module",
+ "exclude": null,
+ "tool": "`gedi -e Price`, after `bamlist2cit`",
+ "pin": "`bioconda::gedi=1.0.6a`",
+ "summary": "Identify translated open reading frames from a group of sorted Ribo-seq BAM files, analysed together, with the PRICE algorithm of the GEDI toolkit against a GEDI genome index.",
+ "inputs": [
+  {
+   "name": "`bams`",
+   "text": "one or more sorted Ribo-seq BAM files, analysed together in one run"
+  },
+  {
+   "name": "`bais`",
+   "text": "the index files of those BAMs"
+  },
+  {
+   "name": "`index`",
+   "text": "the GEDI genome index folder"
+  },
+  {
+   "name": "`index_id`",
+   "text": "optional base name of the genome's `.oml` file inside the index folder; `reference` when not given"
+  }
+ ],
+ "outputs": [
+  {
+   "name": "`orfs_tsv`",
+   "text": "one file `<prefix>.orfs.tsv`, the table of predicted translated ORFs"
+  },
+  {
+   "name": "`orfs_cit`",
+   "text": "one optional file `<prefix>.orfs.cit`"
+  },
+  {
+   "name": "`orfs_metadata`",
+   "text": "one optional file `<prefix>.orfs.cit.metadata.json`"
+  },
+  {
+   "name": "`codons_cit`",
+   "text": "one optional file `<prefix>.codons.cit`"
+  },
+  {
+   "name": "`model`",
+   "text": "one optional file `<prefix>.model`"
+  },
+  {
+   "name": "`signal`",
+   "text": "one optional file `<prefix>.signal.tsv`"
+  },
+  {
+   "name": "`param`",
+   "text": "one optional file `<prefix>.param`"
+  }
+ ],
+ "command": "`ls -1 bams/*.bam > price_input.bamlist`, then `bamlist2cit -n <cpus> -p price_input.bamlist`, then rewrite the genome `.oml` file into `<prefix>.genomic.oml`, then `gedi -e Price -reads price_input.bamlist.cit -genomic <prefix>.genomic.oml -prefix <prefix> -nthreads <cpus> <extra args>`.",
+ "facts": [
+  "Stage the BAM files and their index files together in a folder `bams/` in the task.",
+  "The genome's `.oml` file is `<index>/<index_id>.oml` (`<index>/reference.oml` without an index name); its member paths are absolute, so copy it to `<prefix>.genomic.oml` with every `file=\"<folder>/` replaced by `file=\"<task folder>/<index>/` (`sed \"s|file=\\\"[^\\\"]*/|file=\\\"$PWD/<index>/|g\"`), pointing them at the staged index."
+ ]
+}

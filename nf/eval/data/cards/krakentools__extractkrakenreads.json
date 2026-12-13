@@ -1,0 +1,41 @@
+{
+ "item": "krakentools/extractkrakenreads",
+ "kind": "module",
+ "exclude": null,
+ "tool": "`extract_kraken_reads.py` from KrakenTools, then `gzip`",
+ "pin": "`bioconda::krakentools=1.2.1`",
+ "summary": "Extract the reads that Kraken2 assigned to the chosen taxonomy IDs from a sample's single- or paired-end reads with KrakenTools extract_kraken_reads.py, and compress them.",
+ "inputs": [
+  {
+   "name": "`single_end`",
+   "text": "true for single-end reads"
+  },
+  {
+   "name": "`taxid`",
+   "text": "required: the taxonomy IDs to extract, separated by spaces (for example `2697049 9606`)"
+  },
+  {
+   "name": "`classified_reads_assignment`",
+   "text": "Kraken2's per-read classification output"
+  },
+  {
+   "name": "`classified_reads_fastq`",
+   "text": "a list of the classified reads: one FASTQ file, or two for paired-end reads"
+  },
+  {
+   "name": "`report`",
+   "text": "optional Kraken2 report (needed when the extra arguments ask to add parent or child taxa)"
+  }
+ ],
+ "outputs": [
+  {
+   "name": "`extracted_kraken2_reads`",
+   "text": "one or more files `<prefix>.extracted_kraken2_read*.<extension>.gz`: `<prefix>.extracted_kraken2_read.<extension>.gz` for single-end reads, `<prefix>.extracted_kraken2_read_1.<extension>.gz` and `<prefix>.extracted_kraken2_read_2.<extension>.gz` for paired-end reads"
+  }
+ ],
+ "command": "`extract_kraken_reads.py <extra args> -t <taxid> -k <assignment> -r <report> -s <reads> -o <prefix>.extracted_kraken2_read.<extension>` for single-end reads; for paired-end reads `-s1 <reads 1> -s2 <reads 2> -o <prefix>.extracted_kraken2_read_1.<extension> -o2 <prefix>.extracted_kraken2_read_2.<extension>`; `-r` only when a report is given. File names are quoted. Then `gzip -n <prefix>.extracted_kraken2_read*.<extension>`.",
+ "facts": [
+  "The extension is `fastq` when the extra arguments contain `--fastq-output`, otherwise `fasta`.",
+  "The extracted files are compressed with `gzip -n` (no name or timestamp in the header)."
+ ]
+}

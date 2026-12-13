@@ -1,0 +1,25 @@
+{
+ "item": "snpeff/download",
+ "kind": "module",
+ "exclude": null,
+ "tool": "`snpEff download`",
+ "pin": "`bioconda::snpeff=5.4.0c`",
+ "summary": "Download one named snpEff genome database into a local cache folder, for later variant annotation.",
+ "inputs": [
+  {
+   "name": "`snpeff_db`",
+   "text": "the name of the snpEff database to download (a text value, e.g. `WBcel235.105`)"
+  }
+ ],
+ "outputs": [
+  {
+   "name": "`cache`",
+   "text": "one folder, always named `snpeff_cache`, holding the downloaded database"
+  }
+ ],
+ "command": "`snpEff -Xmx<heap>M download <snpeff_db> -dataDir $PWD/snpeff_cache <extra args>`, with the data folder given as an absolute path under the task's working directory.",
+ "facts": [
+  "Java heap: 80% of the available memory in MB (memory in MB times `8`, integer-divided by `10`); when no memory is set, `6144` MB and a log message saying so.",
+  "The output folder name `snpeff_cache` does not depend on the output prefix."
+ ]
+}

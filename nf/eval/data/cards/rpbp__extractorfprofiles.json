@@ -1,0 +1,41 @@
+{
+ "item": "rpbp/extractorfprofiles",
+ "kind": "module",
+ "exclude": null,
+ "tool": "`extract-orf-profiles` (Rp-Bp)",
+ "pin": "`bioconda::rpbp=4.0.1`",
+ "summary": "Build the P-site count profile of every candidate open reading frame from aligned ribosome profiling reads with Rp-Bp's extract-orf-profiles, using the periodic read lengths and their P-site offsets.",
+ "inputs": [
+  {
+   "name": "`bam`",
+   "text": "the aligned ribosome profiling reads"
+  },
+  {
+   "name": "`bai`",
+   "text": "the index of the BAM"
+  },
+  {
+   "name": "`lengths_offsets`",
+   "text": "a tab-separated table with a header line, the read lengths in its first column and their P-site offsets in its second"
+  },
+  {
+   "name": "`orfs_genomic_bed`",
+   "text": "the BED file of candidate ORFs in genomic coordinates"
+  },
+  {
+   "name": "`exons_bed`",
+   "text": "the BED file of the ORFs' exons"
+  }
+ ],
+ "outputs": [
+  {
+   "name": "`profiles`",
+   "text": "one file `<prefix>.mtx.gz`: the sparse matrix of ORF profiles"
+  }
+ ],
+ "command": "`extract-orf-profiles <bam> <orfs_genomic_bed> <exons_bed> <prefix>.mtx.gz --lengths <lengths> --offsets <offsets> --num-cpus <cpus> <extra args>`",
+ "facts": [
+  "The output prefix defaults to `<id>.profiles`, not the bare id.",
+  "Read the lengths and the offsets in the shell from the table, skipping its header line: the first column's values for `--lengths` and the second column's for `--offsets`, each as a space-separated list."
+ ]
+}

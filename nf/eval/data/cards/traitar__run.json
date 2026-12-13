@@ -1,0 +1,54 @@
+{
+ "item": "traitar/run",
+ "kind": "module",
+ "exclude": null,
+ "tool": "`traitar phenotype`",
+ "pin": "`bioconda::hmmer=3.4`, `bioconda::prodigal=2.6.3`, `conda-forge::pandas=1.3.5`, `conda-forge::parallel=20251122`, `conda-forge::pip=24.3.1`, and from pip `traitar3==0.1.1`",
+ "summary": "Predict a microbe's phenotypic traits from its genome, its gene sequences or a Pfam annotation summary with Traitar's phenotype command, using a Pfam database, and return the combined and per-classifier predictions with the gene and Pfam annotation folders.",
+ "inputs": [
+  {
+   "name": "`fasta`",
+   "text": "the input sequences (a nucleotide genome, gene sequences, or an annotation summary), plain or gzipped"
+  },
+  {
+   "name": "`pfam_db`",
+   "text": "the Pfam database folder"
+  },
+  {
+   "name": "`input_type`",
+   "text": "required: what the input holds, one of `from_genes`, `from_nucleotides` or `from_annotation_summary`"
+  }
+ ],
+ "outputs": [
+  {
+   "name": "`predictions_combined`",
+   "text": "one file `*/phenotype_prediction/predictions_majority-vote_combined.txt`: the majority-vote predictions"
+  },
+  {
+   "name": "`predictions_single_votes`",
+   "text": "one file `*/phenotype_prediction/predictions_single-votes_combined.txt`: the single-vote predictions"
+  },
+  {
+   "name": "`predictions_flat`",
+   "text": "optional, one or more files `*/phenotype_prediction/predictions_flat_*.txt`: the flattened predictions"
+  },
+  {
+   "name": "`predictions_raw`",
+   "text": "optional, one or more files `*/predictions_*.txt`: the raw predictions"
+  },
+  {
+   "name": "`pfam_annotation`",
+   "text": "one optional folder `*/annotation/pfam/`: the Pfam annotation"
+  },
+  {
+   "name": "`gene_prediction`",
+   "text": "one optional folder `*/gene_prediction/`: the predicted genes"
+  }
+ ],
+ "command": "`traitar phenotype <pfam_db> input_dir samples.txt <input_type> <prefix> -c <cpus> --overwrite <extra args>`, writing its results into a folder named `<prefix>`.",
+ "facts": [
+  "Stop with an error, naming the value, when `input_type` is not one of `from_genes`, `from_nucleotides` or `from_annotation_summary`.",
+  "Before running, put the input into a folder `input_dir`: a gzipped input (name ending in `.gz`) is decompressed there with `gunzip -c` under its name without `.gz`; any other input is passed through there unchanged under its own name.",
+  "Write a tab-separated sample file `samples.txt` with the header `sample_file_name` and `sample_name` and one row: the input's file name in `input_dir` and the prefix."
+ ]
+}

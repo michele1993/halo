@@ -1,0 +1,42 @@
+{
+ "item": "sushie",
+ "kind": "module",
+ "exclude": null,
+ "tool": "`sushie finemap`",
+ "pin": "`sushie==0.20` from pip, with `conda-forge::python=3.11`, `conda-forge::pip=26.2.1`, `conda-forge::c-compiler=2.0.0` and `conda-forge::git=2.55.0`",
+ "summary": "Fine-map one locus across several ancestries from GWAS summary statistics and LD matrices with SuShiE, writing compressed result tables.",
+ "inputs": [
+  {
+   "name": "`study_locus_files`",
+   "text": "one or more GWAS summary-statistic files of the locus, one per ancestry"
+  },
+  {
+   "name": "`ld_files`",
+   "text": "one or more LD matrix files, one per ancestry, in the same order"
+  },
+  {
+   "name": "`sample_sizes`",
+   "text": "the GWAS sample sizes, one per ancestry, separated by spaces (e.g. `408112 300000`)"
+  }
+ ],
+ "outputs": [
+  {
+   "name": "`corr`",
+   "text": "one file `*.sushie.corr.tsv.gz`, the effect-size correlations"
+  },
+  {
+   "name": "`cs`",
+   "text": "one file `*.sushie.cs.tsv.gz`, the credible sets"
+  },
+  {
+   "name": "`weights`",
+   "text": "one file `*.sushie.weights.tsv.gz`, the prediction weights"
+  },
+  {
+   "name": "`log`",
+   "text": "one file `*.log`, SuShiE's log"
+  }
+ ],
+ "command": "`sushie finemap --summary --gwas <study locus files> --ld <ld files> --sample-size <sample_sizes> --compress --output <prefix> <extra args>`, with the files of each list separated by spaces.",
+ "facts": []
+}

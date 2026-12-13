@@ -1,0 +1,22 @@
+{
+ "item": "stainwarpy/extractchannel",
+ "kind": "module",
+ "exclude": null,
+ "tool": "`stainwarpy extract-channel`",
+ "pin": "`bioconda::stainwarpy=0.2.4`",
+ "summary": "Extract a single channel from a multiplexed tissue image with stainwarpy extract-channel and write it as an OME-TIFF named after the sample.",
+ "inputs": [
+  {
+   "name": "`multiplx_img`",
+   "text": "the multiplexed tissue image"
+  }
+ ],
+ "outputs": [
+  {
+   "name": "`single_ch_image`",
+   "text": "one file `<prefix>_multiplexed_single_channel_img.ome.tif` (pattern `*_multiplexed_single_channel_img.ome.tif`)"
+  }
+ ],
+ "command": "`stainwarpy extract-channel <multiplx_img> . <extra args>`, with the extra arguments after the output directory; then rename the tool's `multiplexed_single_channel_img.ome.tif` to `<prefix>_multiplexed_single_channel_img.ome.tif`.",
+ "facts": []
+}

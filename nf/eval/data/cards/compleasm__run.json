@@ -1,0 +1,56 @@
+{
+ "item": "compleasm/run",
+ "kind": "module",
+ "exclude": null,
+ "tool": "`compleasm run`",
+ "pin": "`bioconda::compleasm=0.2.9`",
+ "summary": "Assess how complete a genome assembly is against a BUSCO lineage (given, or chosen automatically) with compleasm run, which aligns the lineage's marker proteins with miniprot.",
+ "inputs": [
+  {
+   "name": "`fasta`",
+   "text": "the genome assembly FASTA"
+  },
+  {
+   "name": "`library_path`",
+   "text": "optional folder of already downloaded BUSCO lineage files"
+  },
+  {
+   "name": "`lineage`",
+   "text": "required BUSCO lineage name (e.g. `bacteria`), or `auto` to let compleasm choose it"
+  }
+ ],
+ "outputs": [
+  {
+   "name": "`summary`",
+   "text": "one file `*/summary.txt` (in the output folder)"
+  },
+  {
+   "name": "`full_table`",
+   "text": "one file `*/*/full_table.tsv` (in the output folder's lineage subfolder)"
+  },
+  {
+   "name": "`full_table_busco_format`",
+   "text": "one file `*/*/full_table_busco_format.tsv`"
+  },
+  {
+   "name": "`gff`",
+   "text": "one file `*/*/detected_genes.gff`"
+  },
+  {
+   "name": "`gene_marker`",
+   "text": "one file `*/*/gene_marker.fasta`"
+  },
+  {
+   "name": "`translated_protein`",
+   "text": "one file `*/*/translated_protein.fasta`"
+  },
+  {
+   "name": "`library`",
+   "text": "one optional folder `mb_downloads` (the lineage files compleasm downloaded)"
+  }
+ ],
+ "command": "`compleasm run --threads <cpus> --assembly_path <fasta> --output_dir <prefix> <lineage option> -L <library_path> <extra args>`, with `-L` only when a library folder is given; the lineage option is `--autolineage` when the lineage is `auto`, else `--lineage <lineage>`.",
+ "facts": [
+  "When no output prefix is given, the output folder is named `<id>-<lineage>`, not just the id."
+ ]
+}

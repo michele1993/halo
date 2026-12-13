@@ -1,0 +1,44 @@
+{
+ "item": "autocycler/cluster",
+ "kind": "module",
+ "exclude": null,
+ "tool": "`autocycler cluster`",
+ "pin": "`bioconda::autocycler=0.5.2`",
+ "summary": "Cluster the contigs of a compressed Autocycler assembly graph into putative replicons with Autocycler cluster, and collect the clusters that pass QC with the clustering tree, distances and statistics.",
+ "inputs": [
+  {
+   "name": "`gfa`",
+   "text": "the compressed assembly graph written by Autocycler compress (`input_assemblies.gfa`), staged in the working directory"
+  }
+ ],
+ "outputs": [
+  {
+   "name": "`clusters`",
+   "text": "one or more files `clustering/<prefix>/qc_pass/*/*.gfa`: the graph of each cluster that passed QC"
+  },
+  {
+   "name": "`clusterstats`",
+   "text": "one or more files `clustering/<prefix>/qc_pass/*/*.yaml`: the metrics of each cluster that passed QC"
+  },
+  {
+   "name": "`newick`",
+   "text": "one file `clustering/<prefix>/*.newick`: the tree relating the contigs"
+  },
+  {
+   "name": "`tsv`",
+   "text": "one file `clustering/<prefix>/*.tsv`: the table of cluster assignments"
+  },
+  {
+   "name": "`pairwisedistances`",
+   "text": "one file `clustering/<prefix>/*.phylip`: the pairwise distance matrix"
+  },
+  {
+   "name": "`stats`",
+   "text": "one file `clustering/<prefix>/*.yaml`: the overall clustering statistics"
+  }
+ ],
+ "command": "`autocycler cluster <extra args> -a .`, using the working directory as the Autocycler directory; then move the `clustering` folder's contents into `clustering/<prefix>/`.",
+ "facts": [
+  "Autocycler reads the compressed graph from the Autocycler directory and writes its results to a `clustering` folder there; the module moves everything it wrote into a subfolder named after the prefix, so the outputs sit under `clustering/<prefix>/`."
+ ]
+}

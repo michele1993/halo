@@ -1,0 +1,37 @@
+{
+ "item": "samplesheetparser/split",
+ "kind": "module",
+ "exclude": null,
+ "tool": "`samplesheet split` (samplesheet-parser)",
+ "pin": "`bioconda::samplesheet-parser=2.6.0`",
+ "summary": "Split a combined Illumina SampleSheet.csv (V1 or V2) into one sample sheet per project or per lane with samplesheet-parser, written in V1 or V2 format, together with a JSON report of the split.",
+ "inputs": [
+  {
+   "name": "`samplesheet`",
+   "text": "the combined Illumina sample sheet CSV, V1 or V2"
+  },
+  {
+   "name": "`by`",
+   "text": "required: the grouping key, `project` or `lane` (any letter case)"
+  },
+  {
+   "name": "`to`",
+   "text": "required: the format of the split sheets, `v1` or `v2` (any letter case)"
+  }
+ ],
+ "outputs": [
+  {
+   "name": "`samplesheets`",
+   "text": "one or more files `split/*.csv`, one sample sheet per group"
+  },
+  {
+   "name": "`json`",
+   "text": "one file `<prefix>.split.json`: the split report"
+  }
+ ],
+ "command": "`samplesheet split --by <by> --to <to> --output-dir split --format json <extra args> <samplesheet> > <prefix>.split.json`, after creating the `split` folder; `by` and `to` are passed in lower case.",
+ "facts": [
+  "Lower-case `by` and `to` first, then stop with an error unless `by` is `project` or `lane` and `to` is `v1` or `v2`.",
+  "The JSON report is the tool's standard output."
+ ]
+}

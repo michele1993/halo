@@ -1,0 +1,40 @@
+{
+ "item": "cleanifier/filter",
+ "kind": "module",
+ "exclude": null,
+ "tool": "`cleanifier filter`",
+ "pin": "`bioconda::cleanifier=1.3.2`",
+ "summary": "Remove host or contaminant reads from single-end or paired-end FASTQ files with cleanifier filter, using a prebuilt Cleanifier index, and write the kept reads compressed.",
+ "inputs": [
+  {
+   "name": "`single_end`",
+   "text": "whether the sample is single-end"
+  },
+  {
+   "name": "`reads`",
+   "text": "the sample's FASTQ files: one for single-end, two (read 1, read 2) for paired-end"
+  },
+  {
+   "name": "`index`",
+   "text": "the Cleanifier index file (`.filter` or `.hash`)"
+  },
+  {
+   "name": "`info`",
+   "text": "the index's metadata file (not passed as a flag)"
+  }
+ ],
+ "outputs": [
+  {
+   "name": "`reads`",
+   "text": "one or more files `*.clean*keep.fastq.gz`: the kept reads"
+  },
+  {
+   "name": "`removed`",
+   "text": "optional, one or more files `*.clean*filter.fastq.gz`: the removed reads (only when the extra arguments contain `--keep-host`)"
+  }
+ ],
+ "command": "`cleanifier filter <reads> --index <index name without its extension> --out <prefix>.clean --threads <threads> --compression gz --compression-threads <compression threads> <extra args>`, where `<reads>` is `--fastq <all read files>` for single-end and `--fastq <read 1> --pairs <read 2>` for paired-end.",
+ "facts": [
+  "Compression threads are the available CPUs divided by `4` (whole number), at least `1`; filtering threads are the available CPUs minus the compression threads, at least `1`."
+ ]
+}

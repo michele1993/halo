@@ -1,0 +1,52 @@
+{
+ "item": "kallistobustools/count",
+ "kind": "module",
+ "exclude": null,
+ "tool": "`kb count`",
+ "pin": "`bioconda::kb-python=0.28.2`",
+ "summary": "Pseudoalign single-cell RNA-seq reads against a kallisto index and build the cell-by-gene count matrices with kb count (kallisto and bustools).",
+ "inputs": [
+  {
+   "name": "`reads`",
+   "text": "the sample's FASTQ files, in the order the technology expects"
+  },
+  {
+   "name": "`index`",
+   "text": "the kallisto index"
+  },
+  {
+   "name": "`t2g`",
+   "text": "the transcript-to-gene map"
+  },
+  {
+   "name": "`t1c`",
+   "text": "optional cDNA capture list"
+  },
+  {
+   "name": "`t2c`",
+   "text": "optional intron capture list"
+  },
+  {
+   "name": "`technology`",
+   "text": "required: the sequencing technology, for example `10XV3`"
+  },
+  {
+   "name": "`workflow_mode`",
+   "text": "required: the kb workflow, for example `standard` or `nac`"
+  }
+ ],
+ "outputs": [
+  {
+   "name": "`count`",
+   "text": "one folder `*.count`, the whole kb count output"
+  },
+  {
+   "name": "`matrix`",
+   "text": "one file `*.count/*/*.mtx`, a count matrix inside that folder"
+  }
+ ],
+ "command": "`kb count -t <cpus> -i <index> -g <t2g> -c1 <t1c> -c2 <t2c> -x <technology> --workflow <workflow_mode> <extra args> -o <prefix>.count -m <memory>G <reads>`, with `-c1` and `-c2` only when that capture list is given, and the reads separated by spaces.",
+ "facts": [
+  "The memory passed to `-m` is the available memory in whole GB minus `1`."
+ ]
+}

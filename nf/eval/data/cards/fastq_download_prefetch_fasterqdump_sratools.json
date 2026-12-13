@@ -1,0 +1,43 @@
+{
+ "item": "fastq_download_prefetch_fasterqdump_sratools",
+ "kind": "workflow",
+ "exclude": null,
+ "summary": "Download sequencing runs from NCBI's Sequence Read Archive with SRA Tools and convert each run into compressed FASTQ files.",
+ "inputs": [
+  {
+   "name": "`ch_sra_ids`",
+   "text": "one entry per sample: `id` (sample name), `single_end` (true for single-end reads) and `sra_id` (the SRA run accession, such as `SRR11140744`)"
+  },
+  {
+   "name": "`dbgap_key`",
+   "text": "optional: one dbGaP access key (a JWT cart file) for protected data, used for every sample"
+  },
+  {
+   "name": "`args`",
+   "text": "extra command-line arguments, each optional: `sratools_prefetch_args` (for prefetch), `retry_args` (for the retry wrapper around prefetch), `sratools_fasterqdump_args` (for fasterq-dump), `pigz_args` (for pigz)"
+  }
+ ],
+ "outputs": [
+  {
+   "name": "`reads`",
+   "text": "one entry per sample: `id` and `reads` (one or more compressed FASTQ files `*.fastq.gz`: one for single-end runs, the two mates for paired-end runs)"
+  }
+ ],
+ "facts": [
+  "The NCBI settings are detected or created once, after all accessions are known, and the same settings file is given to both the download and the conversion of every sample.",
+  "The conversion of each sample uses that sample's `single_end` value.",
+  "The access key, when given, is passed to both the download and the conversion of every sample.",
+  "Each sample gives exactly one output entry."
+ ],
+ "steps": [
+  "detect existing NCBI user settings for SRA Tools, or create them, once for the whole run",
+  "`prefetch` from SRA Tools on each run, using those settings",
+  "`fasterq-dump` on each downloaded run, compressing the FASTQ files with `pigz`"
+ ],
+ "pipeline": {
+  "published": [
+   "Publish each sample's FASTQ files to `reads/<id>/` in the output directory."
+  ],
+  "facts": []
+ }
+}

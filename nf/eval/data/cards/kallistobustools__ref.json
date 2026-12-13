@@ -1,0 +1,53 @@
+{
+ "item": "kallistobustools/ref",
+ "kind": "module",
+ "exclude": null,
+ "tool": "`kb ref`",
+ "pin": "`bioconda::kb-python=0.28.2` and `conda-forge::requests=2.23.0`",
+ "summary": "Build a kallisto index, a transcript-to-gene map and the cDNA (and, for velocity or nascent workflows, intron) sequences and capture lists from a genome FASTA and a GTF annotation with kb ref.",
+ "inputs": [
+  {
+   "name": "`fasta`",
+   "text": "the genome FASTA"
+  },
+  {
+   "name": "`gtf`",
+   "text": "the matching GTF annotation"
+  },
+  {
+   "name": "`workflow_mode`",
+   "text": "required: the kb workflow, one of `standard`, `nac` or `lamanno`"
+  }
+ ],
+ "outputs": [
+  {
+   "name": "`index`",
+   "text": "one file `kb_ref_out.idx`, the kallisto index"
+  },
+  {
+   "name": "`t2g`",
+   "text": "one file `t2g.txt`, the transcript-to-gene map"
+  },
+  {
+   "name": "`cdna`",
+   "text": "one file `cdna.fa`, the cDNA sequences"
+  },
+  {
+   "name": "`intron`",
+   "text": "one optional file `intron.fa`, the intron sequences (absent in `standard` mode)"
+  },
+  {
+   "name": "`cdna_t2c`",
+   "text": "one optional file `cdna_t2c.txt`, the cDNA capture list (absent in `standard` mode)"
+  },
+  {
+   "name": "`intron_t2c`",
+   "text": "one optional file `intron_t2c.txt`, the intron capture list (absent in `standard` mode)"
+  }
+ ],
+ "command": "`kb ref -i kb_ref_out.idx -g t2g.txt -f1 cdna.fa --workflow <workflow_mode> <fasta> <gtf>` in `standard` mode; in any other mode add `-f2 intron.fa -c1 cdna_t2c.txt -c2 intron_t2c.txt` after `-f1 cdna.fa`.",
+ "facts": [
+  "The module takes no extra-arguments field and no output prefix: all output names are fixed.",
+  "The mode is `standard` only when `workflow_mode` is exactly `standard`; every other value writes the intron sequences and both capture lists too."
+ ]
+}

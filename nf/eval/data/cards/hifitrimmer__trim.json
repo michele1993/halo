@@ -1,0 +1,46 @@
+{
+ "item": "hifitrimmer/trim",
+ "kind": "module",
+ "exclude": null,
+ "tool": "`hifi-trimmer trim`",
+ "pin": "`bioconda::hifi_trimmer=5.0.1`, with `conda-forge::gzip=1.14`",
+ "summary": "Filter and trim the adapter-hit regions listed in a BED file from PacBio HiFi reads with hifi-trimmer, writing the reads as compressed FASTA by default, or as FASTQ, SAM, BAM or CRAM.",
+ "inputs": [
+  {
+   "name": "`input`",
+   "text": "the HiFi reads to trim, as BAM, CRAM, FASTA or FASTQ"
+  },
+  {
+   "name": "`bed`",
+   "text": "the (gzip-compressed) BED file of regions to filter or trim"
+  }
+ ],
+ "outputs": [
+  {
+   "name": "`fasta`",
+   "text": "one optional file `<prefix>.fasta.gz` (the default format)"
+  },
+  {
+   "name": "`fastq`",
+   "text": "one optional file `<prefix>.fastq.gz` (with `-f fastq`)"
+  },
+  {
+   "name": "`sam`",
+   "text": "one optional file `<prefix>.sam` (with `-f sam`)"
+  },
+  {
+   "name": "`bam`",
+   "text": "one optional file `<prefix>.bam` (with `-f bam`)"
+  },
+  {
+   "name": "`cram`",
+   "text": "one optional file `<prefix>.cram` (with `-f cram`)"
+  }
+ ],
+ "command": "`hifi-trimmer trim -t <cpus> <extra args> -o <prefix>.<suffix> <input> <bed>`",
+ "facts": [
+  "The output suffix follows the extra arguments, checked in this order: `cram` if they contain `-f cram`, else `sam` for `-f sam`, else `bam` for `-f bam`, else `fastq.gz` for `-f fastq`, else `fasta.gz`.",
+  "Before running, stop with an error when the input's name (in any case) ends in `.fa`, `.fasta`, `.fa.gz` or `.fasta.gz` and the output is not `fasta.gz`, or ends in `.fq`, `.fastq`, `.fq.gz` or `.fastq.gz` and the output is `bam`, `sam` or `cram`.",
+  "Also stop with an error when the input's name equals the output name `<prefix>.<suffix>`, telling the user to set a different prefix."
+ ]
+}

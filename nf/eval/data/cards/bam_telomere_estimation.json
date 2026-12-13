@@ -1,0 +1,71 @@
+{
+ "item": "bam_telomere_estimation",
+ "kind": "workflow",
+ "exclude": null,
+ "summary": "Estimate each sample's telomere length from its aligned reads, with telseq for short reads or Telogator2 for long reads, optionally profile telomere content with TelomereHunter, and combine both into a per-sample summary.",
+ "inputs": [
+  {
+   "name": "`ch_reads`",
+   "text": "one entry per sample: `id` (sample name), `data_type` (`short` or `long`), `reads` (the aligned BAM or CRAM), `reads_index` (its index), `bed` (optional target-region BED for telseq), `control_bam` and `control_bai` (optional matched control alignments and their index, for TelomereHunter)"
+  },
+  {
+   "name": "`fasta`",
+   "text": "required: one reference for all samples, with `fasta` and its index `fai`"
+  },
+  {
+   "name": "`cytoband`",
+   "text": "optional: one cytoband file for TelomereHunter, the same for all samples (needed for hg38 data)"
+  },
+  {
+   "name": "`run_telomerehunter`",
+   "text": "true to profile telomere content with TelomereHunter"
+  },
+  {
+   "name": "`length_estimator`",
+   "text": "optional: `short` or `long`; when given, it replaces every sample's `data_type`"
+  },
+  {
+   "name": "`args`",
+   "text": "extra command-line arguments per tool, each optional: `telseq_args`, `telomerehunter_args`, `telogator2_args`"
+  }
+ ],
+ "outputs": [
+  {
+   "name": "`length_tsv`",
+   "text": "one entry per sample: `id`, `length_tsv` (telseq's length table, or Telogator2's per-allele length table) and `length_tool` (`telseq` or `telogator2`)"
+  },
+  {
+   "name": "`content_tsv`",
+   "text": "one entry per sample when TelomereHunter runs, none otherwise: `id`, `content_tsv` (TelomereHunter's summary table), `tumor` (the folder of the sample's telomere read counts) and `control` (the control's folder, optional)"
+  },
+  {
+   "name": "`summary`",
+   "text": "one entry per sample: `id` and `summary` (the normalised summary table)"
+  },
+  {
+   "name": "`telogator2`",
+   "text": "one entry per long-read sample: `id`, `plots` (Telogator2's PNG plots, one or more) and `stats` (its QC statistics file)"
+  }
+ ],
+ "facts": [
+  "Each sample's type is `length_estimator` when that is given, else its own `data_type`; stop with an error naming the sample when the type is neither `short` nor `long`.",
+  "Samples of type `short` go to telseq and samples of type `long` to Telogator2; each sample gives exactly one length entry, labelled with the tool that made it.",
+  "When `run_telomerehunter` is true, TelomereHunter runs on every sample, whatever its type; when it is false, no content entries are made.",
+  "Every sample with a length table gives one summary entry; its content table is added when TelomereHunter ran for it, and is absent otherwise."
+ ],
+ "steps": [
+  "`telseq` on each short-read sample's alignments, its index, its optional target BED and the reference",
+  "`telogator2` on each long-read sample's alignments, its index and the reference",
+  "`telomerehunter` on every sample's alignments, with its control alignments when given, the reference and the cytoband file when given, only when `run_telomerehunter` is true",
+  "the telomere summary step (`summarisetelomereestimation.py`) on each sample's length table, the name of the tool that made it and, when present, its content table"
+ ],
+ "pipeline": {
+  "published": [
+   "Publish each output's files to a folder named after the output, then the sample: `length_tsv/<id>/`, `content_tsv/<id>/`, `summary/<id>/`, `telogator2/<id>/` in the output directory."
+  ],
+  "facts": [
+   "Besides the inputs the params file sets, the pipeline also takes the optional `length_estimator` (`short` or `long`, overriding every sample's type), which this params file doesn't set.",
+   "Some samplesheet entries further down also set the optional fields `bed` (a target-region BED for telseq), `control_bam` and `control_bai` (matched control alignments and their index for TelomereHunter)."
+  ]
+ }
+}

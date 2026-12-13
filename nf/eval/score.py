@@ -23,7 +23,8 @@ equal gold's: nothing missing, nothing unexpected, nothing different.
   one-to-one, equal except at token positions a variant changes (`min`: gold's value or the absent one; `max` only:
   any value); a pipeline must publish every path the `min` run publishes, may publish others only where the `max`
   run does, and the content of files gold publishes from a stub the model writes is not compared
-  (`compare_tolerant`).
+  (`compare_tolerant`). In the test of a module the model writes, a field gold declares with a glob name also takes
+  other file names that fit that glob (`glob_outputs`, `name_patterns`).
 Only then do the other checks add credit (100 in all):
 - correct outputs                                   50
 - lint: no errors 10, and no warnings 5            15   (every .nf/.config the model wrote, outside tests/)
@@ -79,7 +80,7 @@ LOCAL = agent_ws.LOCAL
 POINTS = {"correct": 50, "lint_errors": 10, "lint_warnings": 5, "convention": 15, "reuse": 10, "interface": 10}
 REUSE_SPLIT = {"no_process_in_workflow": 4, "include_share": 3, "writes_only_hidden": 3}
 WAIVED_LICENCE = "// licence header waived by the eval (plan section 11 strips it from every target)\n"
-REF_VERSION = 4  # bump when the gold-reference format or comparison changes (4: stub variants, stub_files)
+REF_VERSION = 5  # bump when the gold-reference format or comparison changes (5: glob_outputs)
 # The output gate: `tolerant` (default since 12-11, the user's yes) = optional outputs of the modules the model writes
 # are free (prompt v10, see `compare_tolerant`); `strict` = candidate's records / published files equal gold's (the
 # rule before 12-11).
@@ -234,6 +235,8 @@ _OPTIONAL_RE = re.compile(r"\boptional\s*:\s*true\b")
 _DIR_TYPE_RE = re.compile(r"""\btype\s*:\s*['"]dir['"]""")
 _TRIPLE_RE = re.compile(r'"""(.*?)"""', re.S)
 _ALT_RE = re.compile(r"(?<!\$)\{([^{}]*?),[^{}]*\}")
+_OUTPUT_FILE_RE = re.compile(r"""\b(\w+)\s*:\s*(files?)\(\s*(["'])(.*?)\3""")
+_INTERP_RE = re.compile(r"\$\{[^{}]*\}")
 OPT = "OPT"  # stands for a glob's `*` in the placeholders the `max` variant creates
 
 
@@ -259,6 +262,22 @@ def optional_outputs(output_section: str) -> list[tuple[str, bool]]:
         if _OPTIONAL_RE.search(m.group(4)):
             pat = m.group(2) if m.group(1) else "${%s}" % m.group(3)
             out.append((pat, bool(_DIR_TYPE_RE.search(m.group(4))) or pat.endswith("/")))
+    return out
+
+
+def glob_outputs(text: str) -> dict[str, list[str]]:
+    """Output field -> [`file` or `files`, last path component of its pattern] for each field a module declares
+    with a glob name: that component has a `*`, `?` or `{a,b}` and a literal character besides `${...}` and
+    wildcards (a bare wildcard can't tell a file from a folder)."""
+    out = {}
+    for _name, secs in _process_sections(text):
+        if "output" not in secs:
+            continue
+        for m in _OUTPUT_FILE_RE.finditer(text, *secs["output"]):
+            last = m.group(4).rsplit("/", 1)[-1]
+            bare = _INTERP_RE.sub("", last)
+            if (re.search(r"[*?]", bare) or _ALT_RE.search(bare)) and re.sub(r"[*?]", "", bare):
+                out[m.group(1)] = [m.group(2), last]
     return out
 
 
@@ -365,11 +384,65 @@ def optional_slots(ref: dict) -> tuple[list[dict[int, list[str] | None]], dict]:
     return slots, notes
 
 
-def _line_fits(cand: list[str], gold: list[str], slot: dict) -> bool:
+def name_patterns(globs: dict[str, list[str]], request: str) -> dict[str, dict]:
+    """Per glob output field of gold's module (`glob_outputs`): its kind, the name patterns a file name may fit
+    (`${...}` read as `*`, `{a,b}` expanded) and whether a request line naming the field says "one or more"."""
+    out = {}
+    for field, (kind, last) in globs.items():
+        pats, done = [_INTERP_RE.sub("*", last)], []
+        while pats:
+            p = pats.pop()
+            m = _ALT_RE.search(p)
+            if m:
+                pats += [p[: m.start()] + alt + p[m.end() :] for alt in m.group(0)[1:-1].split(",")]
+            else:
+                done.append(p)
+        lines = [ln for ln in request.splitlines() if "`%s`" % field in ln]
+        out[field] = {
+            "kind": kind,
+            "patterns": sorted(done),
+            "one_or_more": any("one or more" in ln for ln in lines),
+        }
+    return out
+
+
+def _printed_names(value: str) -> list[str] | str | None:
+    """A printed field value: a list of file names, one name, or None when absent (`null`, `[]`)."""
+    if value in ("null", "[]"):
+        return None
+    if value.startswith("[") and value.endswith("]"):
+        return [x.strip() for x in value[1:-1].split(",")]
+    return value
+
+
+def _pattern_field(cand: str, gold: str, patterns: dict[str, dict]) -> str | None:
+    """The glob field under which a candidate token `field=value` fits gold's `field=value` by name pattern, else
+    None. `file`: one name that fits; `files`: names that all fit, as many as gold's or, for "one or more", any
+    number. An absent value on either side never fits here (the optional-output rule decides it)."""
+    field, eq, want = gold.partition("=")
+    rule = patterns.get(field) if eq else None
+    if rule is None or not cand.startswith(field + "="):
+        return None
+    have, want = _printed_names(cand[len(field) + 1 :]), _printed_names(want)
+    as_list = rule["kind"] == "files"
+    if have is None or want is None or isinstance(have, list) != as_list or isinstance(want, list) != as_list:
+        return None
+    names = have if isinstance(have, list) else [have]
+    fits = all(any(fnmatch.fnmatchcase(n, p) for p in rule["patterns"]) for n in names)
+    if rule["kind"] == "files" and not rule["one_or_more"] and len(names) != len(want):
+        return None
+    return field if fits else None
+
+
+def _slot_accepts(slot: dict, j: int, value: str) -> bool:
+    return j in slot and (slot[j] is None or value in slot[j])
+
+
+def _line_fits(cand: list[str], gold: list[str], slot: dict, patterns: dict[str, dict]) -> bool:
     if len(cand) != len(gold):
         return False
     for j, (x, y) in enumerate(zip(cand, gold)):
-        if x != y and (j not in slot or (slot[j] is not None and x not in slot[j])):
+        if x != y and not _slot_accepts(slot, j, x) and not _pattern_field(x, y, patterns):
             return False
     return True
 
@@ -397,10 +470,12 @@ def _opt_glob(path: str) -> str:
     return re.sub(r"([\[\]?*])", r"[\1]", path).replace(OPT, "*")
 
 
-def compare_tolerant(target: str, ref: dict, got: dict) -> dict:
+def compare_tolerant(target: str, ref: dict, got: dict, request: str = "") -> dict:
     """The v10 gate: the model chooses which optional outputs its stubs create.
     - module / workflow: every gold record must be matched one-to-one by a candidate record and no candidate record
-      be left over; tokens must be equal except at optional positions (`optional_slots`).
+      be left over; tokens must be equal except at optional positions (`optional_slots`). In the test of a module
+      the model writes, a field gold declares with a glob name may also hold other names that fit it
+      (`_pattern_field`): the request gives outputs as globs, not the names a stub should create.
     - pipeline: gold's published paths that a `min` run still publishes are required; the others may be missing.
       An extra path is allowed only where the `max` run publishes one (`OPT` read as a wildcard). Content is
       compared as in the strict gate, except for files gold publishes from a task of a module the model writes
@@ -437,10 +512,14 @@ def compare_tolerant(target: str, ref: dict, got: dict) -> dict:
             "variant_ok": {m: v["ok"] for m, v in var.items()},
         }
     slots, notes = optional_slots(ref)
+    patterns = name_patterns(ref.get("glob_outputs", {}), request)
     gold = [line_tokens(ln) for ln in ref["lines"]]
     cand = [line_tokens(ln) for ln in got["lines"]]
-    fits = [[i for i, g in enumerate(gold) if _line_fits(c, g, slots[i])] for c in cand]
+    fits = [[i for i, g in enumerate(gold) if _line_fits(c, g, slots[i], {})] for c in cand]
     m = _match(fits, len(gold))
+    if patterns and not len(m) == len(gold) == len(cand):  # name patterns only where the match fails without them
+        fits = [[i for i, g in enumerate(gold) if _line_fits(c, g, slots[i], patterns)] for c in cand]
+        m = _match(fits, len(gold))
     missing = sorted({ref["lines"][i] for i in set(range(len(gold))) - set(m.values())})
     extra = sorted({got["lines"][c] for c in set(range(len(cand))) - set(m)})
     ok = not missing and not extra
@@ -452,6 +531,14 @@ def compare_tolerant(target: str, ref: dict, got: dict) -> dict:
             if x != y
         }
     )
+    by_pattern = sorted(
+        {
+            _pattern_field(x, y, patterns)
+            for c, g in m.items()
+            for j, (x, y) in enumerate(zip(cand[c], gold[g]))
+            if x != y and not _slot_accepts(slots[g], j, x)
+        }
+    )
     return {
         "pass": ok,
         "why": "" if ok else "emitted records differ: missing %s, unexpected %s" % (missing[:4], extra[:4]),
@@ -460,13 +547,15 @@ def compare_tolerant(target: str, ref: dict, got: dict) -> dict:
         "optional_positions": sum(len(s) for s in slots),
         "tolerated": tolerated[:20],
         "variant_notes": notes,
+        "name_patterns": patterns,
+        "matched_by_pattern": by_pattern,
     }
 
 
-def compare(target: str, ref: dict, got: dict, gate: str | None = None) -> dict:
+def compare(target: str, ref: dict, got: dict, gate: str | None = None, request: str = "") -> dict:
     """Candidate run vs gold's: the correctness rule. `strict`: equality (below); `tolerant`: `compare_tolerant`."""
     if (gate or GATE) == "tolerant":
-        return compare_tolerant(target, ref, got)
+        return compare_tolerant(target, ref, got, request)
     if not got["ok"]:
         return {"pass": False, "why": "run failed: " + got.get("error", "")}
     if target == "pipeline":
@@ -530,6 +619,7 @@ def gold_reference(task: EvalTask, refs_dir: Path | None, scratch: Path) -> dict
         written = ws.written_paths()
         main, diag = _targets(task, written, entries)
         written_procs = {entries[p]["name"] for p in written if entries[p]["kind"] == "process"}
+        mod_tests = {"tests/%s" % p: "%s/%s/main.nf" % (LOCAL, p) for p in written if entries[p]["kind"] == "process"}
         runs = {}
         for t in [main] + diag:
             a = run_target(ws.root, t, tmp)
@@ -540,14 +630,15 @@ def gold_reference(task: EvalTask, refs_dir: Path | None, scratch: Path) -> dict
             # published files whose content is the placeholder of a stub the model writes (tolerant gate)
             a["stub_files"] = sorted(p for p, proc in a.pop("sources").items() if proc in written_procs)
             a["variants"] = {}
+            # the test of a module the model writes: fields whose file names may fit gold's glob (tolerant gate)
+            a["glob_outputs"] = glob_outputs(gold[mod_tests[t]]) if t in mod_tests else {}
             runs[t] = a
         # stub variants of the modules the model writes (tolerant gate): gold with its optional outputs removed
         # (`min`) or all created (`max`); only when some written module declares an optional output
-        mods = ["%s/%s/main.nf" % (LOCAL, p) for p in written if entries[p]["kind"] == "process"]
         variant_strings = {}
         for mode in ("min", "max"):
             vg, n = dict(gold), 0
-            for f in mods:
+            for f in mod_tests.values():
                 vg[f], k = stub_variant(gold[f], mode)
                 n += k
             variant_strings[mode] = n
@@ -819,7 +910,11 @@ def score_val(
         runs = {}
         for t in [ref["main"]] + ref["diag"]:
             got = run_target(root, t, tmp)
-            runs[t] = {**compare(t, ref["runs"][t], got, gate), "error": got.get("error", ""), "ran": got["ok"]}
+            runs[t] = {
+                **compare(t, ref["runs"][t], got, gate, task.request),
+                "error": got.get("error", ""),
+                "ran": got["ok"],
+            }
             if t == "pipeline":
                 want_lines = [ln for ln in ref["runs"][t]["lines"] if ln.lstrip().startswith("- ")]
                 have_lines = [ln for ln in got["lines"] if ln.lstrip().startswith("- ")]

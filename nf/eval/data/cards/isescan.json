@@ -1,0 +1,46 @@
+{
+ "item": "isescan",
+ "kind": "module",
+ "exclude": null,
+ "tool": "`isescan.py`",
+ "pin": "`bioconda::isescan=1.7.3` and `conda-forge::gzip=1.14`",
+ "summary": "Identify insertion sequence (IS) elements in a prokaryotic genome or metagenome assembly with ISEScan, and return its summary, table, annotation and sequence files.",
+ "inputs": [
+  {
+   "name": "`fasta`",
+   "text": "the assembly FASTA, plain or gzipped"
+  }
+ ],
+ "outputs": [
+  {
+   "name": "`sum`",
+   "text": "one file `<prefix>.sum`: the summary of IS copies per IS family"
+  },
+  {
+   "name": "`tsv`",
+   "text": "one file `<prefix>.tsv`: one line per IS copy"
+  },
+  {
+   "name": "`gff`",
+   "text": "one file `<prefix>.gff`: the annotation of each IS copy"
+  },
+  {
+   "name": "`is_fna`",
+   "text": "one file `<prefix>.is.fna`: the nucleotide sequence of each IS copy"
+  },
+  {
+   "name": "`orf_fna`",
+   "text": "one file `<prefix>.orf.fna`: the nucleotide sequence of each transposase gene"
+  },
+  {
+   "name": "`orf_faa`",
+   "text": "one file `<prefix>.orf.faa`: the protein sequence of each transposase gene"
+  }
+ ],
+ "command": "`gzip -cdf <fasta> > input/<prefix>.fna` (after `mkdir -p input`), then `isescan.py <extra args> --seqfile input/<prefix>.fna --output results --nthread <cpus>`.",
+ "facts": [
+  "The FASTA is always decompressed (or copied when plain) into `input/<prefix>.fna` before ISEScan runs.",
+  "ISEScan writes its results as `results/input/<prefix>.fna.<ext>`; move each one to `<prefix>.<ext>` in the task folder.",
+  "When ISEScan finds no IS element it writes no result files: create each missing output as an empty file, so all six outputs always exist."
+ ]
+}

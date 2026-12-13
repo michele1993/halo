@@ -1,0 +1,38 @@
+{
+ "item": "mutserve/call",
+ "kind": "module",
+ "exclude": null,
+ "tool": "`mutserve call`",
+ "pin": "`bioconda::mutserve=2.0.3`",
+ "summary": "Call homoplasmic and heteroplasmic sites of the mitochondrial genome from an aligned BAM or CRAM file with mutserve call.",
+ "inputs": [
+  {
+   "name": "`reads`",
+   "text": "the sorted alignment file (BAM or CRAM)"
+  },
+  {
+   "name": "`index`",
+   "text": "its optional index"
+  },
+  {
+   "name": "`fasta`",
+   "text": "the mitochondrial reference FASTA"
+  }
+ ],
+ "outputs": [
+  {
+   "name": "`vcf`",
+   "text": "one optional file `*.vcf.gz`: the called variants, `<prefix>.vcf.gz`"
+  },
+  {
+   "name": "`raw`",
+   "text": "one optional file `*.txt`: the variants as a tab-separated table"
+  },
+  {
+   "name": "`fasta`",
+   "text": "one optional file `*.fasta`: the FASTA output"
+  }
+ ],
+ "command": "`mutserve call <extra args> --reference <fasta> --threads <cpus> --output <prefix>.vcf.gz <reads>`",
+ "facts": []
+}

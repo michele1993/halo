@@ -1,0 +1,38 @@
+{
+ "item": "sratools/fasterqdump",
+ "kind": "module",
+ "exclude": null,
+ "tool": "`fasterq-dump` (sra-tools), then `pigz`",
+ "pin": "`bioconda::sra-tools=3.2.1`, `conda-forge::pigz=2.8`",
+ "summary": "Extract the sequencing reads of a downloaded NCBI SRA run as FASTQ with sra-tools fasterq-dump, using an NCBI settings file and an optional access key, and compress them with pigz.",
+ "inputs": [
+  {
+   "name": "`single_end`",
+   "text": "true for single-end runs, false for paired-end"
+  },
+  {
+   "name": "`sra`",
+   "text": "the downloaded SRA run (its data folder or file)"
+  },
+  {
+   "name": "`ncbi_settings`",
+   "text": "the NCBI user settings file"
+  },
+  {
+   "name": "`certificate`",
+   "text": "optional access key for protected dbGaP data: a `.jwt` cart file or an `.ngc` repository key"
+  }
+ ],
+ "outputs": [
+  {
+   "name": "`reads`",
+   "text": "one or more files `*.fastq.gz`: one for single-end, the read 1 and read 2 files for paired-end"
+  }
+ ],
+ "command": "`fasterq-dump <extra args> --threads <cpus> --outfile <prefix>.fastq <key> ./<sra>`, then `pigz <pigz args> --no-name --processes <cpus> *.fastq`; `<key>` is `--perm <certificate>` for a `.jwt` file, `--ngc <certificate>` for an `.ngc` file, and nothing otherwise.",
+ "facts": [
+  "Before running, export `NCBI_SETTINGS` as the settings file's absolute path, `$PWD/<settings file>`.",
+  "For paired-end runs, between the two commands rename the unpaired `<prefix>.fastq`, if fasterq-dump wrote one, to `<prefix>` with `mv <prefix>.fastq <prefix> || echo 'No third file'`, so it is neither compressed nor among the outputs.",
+  "The pigz extra arguments go in their own field `pigz_args`."
+ ]
+}

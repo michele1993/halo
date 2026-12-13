@@ -1,0 +1,64 @@
+{
+ "item": "carveme/carve",
+ "kind": "module",
+ "exclude": null,
+ "tool": "`carve`",
+ "pin": "`bioconda::carveme=1.6.6`, with `conda-forge::scip=10.0.3`",
+ "summary": "Build a genome-scale metabolic model in SBML format from a protein FASTA (or a DNA FASTA with `--dna`) with CarveMe's carve command.",
+ "inputs": [
+  {
+   "name": "`fasta`",
+   "text": "the protein FASTA, or a DNA FASTA when the extra arguments hold `--dna`"
+  },
+  {
+   "name": "`universe_file`",
+   "text": "optional reaction universe file in SBML format"
+  },
+  {
+   "name": "`mediadb`",
+   "text": "optional media database file"
+  },
+  {
+   "name": "`soft`",
+   "text": "optional soft constraints file"
+  },
+  {
+   "name": "`hard`",
+   "text": "optional hard constraints file"
+  },
+  {
+   "name": "`reference`",
+   "text": "optional curated model of a close reference species"
+  }
+ ],
+ "outputs": [
+  {
+   "name": "`model`",
+   "text": "one file `<prefix>.xml`, the SBML model"
+  },
+  {
+   "name": "`gene_scores`",
+   "text": "one optional file `<prefix>_gene_scores.tsv`"
+  },
+  {
+   "name": "`milp_problem`",
+   "text": "one optional file `<prefix>_milp_problem.lp`"
+  },
+  {
+   "name": "`milp_solution`",
+   "text": "one optional file `<prefix>_milp_solution.tsv`"
+  },
+  {
+   "name": "`protein_scores`",
+   "text": "one optional file `<prefix>_protein_scores.tsv`"
+  },
+  {
+   "name": "`reaction_scores`",
+   "text": "one optional file `<prefix>_reaction_scores.tsv`"
+  }
+ ],
+ "command": "`carve <fasta> --output <prefix>.xml --universe-file <universe_file> --mediadb <mediadb> --soft <soft> --hard <hard> --reference <reference> <extra args>`, where `--universe-file`, `--mediadb`, `--soft`, `--hard` and `--reference` each appear only when their file is given.",
+ "facts": [
+  "The five optional score and MILP files are written by CarveMe when the extra arguments hold `--debug`."
+ ]
+}

@@ -1,0 +1,51 @@
+{
+ "item": "tif_registration_stainwarpy",
+ "kind": "workflow",
+ "exclude": null,
+ "summary": "Register each sample's H&E stained image with its multiplexed tissue image using stainwarpy's feature-based registration, and carry the sample's segmentation mask, when given, into the registered space.",
+ "inputs": [
+  {
+   "name": "`ch_tif`",
+   "text": "one entry per sample: `id`, `hne` (the H&E stained image, TIF or OME-TIF), `multiplexed` (the multiplexed image, TIF or OME-TIF) and `segmask` (optional segmentation mask, TIF, OME-TIF or npy)"
+  },
+  {
+   "name": "`fixed_img`",
+   "text": "which image stays fixed during registration: `multiplexed` or `hne`, the same for all samples"
+  },
+  {
+   "name": "`final_img_sz`",
+   "text": "the image whose size the registered image and mask get: `multiplexed` or `hne`, the same for all samples"
+  },
+  {
+   "name": "`args`",
+   "text": "extra command-line arguments per step, each optional: `stainwarpy_register_args`, `stainwarpy_extractchannel_args`, `stainwarpy_transformsegmask_args`"
+  }
+ ],
+ "outputs": [
+  {
+   "name": "`registration`",
+   "text": "one entry per sample: `id`, `transformed_image` (the registered image) and `metrics` (the registration metrics and transformation map, JSON)"
+  },
+  {
+   "name": "`transformed_segmask`",
+   "text": "one entry per sample that has a segmentation mask: `id` and `transformed_segmask` (the transformed mask)"
+  }
+ ],
+ "facts": [
+  "When `fixed_img` is `multiplexed`, the extracted single-channel image replaces the multiplexed image in both the registration and the mask transformation; otherwise the multiplexed image is used as given.",
+  "The mask transformation also takes the sample's H&E image, the same multiplexed image as the registration, `fixed_img` and `final_img_sz`.",
+  "Samples without a segmentation mask give a registration entry but no transformed mask entry."
+ ],
+ "steps": [
+  "When the multiplexed image is the fixed image, extract a single-channel image from it with `stainwarpy extract-channel`",
+  "Register the H&E image and the multiplexed image with `stainwarpy register`",
+  "For samples with a segmentation mask, transform the mask with `stainwarpy transform-seg-mask` using the registration's transformation map"
+ ],
+ "pipeline": {
+  "published": [
+   "Publish each sample's registration files to `registration/<id>/` in the output directory.",
+   "Publish each transformed mask to `transformed_segmask/<id>/` in the output directory."
+  ],
+  "facts": []
+ }
+}

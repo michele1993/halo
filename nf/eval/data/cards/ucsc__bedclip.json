@@ -1,0 +1,28 @@
+{
+ "item": "ucsc/bedclip",
+ "kind": "module",
+ "exclude": null,
+ "tool": "`bedClip` from the UCSC utilities",
+ "pin": "`bioconda::ucsc-bedclip=482`",
+ "summary": "Remove the lines of a bedGraph file that fall outside the chromosome sizes, and clip those that run past a chromosome's end, with the UCSC utility bedClip.",
+ "inputs": [
+  {
+   "name": "`bedgraph`",
+   "text": "the bedGraph file to clip"
+  },
+  {
+   "name": "`sizes`",
+   "text": "the chromosome sizes file (two columns: chromosome name and length)"
+  }
+ ],
+ "outputs": [
+  {
+   "name": "`bedgraph`",
+   "text": "one file `*.bedGraph`: the clipped bedGraph"
+  }
+ ],
+ "command": "`bedClip <extra args> <bedgraph> <sizes> <prefix>.bedGraph`",
+ "facts": [
+  "The output file is named `<prefix>.bedGraph`."
+ ]
+}

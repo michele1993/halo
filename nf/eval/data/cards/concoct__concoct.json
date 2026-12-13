@@ -1,0 +1,48 @@
+{
+ "item": "concoct/concoct",
+ "kind": "module",
+ "exclude": null,
+ "tool": "`concoct`",
+ "pin": "`bioconda::concoct=1.1.0`, with `conda-forge::setuptools=70`",
+ "summary": "Cluster metagenomic contigs into bins from their k-mer composition and per-sample coverage with CONCOCT.",
+ "inputs": [
+  {
+   "name": "`coverage_file`",
+   "text": "the contig coverage table (one column per sample)"
+  },
+  {
+   "name": "`fasta`",
+   "text": "the contigs FASTA, used as the composition file"
+  }
+ ],
+ "outputs": [
+  {
+   "name": "`args_txt`",
+   "text": "one file `*_args.txt`"
+  },
+  {
+   "name": "`clustering_csv`",
+   "text": "one file `*_clustering_gt1000.csv`"
+  },
+  {
+   "name": "`log_txt`",
+   "text": "one file `*_log.txt`"
+  },
+  {
+   "name": "`original_data_csv`",
+   "text": "one file `*_original_data_gt1000.csv`"
+  },
+  {
+   "name": "`pca_components_csv`",
+   "text": "one file `*_PCA_components_data_gt1000.csv`"
+  },
+  {
+   "name": "`pca_transformed_csv`",
+   "text": "one file `*_PCA_transformed_data_gt1000.csv`"
+  }
+ ],
+ "command": "`concoct <extra args> --threads <cpus> --coverage_file <coverage_file> --composition_file <fasta> -b <prefix>`",
+ "facts": [
+  "CONCOCT names every output with the basename `<prefix>` followed by `_`, for example `<prefix>_clustering_gt1000.csv`."
+ ]
+}

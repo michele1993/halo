@@ -1,0 +1,56 @@
+{
+ "item": "rustqc",
+ "kind": "module",
+ "exclude": null,
+ "tool": "`rustqc rna`",
+ "pin": "`bioconda::rustqc=0.2.1`",
+ "summary": "Run RustQC's RNA-seq quality control on a sorted, indexed BAM file against a GTF annotation in one pass, producing dupRadar, featureCounts biotype, Preseq, samtools, RSeQC and Qualimap compatible reports.",
+ "inputs": [
+  {
+   "name": "`single_end`",
+   "text": "true for single-end reads, false for paired-end reads"
+  },
+  {
+   "name": "`bam`",
+   "text": "the sorted BAM file"
+  },
+  {
+   "name": "`bai`",
+   "text": "the BAM's index (not named on the command line)"
+  },
+  {
+   "name": "`gtf`",
+   "text": "the GTF gene annotation"
+  }
+ ],
+ "outputs": [
+  {
+   "name": "`dupradar`",
+   "text": "one or more files directly in `<prefix>/dupradar/`"
+  },
+  {
+   "name": "`featurecounts`",
+   "text": "one or more files directly in `<prefix>/featurecounts/`"
+  },
+  {
+   "name": "`preseq`",
+   "text": "one file in `<prefix>/preseq/`"
+  },
+  {
+   "name": "`samtools`",
+   "text": "one or more files directly in `<prefix>/samtools/`"
+  },
+  {
+   "name": "`rseqc`",
+   "text": "one or more files anywhere under `<prefix>/rseqc/`, subfolders included"
+  },
+  {
+   "name": "`qualimap`",
+   "text": "one or more files anywhere under `<prefix>/qualimap/`, subfolders included"
+  }
+ ],
+ "command": "`rustqc rna <bam> --gtf <gtf> --paired --threads <cpus> --outdir <prefix> --sample-name <prefix> <extra args>`, with `--paired` only for paired-end reads.",
+ "facts": [
+  "The prefix is both the output folder and the sample name RustQC writes into its reports."
+ ]
+}

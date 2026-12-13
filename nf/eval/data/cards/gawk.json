@@ -1,0 +1,43 @@
+{
+ "item": "gawk",
+ "kind": "module",
+ "exclude": null,
+ "tool": "`awk` (GNU awk)",
+ "pin": "`conda-forge::gawk=5.3.1`",
+ "summary": "Run an awk program, given as a file or as program text, over zero or more input files with GNU awk, unpacking gzipped inputs first and writing the result to one file, gzipped when its extension asks for it.",
+ "inputs": [
+  {
+   "name": "`input`",
+   "text": "optional list of input files, passed to awk in the given order; gzipped ones (extension ending in `gz`) are unpacked first"
+  },
+  {
+   "name": "`suffix`",
+   "text": "optional extension of the output file; when not given, the extension of the first input file is used (only its last extension, e.g. `gz` for `a.vcf.gz`)"
+  },
+  {
+   "name": "`program_file`",
+   "text": "optional awk program file, passed with `-f`"
+  },
+  {
+   "name": "`disable_redirect_output`",
+   "text": "true or false, required: when true the module doesn't send awk's printed output to the output file, so the program must write `<prefix>.<suffix>` itself"
+  },
+  {
+   "name": "`gawk_program_args`",
+   "text": "optional awk program text, used only when no `program_file` is given"
+  }
+ ],
+ "outputs": [
+  {
+   "name": "`output`",
+   "text": "one file `<prefix>.<suffix>`"
+  }
+ ],
+ "command": "`gunzip -q -f <gzipped inputs>` (only when some inputs are gzipped), then `awk <extra args> <program> <inputs, with gzipped ones named without .gz> > <prefix>.<suffix>`, where `<program>` is `-f <program_file>` when a program file is given and otherwise the program text from `gawk_program_args` (empty when unset); then `rm` the unpacked copies of the gzipped inputs.",
+ "facts": [
+  "When the output extension ends in `gz`, pipe awk's output through `gzip` into `<prefix>.<suffix>` (`| gzip > <prefix>.<suffix>`); otherwise redirect it with `> <prefix>.<suffix>`.",
+  "When `disable_redirect_output` is true, add no redirect at all.",
+  "Stop with an error when no `suffix` is given and there are no input files.",
+  "Stop with an error if any input file has the output name `<prefix>.<suffix>`, telling the user to set `output_prefix`."
+ ]
+}

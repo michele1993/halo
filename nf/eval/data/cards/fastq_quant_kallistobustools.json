@@ -1,0 +1,78 @@
+{
+ "item": "fastq_quant_kallistobustools",
+ "kind": "workflow",
+ "exclude": null,
+ "summary": "Count single-cell RNA-seq reads per sample with kb count, against a prebuilt kallisto reference when one is given, or against one built once with kb ref from a genome FASTA and a GTF.",
+ "inputs": [
+  {
+   "name": "`genome_fasta`",
+   "text": "optional genome FASTA, given once; needed, with `gtf`, when no prebuilt reference is given"
+  },
+  {
+   "name": "`gtf`",
+   "text": "optional GTF annotation, given once; needed, with `genome_fasta`, when no prebuilt reference is given"
+  },
+  {
+   "name": "`kallisto_index`",
+   "text": "optional prebuilt kallisto index, given once"
+  },
+  {
+   "name": "`txp2gene`",
+   "text": "optional transcript-to-gene map of the prebuilt index, given once"
+  },
+  {
+   "name": "`t1c`",
+   "text": "optional cDNA capture list of the prebuilt index, given once"
+  },
+  {
+   "name": "`t2c`",
+   "text": "optional intron capture list of the prebuilt index, given once"
+  },
+  {
+   "name": "`protocol`",
+   "text": "required: the sequencing technology for every sample, for example `10XV3`"
+  },
+  {
+   "name": "`kb_workflow`",
+   "text": "required: the kb workflow for every sample and for the reference build: `standard`, `nac` or `lamanno`"
+  },
+  {
+   "name": "`ch_fastq`",
+   "text": "one entry per sample: `id` (sample name) and `reads` (the sample's FASTQ files)"
+  },
+  {
+   "name": "`args`",
+   "text": "extra command-line arguments, optional: `kallistobustools_count_args` for kb count"
+  }
+ ],
+ "outputs": [
+  {
+   "name": "`counts`",
+   "text": "one entry per sample: `id`, `counts` (the whole kb count output folder), `counts_raw` (its `counts_unfiltered` subfolder, absent when kb count made none) and `counts_filtered` (its `counts_filtered` subfolder, absent when kb count made none)"
+  },
+  {
+   "name": "`txp2gene`",
+   "text": "one file for the whole run: the transcript-to-gene map that was used, the given one or the one built"
+  }
+ ],
+ "facts": [
+  "When both a prebuilt index and its transcript-to-gene map are given, use them, with the given capture lists (each may be absent), and build nothing.",
+  "Otherwise, when both the genome FASTA and the GTF are given, build the reference once with kb ref in the `kb_workflow` mode and use its index, transcript-to-gene map, cDNA capture list and intron capture list (both capture lists absent in `standard` mode); any capture lists given are then ignored.",
+  "Otherwise stop with an error asking for a genome FASTA and a GTF.",
+  "Count every sample against the same reference, with `protocol` as the technology and `kb_workflow` as the workflow; kb ref gets no extra arguments.",
+  "Each sample gives exactly one entry in `counts`."
+ ],
+ "steps": [
+  "`kb ref` on the genome FASTA and GTF, once, only when no prebuilt index and transcript-to-gene map are given",
+  "`kb count` on each sample's reads against the reference"
+ ],
+ "pipeline": {
+  "published": [
+   "Publish each sample's `counts` entry to `counts/<id>/` in the output directory.",
+   "Publish the transcript-to-gene map to `txp2gene/` in the output directory."
+  ],
+  "facts": [
+   "Besides `genome_fasta` and `gtf`, the pipeline also takes the optional files `kallisto_index` (a prebuilt kallisto index), `txp2gene` (its transcript-to-gene map), `t1c` and `t2c` (its cDNA and intron capture lists), which this params file doesn't set."
+  ]
+ }
+}

@@ -1,0 +1,40 @@
+{
+ "item": "bedgraph_bedclip_bedgraphtobigwig",
+ "kind": "workflow",
+ "exclude": null,
+ "summary": "Remove off-chromosome intervals from each sample's bedGraph with UCSC bedClip, then convert the clipped bedGraph to bigWig with UCSC bedGraphToBigWig.",
+ "inputs": [
+  {
+   "name": "`bedgraph`",
+   "text": "one entry per sample: `id` (sample name) and `bedgraph` (a bedGraph file)"
+  },
+  {
+   "name": "`sizes`",
+   "text": "required: one chromosome sizes file for all samples"
+  },
+  {
+   "name": "`args`",
+   "text": "extra command-line arguments per tool, each optional: `ucsc_bedclip_args`, `ucsc_bedgraphtobigwig_args`"
+  }
+ ],
+ "outputs": [
+  {
+   "name": "`bigwig`",
+   "text": "one entry per sample: `id`, `bedgraph` (the clipped bedGraph) and `bigwig` (the bigWig made from it)"
+  }
+ ],
+ "facts": [
+  "Name each clipped bedGraph `<id>.clip.bedGraph`, so it never has the same name as its input; the bigWig is `<id>.bigWig`.",
+  "Each sample gives exactly one output entry."
+ ],
+ "steps": [
+  "`bedClip` on each sample's bedGraph, with the chromosome sizes file",
+  "`bedGraphToBigWig` on the clipped bedGraph, with the same chromosome sizes file"
+ ],
+ "pipeline": {
+  "published": [
+   "Publish each sample's files to `bigwig/<id>/` in the output directory."
+  ],
+  "facts": []
+ }
+}

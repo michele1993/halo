@@ -1,0 +1,40 @@
+{
+ "item": "stitchr/thimble",
+ "kind": "module",
+ "exclude": null,
+ "tool": "`thimble` (stitchr)",
+ "pin": "`stitchr==1.3.1` from pip, with `conda-forge::pip=26.0.1`",
+ "summary": "Build full-length T-cell receptor nucleotide and protein sequences for every row of a TCR table with stitchr's Thimble, against stitchr's IMGT reference data.",
+ "inputs": [
+  {
+   "name": "`tcr_table`",
+   "text": "the Thimble input table of TCRs to stitch"
+  },
+  {
+   "name": "`alt_codon_usage`",
+   "text": "optional alternative codon usage file"
+  },
+  {
+   "name": "`allele_preferences`",
+   "text": "optional allele preference file"
+  },
+  {
+   "name": "`species`",
+   "text": "the species name, e.g. `human` or `mouse` (case doesn't matter)"
+  },
+  {
+   "name": "`stitchr_data`",
+   "text": "the stitchr IMGT reference data folder (as downloaded by stitchrdl), staged into the task as `Data`"
+  }
+ ],
+ "outputs": [
+  {
+   "name": "`thimble`",
+   "text": "one file `<prefix>_stitchr.tsv`, the stitched TCRs"
+  }
+ ],
+ "command": "`thimble <extra args> -in <tcr_table> -o <prefix>_stitchr.tsv -cu <alt_codon_usage> -p <allele_preferences> -s <SPECIES>`, with `-cu` and `-p` only when their file is given, and the species upper-cased.",
+ "facts": [
+  "Before running, put the task's working folder in front of `PYTHONPATH`, so stitchr reads the reference data from the staged `Data` folder."
+ ]
+}

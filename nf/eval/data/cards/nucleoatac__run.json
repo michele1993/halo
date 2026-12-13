@@ -1,0 +1,93 @@
+{
+ "item": "nucleoatac/run",
+ "kind": "module",
+ "exclude": null,
+ "tool": "`nucleoatac run`",
+ "pin": "`bioconda::nucleoatac=1.0.0`",
+ "summary": "Call nucleosome positions, occupancy and nucleosome-free regions in given regions from an ATAC-seq BAM file with NucleoATAC, and compress the BED and bedGraph results.",
+ "inputs": [
+  {
+   "name": "`bam`",
+   "text": "the sample's aligned ATAC-seq BAM file"
+  },
+  {
+   "name": "`bai`",
+   "text": "its index, either a `.bai` or a `.csi` file"
+  },
+  {
+   "name": "`bed`",
+   "text": "the BED file of regions to analyse"
+  },
+  {
+   "name": "`fasta`",
+   "text": "the reference FASTA"
+  },
+  {
+   "name": "`fai`",
+   "text": "the index of the reference; the command doesn't name it"
+  }
+ ],
+ "outputs": [
+  {
+   "name": "`nucpos`",
+   "text": "one optional file `*.nucpos.bed*`, the nucleosome positions"
+  },
+  {
+   "name": "`nucpos_redundant`",
+   "text": "one optional file `*.nucpos.redundant.bed*`, the redundant nucleosome positions"
+  },
+  {
+   "name": "`nfrpos`",
+   "text": "one optional file `*.nfrpos.bed*`, the nucleosome-free regions"
+  },
+  {
+   "name": "`nucmap_combined`",
+   "text": "one optional file `*.nucmap_combined.bed*`, the combined nucleosome map"
+  },
+  {
+   "name": "`occpeaks`",
+   "text": "one optional file `*.occpeaks.bed*`, the occupancy peaks"
+  },
+  {
+   "name": "`occupancy`",
+   "text": "one optional file `*.occ.bedgraph*`, the occupancy track"
+  },
+  {
+   "name": "`occupancy_lower_bound`",
+   "text": "one optional file `*.occ.lower_bound.bedgraph*`, the lower bound of the occupancy"
+  },
+  {
+   "name": "`occupancy_upper_bound`",
+   "text": "one optional file `*.occ.upper_bound.bedgraph*`, the upper bound of the occupancy"
+  },
+  {
+   "name": "`signal`",
+   "text": "one optional file `*.nucleoatac_signal.bedgraph*`, the nucleosome signal track"
+  },
+  {
+   "name": "`signal_smooth`",
+   "text": "one optional file `*.nucleoatac_signal.smooth.bedgraph*`, the smoothed nucleosome signal track"
+  },
+  {
+   "name": "`fragment_sizes`",
+   "text": "one optional file `*.fragmentsizes.txt`, the fragment size distribution"
+  },
+  {
+   "name": "`nuc_dist`",
+   "text": "one optional file `*.nuc_dist.txt`, the nucleosome fragment size distribution"
+  },
+  {
+   "name": "`vmat`",
+   "text": "one optional file `*.VMat`, the V-plot matrix"
+  },
+  {
+   "name": "`plots`",
+   "text": "one or more optional files `*.eps`, the plots"
+  }
+ ],
+ "command": "`nucleoatac run --bed <bed> --bam <prefix>.bam --fasta <fasta> --out <prefix> --cores <cpus> <extra args>`.",
+ "facts": [
+  "Before running, pass the BAM through as `<prefix>.bam` and its index as `<prefix>.bam.csi` when the index name ends in `.csi`, else as `<prefix>.bam.bai`.",
+  "Afterwards, compress with `gzip -f` every existing `<prefix>*.bed` and `<prefix>*.bedgraph` file."
+ ]
+}

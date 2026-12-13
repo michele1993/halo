@@ -1,0 +1,25 @@
+{
+ "item": "concoct/mergecutupclustering",
+ "kind": "module",
+ "exclude": null,
+ "tool": "`merge_cutup_clustering.py` from CONCOCT",
+ "pin": "`bioconda::concoct=1.1.0`, with `conda-forge::setuptools=70`",
+ "summary": "Merge the cluster assignments of consecutive contig parts, made by CONCOCT's cut-up step, into one consensus cluster per original contig with CONCOCT's `merge_cutup_clustering.py`.",
+ "inputs": [
+  {
+   "name": "`clustering_csv`",
+   "text": "the CONCOCT clustering result of the cut-up contig parts (typically `*_gt1000.csv`)"
+  }
+ ],
+ "outputs": [
+  {
+   "name": "`csv`",
+   "text": "one file `*.csv`: the consensus cluster of each original contig"
+  }
+ ],
+ "command": "`merge_cutup_clustering.py <extra args> <clustering_csv> > <prefix>.csv`",
+ "facts": [
+  "The script prints to standard output, which is redirected to `<prefix>.csv`.",
+  "Stop with an error if the output name `<prefix>.csv` would equal the input name, telling the user to set `output_prefix`."
+ ]
+}

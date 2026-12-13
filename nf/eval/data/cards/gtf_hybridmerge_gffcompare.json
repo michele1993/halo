@@ -1,0 +1,65 @@
+{
+ "item": "gtf_hybridmerge_gffcompare",
+ "kind": "workflow",
+ "exclude": null,
+ "summary": "Classify novel transcripts against a reference annotation with gffcompare, keep only the chosen class codes, optionally remove features overlapping a blacklist BED with bedtools intersect, and merge the survivors into a backbone GTF with an awk program, giving a hybrid GTF.",
+ "inputs": [
+  {
+   "name": "`ch_novel_gtf`",
+   "text": "one entry per novel-transcript GTF: `id` (its name) and `gtf` (the GTF file)"
+  },
+  {
+   "name": "`reference_gtf`",
+   "text": "required: one reference annotation GTF for all novel GTFs, used by gffcompare"
+  },
+  {
+   "name": "`ch_backbone_gtf`",
+   "text": "one entry per backbone annotation: `id` (its name) and `gtf` (the GTF the novel transcripts are merged into)"
+  },
+  {
+   "name": "`class_codes`",
+   "text": "the list of gffcompare class codes to keep, e.g. `u`, or `u`, `j` and `i`"
+  },
+  {
+   "name": "`blacklist_bed`",
+   "text": "optional blacklist BED file; without it, the intersect step is skipped"
+  },
+  {
+   "name": "`args`",
+   "text": "`filter_awk` (required: the awk program file that keeps the chosen class codes), `concat_awk` (required: the awk program file that joins backbone and novel GTFs and adds missing gene rows), and extra command-line arguments `gffcompare_args` and `bedtools_intersect_args`, each optional"
+  }
+ ],
+ "outputs": [
+  {
+   "name": "`hybrid`",
+   "text": "one entry per pair of a surviving novel GTF and a backbone: `id` (the backbone's id) and `hybrid_gtf` (the hybrid GTF, `<backbone id>_hybrid.gtf`)"
+  },
+  {
+   "name": "`gffcompare`",
+   "text": "one entry per novel GTF: `id`, `stats`, `tracking` and `loci` (gffcompare's reports)"
+  }
+ ],
+ "facts": [
+  "Run gffcompare on each novel GTF alone, with the reference annotation GTF as its reference.",
+  "A novel GTF for which gffcompare writes no annotated GTF goes no further, but still gives its gffcompare entry.",
+  "Filter each annotated GTF with gawk running the filter program file, passing the class codes joined by commas as the awk variable `codes_csv` (gawk arguments `-v codes_csv='<codes>'`, e.g. `-v codes_csv='u,j'`); these are the only gawk arguments of the filter step.",
+  "Both gawk steps send the program's printed output to a file with the extension `gtf`.",
+  "The blacklist BED is optional, but it is always passed once, may come from an earlier step's output, holds no file when there is none, and is used for every novel GTF.",
+  "When a blacklist BED is given, run bedtools intersect with the filtered GTF as the first input and the blacklist BED as the second; the workflow adds no flags of its own, so features are removed only when `bedtools_intersect_args` asks for it (e.g. `-v`).",
+  "When no blacklist BED is given, the filtered GTF goes straight to the merge.",
+  "Pair every surviving novel GTF with every backbone entry; each pair gives one hybrid entry that takes the backbone's id, so several novel GTFs give several entries with the same id.",
+  "Give the concat program the backbone GTF first and the novel GTF second, and name the result `<backbone id>_hybrid.gtf`."
+ ],
+ "steps": [
+  "`gffcompare` on each novel-transcript GTF against the reference GTF, giving an annotated GTF with class codes",
+  "`gawk` with the caller's filter program keeps the transcripts whose class code is in the chosen set",
+  "Optional `bedtools intersect` of the filtered GTF against the blacklist BED",
+  "`gawk` with the caller's concat program joins the backbone GTF and the filtered novel GTF into the hybrid GTF"
+ ],
+ "pipeline": {
+  "published": [
+   "Publish each output to a folder named after the output, then the id, in the output directory: `hybrid/<id>/` and `gffcompare/<id>/`."
+  ],
+  "facts": []
+ }
+}

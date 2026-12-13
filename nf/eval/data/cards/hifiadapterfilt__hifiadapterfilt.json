@@ -1,0 +1,42 @@
+{
+ "item": "hifiadapterfilt/hifiadapterfilt",
+ "kind": "module",
+ "exclude": null,
+ "tool": "`hifiadapterfilt.sh`",
+ "pin": "`bioconda::hifiadapterfilt=3.0.0`",
+ "summary": "Find PacBio adapter sequences in HiFi reads with HiFiAdapterFilt's BLAST search and drop the reads that carry them, writing the filtered reads, statistics, BLAST hits and the list of blocked reads.",
+ "inputs": [
+  {
+   "name": "`reads`",
+   "text": "the HiFi reads, as BAM or FASTQ (plain or gzip-compressed)"
+  },
+  {
+   "name": "`db`",
+   "text": "the folder holding the BLAST database of PacBio adapter sequences (`pacbio_vectors_db.*`)"
+  }
+ ],
+ "outputs": [
+  {
+   "name": "`fastq`",
+   "text": "one file `<prefix>.filt.fastq.gz` (the filtered reads)"
+  },
+  {
+   "name": "`stats`",
+   "text": "one file `<prefix>.stats`"
+  },
+  {
+   "name": "`blastout`",
+   "text": "one file `<prefix>.contaminant.blastout` (the BLAST hits)"
+  },
+  {
+   "name": "`blocklist`",
+   "text": "one file `<prefix>.blocklist` (the IDs of the dropped reads)"
+  }
+ ],
+ "command": "`hifiadapterfilt.sh -t <cpus> -o . <extra args>`, run in the task folder, where it finds the reads by itself.",
+ "facts": [
+  "Before running, make the reads available in the task folder as `<prefix>.bam` when the name ends in `.bam`, `<prefix>.fastq.gz` when it ends in `.fastq.gz` or `.fq.gz`, and `<prefix>.fastq` otherwise.",
+  "The container's BusyBox `sed` can't do the step addresses (`1~4`) the script uses to turn FASTQ into FASTA: write a small `sed` wrapper into a folder `_wrappers` that, when its arguments contain `1~4`, does the conversion with awk (line 1 of every 4 as a `>` header without its first character, line 2 as the sequence), and otherwise passes everything to `/usr/bin/sed`.",
+  "The script looks for its database as a folder on the `PATH` whose path contains `HiFiAdapterFilt/DB`: make the given database folder available as `HiFiAdapterFilt/DB` in the task folder, and put `_wrappers` first, then `HiFiAdapterFilt/DB`, before the existing `PATH`."
+ ]
+}

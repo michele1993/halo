@@ -1,0 +1,34 @@
+{
+ "item": "methyldackel/mbias",
+ "kind": "module",
+ "exclude": null,
+ "tool": "`MethylDackel mbias`",
+ "pin": "`bioconda::methyldackel=0.6.1`",
+ "summary": "Compute the per-position methylation bias of an aligned bisulfite-sequencing BAM or CRAM file with MethylDackel mbias, and save it as a text table.",
+ "inputs": [
+  {
+   "name": "`bam`",
+   "text": "the aligned BAM or CRAM file"
+  },
+  {
+   "name": "`bai`",
+   "text": "its index"
+  },
+  {
+   "name": "`fasta`",
+   "text": "the reference genome FASTA"
+  },
+  {
+   "name": "`fai`",
+   "text": "the reference's index"
+  }
+ ],
+ "outputs": [
+  {
+   "name": "`txt`",
+   "text": "one file `*.mbias.txt`: the bias table"
+  }
+ ],
+ "command": "`MethylDackel mbias <extra args> <fasta> <bam> <prefix> --txt > <prefix>.mbias.txt`: the prefix is also passed as MethylDackel's output-name argument, and the text table on standard output is saved to `<prefix>.mbias.txt`.",
+ "facts": []
+}
