@@ -155,6 +155,55 @@ python3 -I nf/eval/run_eval.py gold --tasks /tmp/fresh.jsonl --out /tmp/nf-eval/
 python3 nf/eval/judge.py --model <model> --tasks /tmp/fresh.jsonl --out /tmp/nf-eval/fresh-<model>
 ```
 
+## Contamination
+
+Training and eval are kept apart at three levels: the corpus items, the request text and the training rows.
+
+**Items.** `data/full_split.json` (seed 42, corpus `b852de393`, sha256 `962bb0bed79afbb0…`) puts every corpus item
+on one side:
+
+| | train | sampling pool | eval |
+|---|---|---|---|
+| workflows | 75 | 16 | 16 |
+| standalone modules | 346 | 45 | 45 |
+
+The pool is on the training side: phase 2 trained on rows sampled from it. The split's build fails if a check of
+these rules finds a crossing, and none does:
+- Workflows are grouped into 58 clusters that never split: a nested workflow with what it includes, near-twins by
+  name, and workflows whose module sets overlap by Jaccard ≥ 0.5. Every task built from a workflow (the workflow task,
+  both pipeline tasks, every hidden-module draw) stays on its cluster's side.
+- An eval workflow shares no process module with any train or pool workflow, whether that module is written there or
+  imported from the registry.
+- Standalone modules are split by tool family: no eval module's family is used by a train-side item, and the reverse.
+- An eval cluster is refused if one of its modules has a 5-gram Jaccard ≥ 0.7 with a module a train-side workflow uses,
+  on whitespace-normalised `main.nf`. The highest eval vs train-side module pair left is 0.60.
+
+**Pretraining.** nf-core is public, so Devstral may have seen older items. All 45 eval modules and 8 of the 16 eval
+workflows come from tool families or workflows first added to nf-core on or after 2025-12-01, Devstral Small 2's
+release month (`data/nfcore_first_added.tsv`). `summary.md` reports post-release and older items separately.
+
+**Request text.** For each of the 109 eval requests, the share of its word 8-grams found in its closest train or pool
+request is median 0.07, max 0.33. The maximum pairs two unrelated pipelines that share the request template's wording.
+
+**Training rows.** Halo's own `scripts/before_training/deduplicate_dataset.py`, unmodified in the Halo 1.3.0 image
+(`all-MiniLM-L6-v2`, threshold 0.95), compared all 1,683 rows the submitted model trained on with the 217 eval gold
+rows (both rewordings of the 109 tasks): eval rows first, one block (`--dedup_batch_size 2000`, `--dedup_steps 1`), on
+every message except the shared system prompt. No training row reaches 0.95 against an eval row:
+
+| training rows | rows | highest match | median best match | above 0.90 |
+|---|---|---|---|---|
+| phase 1 | 1,351 | 0.903 (`flash` vs `fastdup`, two FASTQ tools) | 0.793 | 1 |
+| pool gold | 119 | 0.869 | 0.785 | 0 |
+| rejection-sampled | 170 | 0.848 | 0.778 | 0 |
+| stuck-point continuations | 43 | 0.848 | 0.785 | 0 |
+
+- Two rewordings of the same item score up to 0.993, so the threshold does catch a copy.
+- The model reads 512 tokens, mostly the request, so this compares requests, not code.
+
+**Not covered.**
+- The similarity checks are textual: a module with the same structure under other tool names and flags passes them.
+- Fresh items (above) test held-out workflows the eval does not use.
+
 ## Running it
 
 Needs `NF_26107` (the Nextflow 26.10.7 launcher), `JAVA_HOME` and `NXF_HOME` in the environment, or
